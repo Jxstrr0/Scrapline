@@ -6309,7 +6309,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.68.5";
+const VERSION="0.1.69.0";
 const SIM=SCRAP_SIM;
 /* nothing from a save may reach the page as markup (0.1.68.3, after PEW 1.76.142.1). A save, a save slot or a backup code can
    come from anyone, and the screens write many of a save's values straight into the page. cleanStr(s) swaps < and > in a
@@ -6676,7 +6676,7 @@ const MIGRATE={
 function migrate(o){let v=typeof o.v==="number"?o.v:1;while(v<SAVE_V){if(!MIGRATE[v])return null;o=MIGRATE[v](o);v++;o.v=v;}return o;}
 /* the tutorial (app/help.js) runs on a loaner: nothing it does is written to storage */
 let TUT_ON=false;
-function save(){if(TUT_ON)return;try{localStorage.setItem("scr-save",JSON.stringify(S));}catch(e){return;}buSaved();}   // buSaved: app/savecode.js (asks the browser to keep our storage)
+function save(){if(TUT_ON)return;try{localStorage.setItem("scr-save",JSON.stringify(S));}catch(e){return;}buSaved();if(typeof ppSync==="function")ppSync();}   // buSaved: app/savecode.js (asks the browser to keep our storage); ppSync: app/passport.js keeps the Longlight Passport stamp
 function snapshot(){return JSON.parse(JSON.stringify(S));}
 /* saveTrim(o): a save keeps only the top-level fields the game has (the ones freshState() lists). Anything else at the top of
    a save, a save slot or a backup code is left behind (0.1.68.5): the game never read such a field, but it used to carry it
@@ -7161,6 +7161,7 @@ function openSettings(){
 <div id="devBox"${ST().dev?"":" hidden"}><div class="row"><button class="btn" id="devCash">+${fmt$(DEV_CASH)}</button><button class="btn" id="devAll">Unlock all</button><button class="btn" id="devOpen">Win the Open</button></div>
 <p class="hint">For testing a career. +${fmt$(DEV_CASH)} goes straight into the tin; Unlock all gives every tool, every R&amp;D project and the team HQ (its rent is ${fmt$(WORKSHOP_STAGES[WORKSHOP_STAGES.length-1].rent)} a week). Your act stays where it is, and custom work still needs a fabricator. Win the Open puts you in the Legacy act as last season's champion (tap again for another title in a row).</p></div></div>
 ${ap||tip?`<div class="field"><span class="lbl">App</span>${ap?`<div class="row"><button class="btn" id="pwaInstall">Install app</button></div><p class="hint">Adds Scrapline to your home screen. It works offline once installed.</p>`:`<p class="hint" style="margin-top:0">On iPhone or iPad: tap Share, then <b>Add to Home Screen</b>. It works offline once installed.</p>`}</div>`:""}
+${ppSupported()?`<div class="field"><span class="lbl">Longlight Passport</span><div class="row"><button class="btn" id="ppAdd" style="border-color:#D97757">Add to Longlight Passport</button></div><p class="hint">Puts your best numbers (events won, Open titles, school golds) on the Longlight Passport with the studio's other games. Opens longlight.games in a new tab.</p></div>`:""}
 <p class="hint">Scrapline ${VERSION} · © ${new Date().getFullYear()} Kelbo / Longlight Interactive</p>`);
   const pick=(id,attr,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest(`[data-${attr}]`);if(!b)return;
     fn(b.dataset[attr]);$(id).querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});save();});
@@ -7183,6 +7184,7 @@ ${ap||tip?`<div class="field"><span class="lbl">App</span>${ap?`<div class="row"
   buStoreLine();
   $("tutAgain").addEventListener("click",()=>{closeSheet();tutStart();});
   if($("pwaInstall"))$("pwaInstall").addEventListener("click",()=>{PWA.install();closeSheet();});
+  if($("ppAdd"))$("ppAdd").addEventListener("click",ppOpen);   // app/passport.js
 }
 /* Dev mode (Kelbo, 0.1.30): a switch in Settings (ST().dev, kept on this phone) that shows two testing buttons for a career.
    Unlock all owns every tool and R&D project and moves into the last workshop stage; the act stays (Kelbo's pick), and a
@@ -10623,6 +10625,273 @@ function lvBind(){const b=$("sheetBody");
     b.querySelectorAll("[data-lvp]").forEach(x=>{const L=Object.assign({},lvMine(),{[x.dataset.lvp]:x.dataset.v}),i=x.querySelector(".lvb");if(i)i.outerHTML=lvBadge(L,34);});});
   tx.addEventListener("change",()=>{if(curTab==="build")bRender();});}
 function lvOpen(){openSheet("Your team",lvSheetHtml());lvBind();}
+/* ==========================================================================
+   Longlight Passport kit: passport-stamp.js (classic JavaScript)
+   --------------------------------------------------------------------------
+   Copy this file into a Longlight game, unchanged. It lets the game:
+
+     1. make a stamp:   var stamp = LonglightPassport.make({ game, ver, headline, stats, flags });
+     2. keep it:        LonglightPassport.save("<the game's stamp key>", stamp);
+     3. send it:        LonglightPassport.open(stamp);   // on a button tap
+
+   make() checks the stamp against the Passport's rules and returns null
+   (with a warning in the console) if something is wrong, so a bad stamp is
+   caught in the game instead of being refused on the site. save() keeps it
+   in this game's own localStorage, where the bridge page
+   (passport-stamp.html) can read it. open() opens the Passport in a new tab
+   with the stamp in the link.
+
+   What goes in a stamp: headline numbers only. Never save data, a name the
+   player typed, a seed or anything personal. A stamp is not a save code.
+
+   The link: https://longlight.games/passport#stamp=LLP1.<payload>.<checksum>
+   The part after # never reaches any server. The code is the stamp's JSON,
+   squeezed with the browser's own deflate, in base64url, with a 7-character
+   FNV-1a checksum (the same as passport/js/codec.js on the studio site).
+
+   No dependencies, no network calls, and it never touches any storage key
+   but the one the game hands it. Works as a plain <script> (it sets
+   window.LonglightPassport) and with require() in Node.
+
+   Adapted from Kelbo.Website passport/js/codec.js and passport/js/validate.js (2026-11-25)
+   Spec: https://github.com/Jxstrr0/Kelbo.Website/blob/main/.github/PASSPORT.md
+   ========================================================================== */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.LonglightPassport = api;
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var PASSPORT_URL = "https://longlight.games/passport";
+  var PREFIX = "LLP1.";
+
+  // The Passport's limits (the studio site refuses anything past them).
+  var LIMITS = { jsonBytes: 2048, headline: 60, stats: 6, label: 32, unit: 8, textValue: 24, flags: 8 };
+  var ID = /^[a-z0-9_]{1,32}$/;
+  var VERSION = /^\d{1,6}(\.\d{1,6}){0,4}$/;
+  var DATE = /^\d{4}-\d{2}-\d{2}$/;
+  var BAD_CHARS = /[\u0000-\u001f\u007f-\u009f؜‎‏‪-‮⁦-⁩]/;
+
+  function warn(problem) {
+    if (typeof console !== "undefined" && console.warn) console.warn("Longlight Passport: " + problem + " The stamp was not made.");
+    return null;
+  }
+
+  function okText(value, max) {
+    return typeof value === "string" && value.trim() !== "" && value.trim().length <= max && !BAD_CHARS.test(value);
+  }
+
+  // Today on this phone, as YYYY-MM-DD.
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+
+  function byteLength(text) {
+    return new TextEncoder().encode(text).length;
+  }
+
+  // make({ game, ver, headline, stats, flags, updated }) → a stamp, or null.
+  //   game:     the game's Passport id ("pew", "scrapline", ...)
+  //   ver:      the game's version, numbers and dots ("1.76.142.2")
+  //   headline: optional, up to 60 characters ("Career, season 4")
+  //   stats:    1 to 6 of { id, label, value, unit }; value is a number or
+  //             up to 24 characters of text; unit (optional) up to 8
+  //   flags:    optional, up to 8 ids ("career_complete")
+  //   updated:  optional; today's date is used if it's left out
+  function make(input) {
+    var i = input || {};
+    if (!ID.test(String(i.game))) return warn("game must be the game's Passport id.");
+    var ver = String(i.ver == null ? "" : i.ver).trim();
+    if (!VERSION.test(ver)) return warn("ver must be numbers and dots, like 1.2.0.0.");
+    var updated = i.updated == null ? today() : String(i.updated);
+    if (!DATE.test(updated)) return warn("updated must be a date, YYYY-MM-DD.");
+
+    var stamp = { v: 1, game: i.game, ver: ver, updated: updated };
+    if (i.headline != null && i.headline !== "") {
+      if (!okText(i.headline, LIMITS.headline)) return warn("headline must be plain text, at most 60 characters.");
+      stamp.headline = i.headline.trim();
+    }
+
+    if (!Array.isArray(i.stats) || i.stats.length < 1 || i.stats.length > LIMITS.stats) return warn("stats must have 1 to 6 items.");
+    var seen = {};
+    stamp.stats = [];
+    for (var n = 0; n < i.stats.length; n++) {
+      var s = i.stats[n] || {};
+      if (!ID.test(String(s.id)) || seen[s.id]) return warn("each stat needs its own id (a-z, 0-9, _).");
+      seen[s.id] = true;
+      if (!okText(s.label, LIMITS.label)) return warn("stat " + s.id + " needs a label of at most 32 characters.");
+      var value = s.value;
+      if (typeof value === "number") {
+        if (!isFinite(value)) return warn("stat " + s.id + " has a value that isn't a real number.");
+      } else if (okText(value, LIMITS.textValue)) {
+        value = value.trim();
+      } else {
+        return warn("stat " + s.id + " needs a number, or text of at most 24 characters.");
+      }
+      var stat = { id: s.id, label: s.label.trim(), value: value };
+      if (s.unit != null && s.unit !== "") {
+        if (!okText(s.unit, LIMITS.unit)) return warn("stat " + s.id + " has a unit longer than 8 characters.");
+        stat.unit = s.unit.trim();
+      }
+      stamp.stats.push(stat);
+    }
+
+    if (i.flags != null) {
+      if (!Array.isArray(i.flags) || i.flags.length > LIMITS.flags) return warn("flags must be a list of at most 8 ids.");
+      var flags = [];
+      for (var f = 0; f < i.flags.length; f++) {
+        if (!ID.test(String(i.flags[f]))) return warn("each flag must be an id (a-z, 0-9, _).");
+        if (flags.indexOf(i.flags[f]) < 0) flags.push(i.flags[f]);
+      }
+      if (flags.length) stamp.flags = flags;
+    }
+
+    if (byteLength(JSON.stringify(stamp)) > LIMITS.jsonBytes) return warn("the stamp is over 2 KB.");
+    return stamp;
+  }
+
+  // Keep the stamp in this game's own storage, for the bridge page.
+  // Returns true if it was saved. Safe to call on every game save.
+  function save(key, stamp) {
+    if (!stamp || typeof key !== "string" || !key) return false;
+    try {
+      localStorage.setItem(key, JSON.stringify(stamp));
+      return true;
+    } catch (e) {
+      return false; // private mode or storage full: the link still works
+    }
+  }
+
+  // ---- the stamp code (the same as the studio site's codec) -----------------
+
+  var B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+  function toBase64Url(bytes) {
+    var out = "";
+    for (var i = 0; i < bytes.length; i += 3) {
+      var n = (bytes[i] << 16) | ((bytes[i + 1] || 0) << 8) | (bytes[i + 2] || 0);
+      out += B64.charAt((n >> 18) & 63) + B64.charAt((n >> 12) & 63);
+      if (i + 1 < bytes.length) out += B64.charAt((n >> 6) & 63);
+      if (i + 2 < bytes.length) out += B64.charAt(n & 63);
+    }
+    return out;
+  }
+
+  function checksum(text) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    var s = h.toString(36);
+    while (s.length < 7) s = "0" + s;
+    return s;
+  }
+
+  // Can this browser make stamp links? (Every current phone browser can.)
+  function supported() {
+    return typeof CompressionStream === "function" && typeof TextEncoder === "function";
+  }
+
+  // A stamp → its LLP1. code.
+  function encode(stamp) {
+    if (!supported()) return Promise.reject(new Error("This browser is too old to make Passport links."));
+    var bytes = new TextEncoder().encode(JSON.stringify(stamp));
+    if (bytes.length > LIMITS.jsonBytes) return Promise.reject(new Error("The stamp is over 2 KB."));
+    var stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    return new Response(stream).arrayBuffer().then(function (buffer) {
+      var payload = toBase64Url(new Uint8Array(buffer));
+      return PREFIX + payload + "." + checksum(PREFIX + payload);
+    });
+  }
+
+  // A stamp → the full Passport link.
+  function link(stamp) {
+    if (!stamp) return Promise.reject(new Error("There's no stamp to send."));
+    return encode(stamp).then(function (code) { return PASSPORT_URL + "#stamp=" + code; });
+  }
+
+  // Open the Passport with this stamp, in a new tab. Call it straight from a
+  // tap: the tab is opened at once (so the browser allows it) and pointed at
+  // the link a moment later. If the browser blocks new tabs, this page goes
+  // to the Passport instead (the game has saved, so nothing is lost).
+  function open(stamp) {
+    var tab = null;
+    try { tab = window.open("", "_blank"); } catch (e) { tab = null; }
+    if (tab) {
+      try { tab.opener = null; } catch (e) {}
+    }
+    return link(stamp).then(function (url) {
+      if (tab && !tab.closed) tab.location.replace(url);
+      else window.location.href = url;
+      return url;
+    }, function (err) {
+      if (tab) {
+        try { tab.close(); } catch (e) {}
+      }
+      throw err;
+    });
+  }
+
+  return {
+    LIMITS: LIMITS,
+    make: make,
+    save: save,
+    supported: supported,
+    encode: encode,
+    link: link,
+    open: open,
+  };
+});
+/* ============================ LONGLIGHT PASSPORT (studio piece) ============================
+   The Longlight Passport (https://longlight.games/passport) collects a small "stamp" from every Longlight game: the
+   game's name, version and a few headline numbers. This file builds Scrapline's stamp from the save and keeps it under
+   its own localStorage key, `scr-passport`, where the bridge page (`passport-stamp.html` at the repo root) can read it
+   when the Passport opens that page in a hidden frame. The "Add to Longlight Passport" button in Settings sends the
+   same stamp by link instead.
+   The stamp is not a save key: it is rebuilt from the save on every save(), so it stays out of buMake / buWrite, KEYS in
+   check-savecode.js and the backups (the same call as Prairie Engine Works). Numbers only: never a team or bot name the
+   player typed, a seed or the save itself.
+   Flags: `open_won` once any career (this one or one in the Hall of fame) has won the Scrapline Open (the studio's
+   Title Fight badge reads it); `career_complete` once a career has ended into the Hall of fame.
+   Uses LonglightPassport from app/passport-stamp.js (the studio kit, copied in unchanged).
+   Hooks elsewhere: save() (app/state.js) -> ppSync; the Passport field in Settings (app/boot.js) -> ppOpen. */
+const PP_KEY="scr-passport";
+let ppLast="";
+/* a whole number from the save, or 0 when it isn't a real, positive one */
+const ppNum=v=>{v=+v;return isFinite(v)&&v>0?Math.floor(v):0;};
+/* the stamp for the game as it stands now, or null before there is anything to show */
+function ppMake(){
+  if(typeof LonglightPassport==="undefined"||!S)return null;
+  const c=buObjS(S.career)?S.career:null,hall=(Array.isArray(S.hall)?S.hall:[]).filter(r=>buObjS(r));
+  /* a career already in the Hall of fame is counted by its row there, not twice */
+  const live=c&&!c.hof?c:null;
+  const ev=live&&buObjS(live.events)?Object.keys(live.events).map(k=>live.events[k]).filter(r=>buObjS(r)&&!r.forfeit&&!r.dev):[];
+  const T=live?crTitle(live):{wins:[],level:0};
+  /* events and Opens won: this career plus every career in the Hall of fame (each row is kept once, when it ends) */
+  const wins=ev.filter(r=>r.place===1).length+hall.reduce((n,r)=>n+ppNum(r.wins),0);
+  const opens=T.wins.length+hall.reduce((n,r)=>n+(Array.isArray(r.titles)?r.titles.length:0),0);
+  const sc=buObjS(S.school)?S.school:{},gold=Object.keys(sc).filter(k=>buObjS(sc[k])&&sc[k].m===3).length;
+  const rep=c?ppNum(c.rep):0,legend=c&&c.act>=3?ppNum(T.level):0;
+  if(!ev.length&&!hall.length&&!gold)return null;
+  const stats=[];
+  for(const m of [["events_won","Events won",wins],["open_titles","Scrapline Open titles",opens],["legend","Legend level",legend],
+    ["rep","Reputation",rep],["school_golds","Driving school golds",gold],["careers","Careers in the Hall of fame",hall.length]])
+    if(ppNum(m[2]))stats.push({id:m[0],label:m[1],value:ppNum(m[2])});
+  if(!stats.length)stats.push({id:"events_won",label:"Events won",value:0});
+  const flags=[];if(opens)flags.push("open_won");if(hall.length)flags.push("career_complete");
+  const headline=c&&!c.over?`Career, season ${ppNum(c.season)+1}`:hall.length?"Hall of fame":"Sandbox and school";
+  return LonglightPassport.make({game:"scrapline",ver:VERSION,headline,stats:stats.slice(0,6),flags});
+}
+/* called by save(): keep the stamp for the bridge page, writing only when it changed */
+function ppSync(){try{const s=ppMake();if(!s)return;const j=JSON.stringify(s);if(j===ppLast)return;if(LonglightPassport.save(PP_KEY,s))ppLast=j;}catch(e){}}
+/* the Settings field: hidden on a browser the kit can't open the Passport from */
+const ppSupported=()=>typeof LonglightPassport!=="undefined"&&LonglightPassport.supported();
+/* the button: open the Passport with the stamp, straight from the tap (the browser only allows a new tab from one) */
+function ppOpen(){const s=ppMake();if(!s){toast("Fight an event or earn a school gold first");return;}ppSync();
+  LonglightPassport.open(s).catch(()=>toast("Couldn't open the Passport"));}
 /* ===================== app/help.js: the tutorial, the bot card, trophy cards =====================
    The tutorial (Kelbo, PR 9: coached, on a loaner). PEW's First Fire pattern: a spotlight on the real control and a card
    that waits for you to use it. Fit the starter wedge, run the impact test, spar one club bot, read the post-mortem.

@@ -9,7 +9,7 @@
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.68.5";
+const VERSION="0.1.69.0";
 const SIM=SCRAP_SIM;
 /* nothing from a save may reach the page as markup (0.1.68.3, after PEW 1.76.142.1). A save, a save slot or a backup code can
    come from anyone, and the screens write many of a save's values straight into the page. cleanStr(s) swaps < and > in a
@@ -376,7 +376,7 @@ const MIGRATE={
 function migrate(o){let v=typeof o.v==="number"?o.v:1;while(v<SAVE_V){if(!MIGRATE[v])return null;o=MIGRATE[v](o);v++;o.v=v;}return o;}
 /* the tutorial (app/help.js) runs on a loaner: nothing it does is written to storage */
 let TUT_ON=false;
-function save(){if(TUT_ON)return;try{localStorage.setItem("scr-save",JSON.stringify(S));}catch(e){return;}buSaved();}   // buSaved: app/savecode.js (asks the browser to keep our storage)
+function save(){if(TUT_ON)return;try{localStorage.setItem("scr-save",JSON.stringify(S));}catch(e){return;}buSaved();if(typeof ppSync==="function")ppSync();}   // buSaved: app/savecode.js (asks the browser to keep our storage); ppSync: app/passport.js keeps the Longlight Passport stamp
 function snapshot(){return JSON.parse(JSON.stringify(S));}
 /* saveTrim(o): a save keeps only the top-level fields the game has (the ones freshState() lists). Anything else at the top of
    a save, a save slot or a backup code is left behind (0.1.68.5): the game never read such a field, but it used to carry it

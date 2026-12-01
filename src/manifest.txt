@@ -50,5 +50,7 @@ app/shop.js
 app/career.js
 app/team.js
 app/livery.js
+app/passport-stamp.js
+app/passport.js
 app/help.js
 html/tail.html
