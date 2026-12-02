@@ -302,6 +302,34 @@ check("a field the game doesn't have is left behind: a restored game and its slo
   assert.deepStrictEqual(plain(a.saveTrim(plain(full))), full);
   assert.deepStrictEqual(Object.keys(plain(a.saveTrim(plain(a.freshState())))), own);
 });
+check("a career year no real game could reach is put back, and the title count never walks year by year to it (0.1.69.1)", () => {
+  /* the real crTitle (app/career.js) and the real year line in hydrate (app/state.js), lifted out on their own */
+  const career = fs.readFileSync(path.join(ROOT, "src", "app", "career.js"), "utf8"), state = fs.readFileSync(STATE, "utf8");
+  const ct = /^function crTitle\(c\)\{[\s\S]*?out\.level=Math\.min\(LEGACY\.maxLevel,r\);return out;\}$/m.exec(career);
+  const yl = /^  if\(buObjS\(n\.career\)&&"year" in n\.career&&.*$/m.exec(state);
+  const lg = /^const LEGACY=\{\n  final:"([^"]+)"[\s\S]*?maxLevel:(\d+)/m.exec(state), sy = /startYear:(\d+)/.exec(state);
+  assert(ct && yl && lg && sy, "crTitle, the year line, LEGACY or startYear not found");
+  const ctx = { S: {}, LEGACY: { final: lg[1], maxLevel: +lg[2] }, WORLD: { startYear: +sy[1] }, buObjS: o => !!o && typeof o === "object" && !Array.isArray(o) };
+  vm.createContext(ctx);
+  vm.runInContext(ct[0] + "\nfunction fixYear(n){" + yl[0] + "\nreturn n;}", ctx);
+  const Y = ctx.WORLD.startYear, F = ctx.LEGACY.final;
+  /* a year far past anything playable is put back to the start; one a real career reaches is kept */
+  for (const bad of [2 ** 53, 1e308, Y - 1, Y + 10000, 2030.5]) assert.strictEqual(ctx.fixYear({ career: { year: bad } }).career.year, Y, "year " + bad + " kept");
+  for (const ok of [Y, Y + 7, Y + 9999]) assert.strictEqual(ctx.fixYear({ career: { year: ok } }).career.year, ok);
+  /* the title count answers at once even for a year far ahead, and gives the same answer as walking every year */
+  const ev = (y, place) => ({ [y + ":" + F]: { place } });
+  const t0 = Date.now(); const big = ctx.crTitle({ year: 2 ** 53, events: ev(Y, 1) });
+  assert(Date.now() - t0 < 200, "crTitle took too long on a far-off year"); assert.strictEqual(big.run, 0);
+  const walk = c => { const won = {}; let y0 = c.year; for (const k in c.events) { const p = k.split(":"), y = +p[0]; if (p[1] !== F || !(y > 0)) continue; won[y] = c.events[k].place === 1; if (y < y0) y0 = y; }
+    let r = 0, best = 0; const wins = []; for (let y = y0; y <= c.year; y++) { if (won[y]) { wins.push(y); r++; if (r > best) best = r; } else if (y < c.year || won[y] === false) r = 0; } return { wins, run: r, best }; };
+  let seed = 7; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
+  for (let i = 0; i < 3000; i++) {
+    const year = Y + rnd(12), events = {};
+    for (let y = Y; y <= year; y++) if (rnd(4)) Object.assign(events, ev(y, rnd(3) ? 1 : 2 + rnd(3)));
+    const c = { year, events }, got = ctx.crTitle(c), want = walk(c);
+    assert.deepStrictEqual([plain(got.wins), got.run, got.best], [want.wins, want.run, want.best], JSON.stringify(c));
+  }
+});
 
 let bad = 0;
 for (const [name, fn] of checks) {

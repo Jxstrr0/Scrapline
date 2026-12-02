@@ -181,7 +181,10 @@ function crMsg(id,k,extra){const m=crRivalMem(id),c=S.career;m.msgs.push(Object.
    level, run capped at LEGACY.maxLevel). A Final lost, forfeited or not entered ends the run. */
 function crTitle(c){c=c||S.career;const out={wins:[],run:0,best:0,held:false,level:0};if(!c||!buObjS(c.events))return out;
   const won={};let y0=c.year;for(const k in c.events){const p=k.split(":"),y=+p[0];if(p[1]!==LEGACY.final||!(y>0))continue;won[y]=!!(c.events[k]&&c.events[k].place===1);if(y<y0)y0=y;}
-  let r=0;for(let y=y0;y<=c.year;y++){if(won[y]){out.wins.push(y);r++;if(r>out.best)out.best=r;}else if(y<c.year||won[y]===false)r=0;}
+  /* walk only the years that have a Final (0.1.69.1): a save may name any year, and counting every year up to it never ended */
+  const ys=[];for(const k in won){const y=+k;if(Number.isInteger(y)&&y<=c.year)ys.push(y);}ys.sort((a,b)=>a-b);
+  let r=0,prev=null;for(const y of ys){if(prev!==null&&y!==prev+1)r=0;if(won[y]){out.wins.push(y);r++;if(r>out.best)out.best=r;}else r=0;prev=y;}
+  if(prev===null||prev<c.year-1)r=0;
   out.run=r;out.held=r>0;out.level=Math.min(LEGACY.maxLevel,r);return out;}
 /* the legend level in force: only in the Legacy act */
 function crLegend(){const c=S.career;return c&&c.act>=3?crTitle(c).level:0;}
