@@ -6309,7 +6309,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.69.0";
+const VERSION="0.1.69.1";
 const SIM=SCRAP_SIM;
 /* nothing from a save may reach the page as markup (0.1.68.3, after PEW 1.76.142.1). A save, a save slot or a backup code can
    come from anyone, and the screens write many of a save's values straight into the page. cleanStr(s) swaps < and > in a
@@ -6699,6 +6699,8 @@ function hydrate(o){if(!buObjS(o)||typeof o.v!=="number"||o.v>SAVE_V||!buObjS(o.
   for(const k of ["staff","sponsors","hall"])if(!Array.isArray(n[k]))n[k]=[];
   /* the career's plain numbers are numbers. A backup code with text in one is refused (buSaveOk); a save edited in storage is put right here */
   if(buObjS(n.career))for(const k of ["money","year","week","season","act","hours","driverXp","rep"])if(k in n.career&&svNum(n.career[k])!==n.career[k])n.career[k]=k==="year"?WORLD.startYear:k==="week"?1:0;
+  /* the year is a whole number the game could have reached (0.1.69.1): one season a year from the start */
+  if(buObjS(n.career)&&"year" in n.career&&!(Number.isInteger(n.career.year)&&n.career.year>=WORLD.startYear&&n.career.year<=WORLD.startYear+9999))n.career.year=WORLD.startYear;
   S=n;if(typeof crSaveGuard==="function")crSaveGuard();   // drops what the game can't run: an unknown event day, R&D project, trophy class (app/career.js)
   return true;}
 function loadSaved(){try{const j=localStorage.getItem("scr-save");if(j&&hydrate(JSON.parse(j)))return true;}catch(e){}S=freshState();return false;}
@@ -9798,7 +9800,10 @@ function crMsg(id,k,extra){const m=crRivalMem(id),c=S.career;m.msgs.push(Object.
    level, run capped at LEGACY.maxLevel). A Final lost, forfeited or not entered ends the run. */
 function crTitle(c){c=c||S.career;const out={wins:[],run:0,best:0,held:false,level:0};if(!c||!buObjS(c.events))return out;
   const won={};let y0=c.year;for(const k in c.events){const p=k.split(":"),y=+p[0];if(p[1]!==LEGACY.final||!(y>0))continue;won[y]=!!(c.events[k]&&c.events[k].place===1);if(y<y0)y0=y;}
-  let r=0;for(let y=y0;y<=c.year;y++){if(won[y]){out.wins.push(y);r++;if(r>out.best)out.best=r;}else if(y<c.year||won[y]===false)r=0;}
+  /* walk only the years that have a Final (0.1.69.1): a save may name any year, and counting every year up to it never ended */
+  const ys=[];for(const k in won){const y=+k;if(Number.isInteger(y)&&y<=c.year)ys.push(y);}ys.sort((a,b)=>a-b);
+  let r=0,prev=null;for(const y of ys){if(prev!==null&&y!==prev+1)r=0;if(won[y]){out.wins.push(y);r++;if(r>out.best)out.best=r;}else r=0;prev=y;}
+  if(prev===null||prev<c.year-1)r=0;
   out.run=r;out.held=r>0;out.level=Math.min(LEGACY.maxLevel,r);return out;}
 /* the legend level in force: only in the Legacy act */
 function crLegend(){const c=S.career;return c&&c.act>=3?crTitle(c).level:0;}
