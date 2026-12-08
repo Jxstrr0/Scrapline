@@ -776,6 +776,43 @@ html[data-tab=build] #tag{right:84px;overflow:hidden;text-overflow:ellipsis;whit
 .llbadge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#7B3FC4;color:#FAF9F5;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;font-size:12px}
 .llbadge::before{content:"";width:8px;height:8px;border-radius:50%;background:#B48CE8}
 .credit.llsup{justify-content:center}
+
+/* ---- the shared Longlight menu layout (0.1.72, app/menu.js): Saves card, folds, Paused card ---- */
+.msaves{padding:0;overflow:hidden}
+.msaves .mhd{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+.msaves .mhd h3{flex:1;margin:0}
+.mbadge{padding:2px 10px;border:1.5px solid currentColor;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.mrow,.mfold>summary{width:100%;min-height:56px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--rule);text-align:left;color:var(--ink);cursor:pointer}
+.mrow>span,.mfold>summary>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.mrow b,.mfold>summary b{font-size:16px;font-weight:600}
+.mrow small,.mfold>summary small{font-size:13px;color:var(--muted)}
+.mrow small.ok{color:var(--good)} .mrow small.worn{color:var(--warn)}
+.mchev{flex:0 0 auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;color:var(--muted);transition:transform .15s}
+.mfolds{padding:0;overflow:hidden}
+.mfold:first-child>summary{border-top:0}
+.mfold>summary{list-style:none}
+.mfold>summary::-webkit-details-marker{display:none}
+.mfold[open]>summary .mchev{transform:rotate(90deg)}
+.mfb{padding:4px 14px 6px}
+.mfoot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding:4px 0 6px}
+.mfoot a{min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--lilac)}
+.mfoot .hint{margin:2px 0 0}
+.mprev{padding:0 10px 0 6px;gap:2px}
+.mprev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+html.reduce .mchev{transition:none}
+.fpause{max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain;text-align:left}
+.fpause>p{text-align:center;margin-bottom:2px}
+.fpctx{display:block;margin:0 0 12px;text-align:center;font:13px var(--mono)}
+.fpause>.btn{width:100%;margin:0 0 8px}
+.fpause>.fpres{min-height:52px;font-size:17px}
+.fpq{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+.mq{display:flex;align-items:center;gap:10px}
+.mq>span{width:62px;font-size:14px;font-weight:600}
+.mq>.seg{flex:1}
+.fpnav{border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fpnav .mrow:first-child{border-top:0}
+.fpnav .mrow small.ok{color:var(--good)} .fpnav .mrow small.worn{color:var(--warn)}
+.fpause .fsup{margin:8px 0 -10px}
 </style>
 
 <div id="app">
@@ -853,7 +890,7 @@ html[data-tab=build] #tag{right:84px;overflow:hidden;text-overflow:ellipsis;whit
   </nav>
 
   <div id="scrim"></div>
-  <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><header><h2 id="sheetTitle">Options</h2><button class="btn sm ghost" id="sheetClose">Close</button></header><div class="body" id="sheetBody"></div></div>
+  <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><header><button class="btn sm ghost mprev" id="sheetPrev" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Settings</span></button><h2 id="sheetTitle">Options</h2><button class="btn sm ghost" id="sheetClose">Close</button></header><div class="body" id="sheetBody"></div></div>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <div id="intro" hidden>
@@ -6332,7 +6369,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.71.0";
+const VERSION="0.1.72.0";
 const SIM=SCRAP_SIM;
 /* nothing from a save may reach the page as markup (0.1.68.3, after PEW 1.76.142.1). A save, a save slot or a backup code can
    come from anyone, and the screens write many of a save's values straight into the page. cleanStr(s) swaps < and > in a
@@ -6777,9 +6814,9 @@ function toast(msg){if(toast.hold){(toast.q=toast.q||[]).push(msg);return;}const
 
 /* ---- the bottom sheet (Settings, Back up, Restore …) ---- */
 let sheetBack=null;
-function openSheet(title,html){sheetBack=document.activeElement;if(typeof buRemindHide==="function")buRemindHide();/* the backup reminder never sits over a sheet */$("sheetTitle").textContent=title;$("sheetBody").innerHTML=html;
+function openSheet(title,html){if(!sheetOn()||!sheetBack)sheetBack=document.activeElement;if(typeof MENU!=="undefined"){MENU.view=null;mBack(false);}if(typeof buRemindHide==="function")buRemindHide();/* the backup reminder never sits over a sheet */$("sheetTitle").textContent=title;$("sheetBody").innerHTML=html;
   $("sheet").classList.add("on");$("scrim").classList.add("on");$("sheetBody").scrollTop=0;$("sheetClose").focus({preventScroll:true});}
-function closeSheet(){$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(sheetBack&&sheetBack.focus)sheetBack.focus({preventScroll:true});sheetBack=null;}
+function closeSheet(){if(typeof MENU!=="undefined")MENU.view=null;$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(sheetBack&&sheetBack.focus)sheetBack.focus({preventScroll:true});sheetBack=null;}
 const sheetOn=()=>$("sheet").classList.contains("on");
 /* ===================== app/perf.js: graphics tiers and auto-adjust =====================
    Three tiers, lite / full / ultra (settings.gfx; null means the default: Lite on a phone, Full elsewhere).
@@ -7263,9 +7300,85 @@ const PWA=(()=>{
   }).catch(()=>{});
   return api;
 })();
+/* ===================== app/menu.js: the shared Longlight menu layout (0.1.72) =====================
+   Kelbo, 8 December 2026: every Longlight game's pause and settings menus share one layout (the mockup he picked,
+   "Yes, as shown"); each game keeps its own colours and fonts. In Scrapline that means:
+   - Settings opens on a Saves card that says where the game is kept (On this phone, Backup code, Cloud backup) with a
+     "Safe in N places" or "Only on this phone" badge; a tap on a line opens the Saves page in the same sheet.
+   - Then folds, one open at a time, in the shared order: Sound, Display, Controls, Game, Help and about. Each closed
+     fold says what is set (mFoldSum). The settings themselves are built in openSettings (app/boot.js).
+   - The fight's Paused card: Resume, Forfeit or Stop the fight, Sound and Voices switches, then Saves, Settings, Help
+     (app/fight.js calls mPauseHtml and mPauseClick).
+   mSaves(part) is the Saves page: the slots (shSlots, app/shop.js), the backup code and cloud backup, the same three
+   parts as Shop › Saves, in that order. Its Back button returns to Settings. */
+const MENU={view:null,open:null};
+const SUPPORT_URL="https://longlight.games/support.html";
+function mPlaces(){let n=1;const c=clState();if(c.on&&c.code&&!clErr)n++;
+  if(S&&buNum(S.lastBackup)&&S.lastBackup>0&&Date.now()-S.lastBackup<30*864e5)n++;return n;}
+function mBadge(){const n=mPlaces();return n>1?`<span class="mbadge ok">Safe in ${n} places</span>`:`<span class="mbadge worn">Only on this phone</span>`;}
+function mCodeNote(){const t=S&&buNum(S.lastBackup)&&S.lastBackup>0?S.lastBackup:0;if(!t)return"Not made yet";
+  const d=Math.floor((Date.now()-t)/864e5);return d<1?"Made today":d<2?"Made yesterday":`Made ${d} days ago`;}
+function mPhoneNote(){return"Saved as you play"+(S&&S.mode==="career"&&S.career?" · "+buWhat(S).replace(/, €.*$/,""):"");}
+const mChev='<svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+function mSavesCard(){const c=clState();
+  return`<div class="card msaves"><div class="mhd"><h3>Saves</h3>${mBadge()}</div>
+<button type="button" class="mrow" data-msv="phone"><span><b>On this phone</b><small>${esc(mPhoneNote())}</small></span>${mChev}</button>
+<button type="button" class="mrow" data-msv="code"><span><b>Backup code</b><small>${mCodeNote()}</small></span>${mChev}</button>
+<button type="button" class="mrow" data-msv="cloud"><span><b>Cloud backup</b><small class="${c.on?"ok":"worn"}">${c.on?esc(clStatus()):"Off · keeps a free copy online"}</small></span>${mChev}</button></div>`;}
+/* one fold of Settings: a <details> whose summary says what is set */
+function mFold(id,name,body){return`<details class="mfold" data-mf="${id}"${MENU.open===id?" open":""}><summary><span><b>${name}</b><small data-mfs="${id}">${mFoldSum(id)}</small></span>${mChev}</summary><div class="mfb">${body}</div></details>`;}
+function mFoldSum(id){const s=ST(),on=v=>v===false?"off":"on";
+  if(id==="sound")return s.sound===false?"Off":`On · voices ${on(s.voice)} · commentary ${on(s.comm)}`;
+  if(id==="display")return`${({lite:"Lite",full:"Full",ultra:"Ultra"})[gfxTier()]||"Lite"} graphics · ${({dark:"dark",light:"light",auto:"follows phone"})[s.theme||"dark"]}`;
+  if(id==="controls")return`${s.controls==="tactical"?"Tactical":s.stick==="seat"?"From the seat":"Point to go"} · ${s.leftHanded?"left":"right"} hand · assists ${on(s.assists)}`;
+  if(id==="game")return`${S.mode==="career"?"Career":"Sandbox"}${s.dev?" · dev mode on":""}`;
+  if(id==="help")return"Tutorial, install, Passport";
+  return"";}
+function mSums(){document.querySelectorAll("[data-mfs]").forEach(e=>{e.textContent=mFoldSum(e.dataset.mfs);});}
+function mFoot(){return`<div class="mfoot"><a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support Longlight</a>
+<p class="hint llsup" data-supline="thanks">${supLineHtml(true)}</p>
+<p class="hint">Scrapline ${VERSION} · © ${new Date().getFullYear()} Kelbo / Longlight Interactive</p></div>`;}
+/* the sheet's Back button: shown on the Saves page, back to Settings */
+function mBack(on,label){const b=$("sheetPrev");if(!b)return;b.hidden=!on;if(on)b.querySelector("span").textContent=label||"Settings";}
+function mSaves(part){SH.ask=null;
+  openSheet("Saves",`${shSlots()}
+<div class="card" id="mCode"><h3>Backup code</h3><p>One code holds your whole game. Keep it in your notes and paste it into Restore on any phone.</p>
+<div class="row"><button class="btn pri" data-bu="backup">Back up</button><button class="btn pri" data-bu="restore">Restore</button></div>
+<div class="row"><button class="btn" data-bu="file">Save backup file</button><button class="btn" data-bu="load">Load backup file</button></div><p class="hint" data-bk-store hidden></p></div>
+<div class="card" id="mCloud"><h3>Cloud backup</h3>${clHtml()}</div>`);
+  MENU.view="saves";mBack(true,"Settings");buStoreLine();
+  const el=part==="code"?$("mCode"):part==="cloud"?$("mCloud"):null;if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),0);}
+/* Sound and Voices, shared by Settings and the Paused card */
+function mSetSound(on){ST().sound=on;if(!on)SCRAP_SOUND.stop();applyVoice();ftVoiceLoad();save();mSums();}
+function mSetVoice(on){ST().voice=on;applyVoice();ftVoiceLoad();save();mSums();}
+function mSeg2(k,label,on){return`<div class="mq"><span>${label}</span><div class="seg" role="group" aria-label="${label}"><button type="button" data-mq="${k}" data-v="1" class="${on?"on":""}" aria-pressed="${on}">On</button><button type="button" data-mq="${k}" data-v="0" class="${on?"":"on"}" aria-pressed="${!on}">Off</button></div></div>`;}
+/* the fight's Paused card (app/fight.js ftEnter) */
+function mPauseHtml(){const s=ST();
+  return`<div class="fpause" id="fPause" hidden role="dialog" aria-labelledby="fPauseT"><p id="fPauseT">Paused</p><small class="fpctx readout" id="fPctx"></small>
+<button type="button" class="btn pri fpres" data-fv="resume">Resume</button>
+<button type="button" class="btn" data-fv="quit">${FT.bout&&FT.bout.ev?"Forfeit":"Stop the fight"}</button>
+<div class="fpq">${mSeg2("snd","Sound",s.sound!==false)}${mSeg2("voc","Voices",s.voice!==false)}</div>
+<div class="fpnav"><button type="button" class="mrow" data-fv="psaves"><span><b>Saves</b><small data-fpsv></small></span>${mChev}</button><button type="button" class="mrow" data-fv="pset"><span><b>Settings</b></span>${mChev}</button><button type="button" class="mrow" data-fv="phelp"><span><b>Help</b></span>${mChev}</button></div>
+${FT_SUPPORT}</div>`;}
+function mPauseFill(){const p=$("fPctx"),c=$("fClock");if(p)p.textContent=c?c.textContent+" left on the clock":"";
+  const n=mPlaces(),s=document.querySelector("[data-fpsv]");if(s){s.textContent=n>1?`Safe in ${n} places`:"Only on this phone";s.className=n>1?"ok":"worn";}}
+function mPauseClick(a){if(a==="psaves")mSaves("phone");else if(a==="pset"){MENU.open=null;openSettings();}else if(a==="phelp"){MENU.open="help";openSettings();}}
+document.addEventListener("click",e=>{
+  const q=e.target.closest&&e.target.closest("[data-mq]");
+  if(q){const on=q.dataset.v==="1";if(q.dataset.mq==="snd")mSetSound(on);else mSetVoice(on);
+    q.parentNode.querySelectorAll("button").forEach(x=>{const y=x===q;x.classList.toggle("on",y);x.setAttribute("aria-pressed",y);});return;}
+  const r=e.target.closest&&e.target.closest("#sheetBody [data-msv]");if(r){mSaves(r.dataset.msv);return;}
+  const sl=e.target.closest&&e.target.closest("#sheetBody [data-shsave],#sheetBody [data-shload]");
+  if(sl&&MENU.view==="saves"){const top=$("sheetBody").scrollTop;shClick(e);
+    if(sheetOn()&&MENU.view==="saves"){const ul=$("sheetBody").querySelector(".card");if(ul)ul.outerHTML=shSlots();$("sheetBody").scrollTop=top;}}});
+/* one fold open at a time */
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("mfold"))return;
+  if(d.open){MENU.open=d.dataset.mf;document.querySelectorAll("details.mfold[open]").forEach(x=>{if(x!==d)x.open=false;});}
+  else if(MENU.open===d.dataset.mf)MENU.open=null;},true);
+$("sheetPrev").addEventListener("click",()=>openSettings());
 /* ===================== app/boot.js: tabs, Settings, intro, start-up =====================
    showTab(t) switches the five tabs (Build, Bench, Fight, Shop, Career) and remembers the last one in S.settings.tab.
-   openSettings() fills the bottom sheet: graphics tier, auto-adjust, theme, motion, effects (PR 9), controls (direct /
+   openSettings() fills the bottom sheet (laid out by app/menu.js since 0.1.72: the Saves card, then the folds Sound, Display, Controls, Game, Help and about): graphics tier, auto-adjust, theme, motion, effects (PR 9), controls (direct /
    tactical), hand, assists, sound, voices, commentary and captions (0.1.16), the tutorial again (PR 9), saves, Dev mode (0.1.30: +€1,000 and Unlock all), install, version.
    start() runs once the whole app script has loaded (scheduled through __ldGo at the bottom of this file): it loads
    the save, starts the 3D view, draws the tabs and lifts the loading splash. */
@@ -7315,41 +7428,38 @@ function hudDelta(d){const el=$("cashDelta");if(!el||!d)return;el.textContent=(d
 function segHtml(id,attr,opts,cur){return `<div class="seg" id="${id}" role="group">${opts.map(([v,l,s])=>`<button type="button" data-${attr}="${v}" class="${String(v)===String(cur)?"on":""}" aria-pressed="${String(v)===String(cur)}">${l}${s?`<small>${s}</small>`:""}</button>`).join("")}</div>`;}
 function openSettings(){
   const ap=PWA.canInstall(),tip=PWA.iosTip();
-  openSheet("Settings",`
-<div class="field"><span class="lbl">Mode</span>${segHtml("modeSeg","mode",[["career","Career",S.career&&!S.career.over?"week "+S.career.week:"twenty seasons"],["sandbox","Sandbox","every part, free"]],S.mode==="career"?"career":"sandbox")}
-<p class="hint">Each mode keeps its own garage. Saved designs are shared, so a build proven in the Sandbox loads in the career.</p></div>
-<div class="field"><span class="lbl">Graphics</span>${segHtml("gfxSeg","gfx",[["lite","Lite","phones"],["full","Full","shadows"],["ultra","Ultra","bloom"]],gfxTier())}
+  openSheet("Settings",`${mSavesCard()}<div class="card mfolds">
+${mFold("sound","Sound",`<div class="field"><span class="lbl">Sound</span>${segHtml("sndSeg","snd",[["1","On"],["0","Off"]],ST().sound===false?"0":"1")}</div>
+<div class="field"><span class="lbl">Voices</span>${segHtml("vocSeg","voc",[["1","On","announcer and commentator"],["0","Off"]],ST().voice===false?"0":"1")}</div>
+<div class="field"><span class="lbl">Commentary</span>${segHtml("comSeg","com",[["1","On","Jess Moser on the radio"],["0","Off","announcer only"]],ST().comm===false?"0":"1")}</div>
+<div class="field"><span class="lbl">Captions</span>${segHtml("capSeg","capt",[["muted","When muted","sound or voices off"],["off","Off"]],ST().captions==="off"?"off":"muted")}
+<p class="hint">The calls as text at the bottom of a fight, when you can't hear them.</p></div>`)}
+${mFold("display","Display",`<div class="field"><span class="lbl">Graphics</span>${segHtml("gfxSeg","gfx",[["lite","Lite","phones"],["full","Full","shadows"],["ultra","Ultra","bloom"]],gfxTier())}
 <p class="hint">Lite is the phone default and always looks finished. Full and Ultra add shadows, metal reflections and glow on sparks.</p></div>
 <div class="field"><span class="lbl">Auto-adjust graphics</span>${segHtml("gfxAutoSeg","gauto",[["1","On","lowers it if it stutters"],["0","Off"]],ST().gfxAuto===false?"0":"1")}</div>
 <div class="field"><span class="lbl">Theme</span>${segHtml("themeSeg","theme",[["dark","Dark","night shift"],["light","Light","daylight"],["auto","Auto","follow phone"]],ST().theme||"dark")}</div>
 <div class="field"><span class="lbl">Motion</span>${segHtml("reduceSeg","reduce",[["auto","Auto","follow phone"],["1","Reduced"],["0","Full"]],ST().reduce==null?"auto":ST().reduce?"1":"0")}</div>
 <div class="field"><span class="lbl">Effects</span>${segHtml("fxSeg","fxl",[["full","Full","sparks, smoke, flying parts"],["reduced","Reduced","a few sparks"]],fxLow()?"reduced":"full")}
-<p class="hint">Reduced keeps the fight readable with less going on: a few sparks, light smoke, no parts flying off, small steady hit rings in the 2D view. Motion covers camera shake and movement in the menus.</p></div>
-<div class="field"><span class="lbl">Controls</span>${segHtml("ctlSeg","ctl",[["direct","Direct","stick and button"],["tactical","Tactical","tap where to go"]],ST().controls==="tactical"?"tactical":"direct")}
+<p class="hint">Reduced keeps the fight readable with less going on: a few sparks, light smoke, no parts flying off, small steady hit rings in the 2D view. Motion covers camera shake and movement in the menus.</p></div>`)}
+${mFold("controls","Controls",`<div class="field"><span class="lbl">Controls</span>${segHtml("ctlSeg","ctl",[["direct","Direct","stick and button"],["tactical","Tactical","tap where to go"]],ST().controls==="tactical"?"tactical":"direct")}
 <p class="hint">Direct: a stick under your left thumb, the weapon under your right. Tactical: tap the floor to drive there, tap the opponent to attack, tap your bot to back off. Keyboard (W A S D, space, R) and gamepads work with either.</p></div>
 <div class="field"><span class="lbl">Stick</span>${segHtml("stkSeg","stk",[["point","Point to go","push where to drive"],["seat","From the seat","up drives forward"]],ST().stick==="seat"?"seat":"point")}
 <p class="hint">Point to go: push the stick the way you want the bot to go on the screen, and it turns and drives there. From the seat: up drives toward the bot's front and left and right turn it, like a real radio. Direct controls only.</p></div>
 <div class="field"><span class="lbl">Hand</span>${segHtml("handSeg","hand",[["0","Right-handed","weapon on the right"],["1","Left-handed","weapon on the left"]],ST().leftHanded?"1":"0")}</div>
 <div class="field"><span class="lbl">Driving assists</span>${segHtml("asSeg","assist",[["1","On",crLevel()],["0","Off"]],ST().assists===false?"0":"1")}
-<p class="hint">Holds your heading when you aren't steering, softens the steering at speed, and spins a disc up only when they're near.</p></div>
-<div class="field"><span class="lbl">Sound</span>${segHtml("sndSeg","snd",[["1","On"],["0","Off"]],ST().sound===false?"0":"1")}</div>
-<div class="field"><span class="lbl">Voices</span>${segHtml("vocSeg","voc",[["1","On","announcer and commentator"],["0","Off"]],ST().voice===false?"0":"1")}</div>
-<div class="field"><span class="lbl">Commentary</span>${segHtml("comSeg","com",[["1","On","Jess Moser on the radio"],["0","Off","announcer only"]],ST().comm===false?"0":"1")}</div>
-<div class="field"><span class="lbl">Captions</span>${segHtml("capSeg","capt",[["muted","When muted","sound or voices off"],["off","Off"]],ST().captions==="off"?"off":"muted")}
-<p class="hint">The calls as text at the bottom of a fight, when you can't hear them.</p></div>
-<div class="field"><span class="lbl">Tutorial</span><div class="row"><button class="btn" id="tutAgain"${TUT_ON?" disabled":""}>Run the tutorial</button></div><p class="hint">A coached first fight on a loaner bot. Your workshop is put back as it was at the end.</p></div>
-<div class="field"><span class="lbl">Backup code</span><div class="row"><button class="btn pri" data-bu="backup">Back up</button><button class="btn pri" data-bu="restore">Restore</button></div>
-<div class="row"><button class="btn" data-bu="file">Save backup file</button><button class="btn" data-bu="load">Load backup file</button></div><p class="hint" data-bk-store hidden></p></div>
-<div class="field clfield"><span class="lbl">Cloud backup</span>${clHtml()}</div>
+<p class="hint">Holds your heading when you aren't steering, softens the steering at speed, and spins a disc up only when they're near.</p></div>`)}
+${mFold("game","Game",`<div class="field"><span class="lbl">Mode</span>${segHtml("modeSeg","mode",[["career","Career",S.career&&!S.career.over?"week "+S.career.week:"twenty seasons"],["sandbox","Sandbox","every part, free"]],S.mode==="career"?"career":"sandbox")}
+<p class="hint">Each mode keeps its own garage. Saved designs are shared, so a build proven in the Sandbox loads in the career.</p></div>
 <div class="field"><span class="lbl">Dev mode</span>${segHtml("devSeg","dev",[["0","Off"],["1","On","testing buttons"]],ST().dev?"1":"0")}
 <div id="devBox"${ST().dev?"":" hidden"}><div class="row"><button class="btn" id="devCash">+${fmt$(DEV_CASH)}</button><button class="btn" id="devAll">Unlock all</button><button class="btn" id="devOpen">Win the Open</button></div>
-<p class="hint">For testing a career. +${fmt$(DEV_CASH)} goes straight into the tin; Unlock all gives every tool, every R&amp;D project and the team HQ (its rent is ${fmt$(WORKSHOP_STAGES[WORKSHOP_STAGES.length-1].rent)} a week). Your act stays where it is, and custom work still needs a fabricator. Win the Open puts you in the Legacy act as last season's champion (tap again for another title in a row).</p></div></div>
+<p class="hint">For testing a career. +${fmt$(DEV_CASH)} goes straight into the tin; Unlock all gives every tool, every R&amp;D project and the team HQ (its rent is ${fmt$(WORKSHOP_STAGES[WORKSHOP_STAGES.length-1].rent)} a week). Your act stays where it is, and custom work still needs a fabricator. Win the Open puts you in the Legacy act as last season's champion (tap again for another title in a row).</p></div></div>`)}
+${mFold("help","Help and about",`<div class="field"><span class="lbl">Tutorial</span><div class="row"><button class="btn" id="tutAgain"${TUT_ON?" disabled":""}>Run the tutorial</button></div><p class="hint">A coached first fight on a loaner bot. Your workshop is put back as it was at the end.</p></div>
 ${ap||tip?`<div class="field"><span class="lbl">App</span>${ap?`<div class="row"><button class="btn" id="pwaInstall">Install app</button></div><p class="hint">Adds Scrapline to your home screen. It works offline once installed.</p>`:`<p class="hint" style="margin-top:0">On iPhone or iPad: tap Share, then <b>Add to Home Screen</b>. It works offline once installed.</p>`}</div>`:""}
-${ppSupported()?`<div class="field"><span class="lbl">Longlight Passport</span><div class="row"><button class="btn" id="ppAdd" style="border-color:#D97757">Add to Longlight Passport</button></div><p class="hint">Puts your best numbers (events won, Open titles, school golds) on the Longlight Passport with the studio's other games. Opens longlight.games in a new tab.</p></div>`:""}
-<p class="hint llsup" data-supline="thanks">${supLineHtml(true)}</p>
-<p class="hint">Scrapline ${VERSION} · © ${new Date().getFullYear()} Kelbo / Longlight Interactive</p>`);
+${ppSupported()?`<div class="field"><span class="lbl">Longlight Passport</span><div class="row"><button class="btn" id="ppAdd" style="border-color:#D97757">Add to Longlight Passport</button></div><p class="hint">Puts your best numbers (events won, Open titles, school golds) on the Longlight Passport with the studio's other games. Opens longlight.games in a new tab.</p></div>`:""}`)}</div>
+${mFoot()}`);
+  MENU.view="settings";
   const pick=(id,attr,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest(`[data-${attr}]`);if(!b)return;
-    fn(b.dataset[attr]);$(id).querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});save();});
+    fn(b.dataset[attr]);$(id).querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});save();mSums();});
   $("modeSeg").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b)return;if(setMode(b.dataset.mode))closeSheet();});
   pick("gfxSeg","gfx",v=>{ST().gfx=v;perfManual();applyGfx();});
   pick("gfxAutoSeg","gauto",v=>{ST().gfxAuto=v==="1";PERF.dropped=PERF.manual=false;perfReset(true);});
@@ -8603,7 +8713,7 @@ SCRAP_VOICE.onCap=(text,who)=>{const el=$("fCap");if(!el||!FT.on)return;el.textC
   clearTimeout(ftVoicePm.t);ftVoicePm.t=setTimeout(()=>{el.hidden=true;},Math.max(2200,text.length*70));};
 function ftLoop(){if(!FT.raf)FT.raf=requestAnimationFrame(ftFrame);}
 function ftPause(on){const F=FT.F;if(!F||F.over)return;FT.paused=on;if(on){SCRAP_SOUND.stop();SCRAP_VOICE.stop();}else{FT.last=performance.now();FT.acc=0;ftLoop();}
-  const p=$("fPause");if(p){p.hidden=!on||!!FT.rp;if(on){const r=p.querySelector("[data-fv=resume]");if(r)r.focus({preventScroll:true});}}const b=document.querySelector('[data-fv="pause"]');if(b)b.setAttribute("aria-pressed",on);if(FT.on)ftOverlay();}
+  const p=$("fPause");if(p){p.hidden=!on||!!FT.rp;if(on){mPauseFill();const r=p.querySelector("[data-fv=resume]");if(r)r.focus({preventScroll:true});}}const b=document.querySelector('[data-fv="pause"]');if(b)b.setAttribute("aria-pressed",on);if(FT.on)ftOverlay();}
 function ftFrame(now){FT.raf=0;const F=FT.F;if(!F)return;
   if(curTab!=="fight"||document.hidden){if(!F.over&&!FT.paused)ftPause(true);return;}
   if((FT.hold||FT.tipHold)&&!FT.paused&&!F.over)FT.last=now;   // the announcer's intro, or the first-fight tip: the clock waits
@@ -8709,7 +8819,7 @@ function ftEnter(){const F=FT.F;FT.on=true;if(window.SCRAP_VIS)SCRAP_VIS.setRun(
       ${ftArmed(o)?'<span class="fbl">Weapon</span><span class="fbar"><i data-b="w"></i></span>':'<span class="fbl" data-nil="1">Weapon</span><span class="fnil">none</span>'}<span class="fbl">Drive</span><span class="fbar"><i data-b="dr"></i></span><span class="fbl">Battery</span><span class="fbar"><i data-b="bat"></i></span>
       <small data-b="worst"></small><small class="fbst" data-b="st"></small></div></div>`).join("")}</div>
     <canvas id="fCv" class="fcv" role="img" aria-label="Top-down view of the fight"${FT.view2d?"":" hidden"}></canvas>
-    <div class="fpause" id="fPause" hidden><p>Paused</p><div class="row"><button type="button" class="btn pri" data-fv="resume">Resume</button><button type="button" class="btn" data-fv="quit">${FT.bout&&FT.bout.ev?"Forfeit":"Stop the fight"}</button></div>${FT_SUPPORT}</div>
+    ${mPauseHtml()}
     <p class="fcap" id="fCap" aria-live="polite" hidden></p>${ftTipHtml(tip)}
     <div class="fend" id="fEnd" hidden role="alertdialog" aria-labelledby="fEndT"><b id="fEndT"></b><p id="fEndS"></p><div class="row" id="fEndBtns"></div>${FT_SUPPORT}</div>
     ${FT.rp?`<div class="frp" id="fRp"><button type="button" class="fbtn" data-fv="rpplay" aria-pressed="false">Pause</button>
@@ -8758,6 +8868,7 @@ function ftOvClick(e){const b=e.target.closest("[data-fv]");if(!b)return;const a
   else if(a==="skip")SCRAP_VOICE.skip();
   else if(a==="reveal"){const rv=FT.rev;if(rv&&rv.fn){const f=rv.fn;rv.fn=null;rv.done=true;f();}}   // the judges' result now; the voices carry on
   else if(a==="resume")ftPause(false);
+  else if(a==="psaves"||a==="pset"||a==="phelp")mPauseClick(a);   // app/menu.js
   else if(a==="quit"){const ev=FT.bout&&FT.bout.ev;if(F&&!F.over){FT.paused=false;F.over=true;F.endT=F.t;F.reason="stopped";ftRecord(F);}if(ev)ftEvBack();else ftExit();}
   else if(a==="evpit")ftEvPit();
   else if(a==="evback")ftEvBack();

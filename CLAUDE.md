@@ -84,7 +84,7 @@ From PR 1, `tools/sim-test.js` does this. When physics or parts change, put the 
 - Real design decisions get asked, not guessed: stop and ask with a recommended default and two alternatives, then add the answer to the plan's section 1. Pitch fixes and ask these as question popups in the chat (Kelbo, 11 November), not as a list at the end of a message.
 - The site and the game use the name Kelbo only, never a real name. Studio name: Longlight Interactive. Credit line: "© year Kelbo / Longlight Interactive".
 
-## Current status (0.1.71.0)
+## Current status (0.1.72.0)
 
 The full log from PR 0 to 0.1.68.5 (what each version added, the tables and
 save fields it brought) is `docs/HISTORY.md`. Read the matching entry before
@@ -109,7 +109,8 @@ section.
 - Then 0.1.69.2 (Kelbo, 8 December): a Support Longlight link under the buttons on the fight's Paused card and end-of-round card (`FT_SUPPORT`, `src/app/fight.js`), opening the studio's tip page in a new tab.
 - Then 0.1.70.0 (Kelbo, 8 December: tidier save screens and cloud saves in every game): Shop › Saves is On this phone (the slots), Backup code and Cloud backup; Settings has Backup code and Cloud backup. Cloud backup is off until switched on; then the SCR1: backup code goes to Longlight's shared cloud saves Worker, `https://saves.longlight.games/v1/scrapline/<cloud code>` (source and tests in `Jxstrr0/Kelbo.Website` `.github/worker/saves.js`), once the game goes quiet and only when it changed; Restore from cloud runs the copy through the Restore sheet, so every save check runs (`src/app/cloud.js`).
 - Then 0.1.71.0 (Kelbo, 8 December: Longlight Supporter perks): `src/app/supporter.js` asks `https://account.longlight.games/api/me` for a yes or no and keeps a yes in `scr-supporter` (like `scr-cloud`, not a save key). Supporters get the Sun emblem, the Gold and Chrome team colours, a Thanks, Supporter arena board and a badge. Looks only: never gate anything that is free.
-- Next: 0.1.72, Kelbo's polish list (Kelbo picked it by popup, 12 November): Kelbo plays the live game and sends the list; build only what is on it. UI round two is done (`docs/SCRAPLINE-UI-PLAN.md`); Kelbo to run its section 9 phone test. Also (Kelbo, plan section 1): Kelbo to try the medal scores on a phone (`medals` in `DRILLS`), and to try the tooth counts (`DISC_PROFILES.teeth`).
+- Then 0.1.72.0 (Kelbo, 8 December: one pause and settings layout in every Longlight game, each keeping its own look): Settings opens on a Saves card (On this phone, Backup code, Cloud backup, with a "Safe in N places" or "Only on this phone" badge) that opens a Saves page in the sheet, then folds in the shared order Sound, Display, Controls, Game, Help and about; the fight's Paused card has Resume, Stop, Sound and Voices switches, then Saves, Settings and Help (`src/app/menu.js`). Keep new settings in one of those folds.
+- Next: 0.1.73, Kelbo's polish list (Kelbo picked it by popup, 12 November): Kelbo plays the live game and sends the list; build only what is on it. UI round two is done (`docs/SCRAPLINE-UI-PLAN.md`); Kelbo to run its section 9 phone test. Also (Kelbo, plan section 1): Kelbo to try the medal scores on a phone (`medals` in `DRILLS`), and to try the tooth counts (`DISC_PROFILES.teeth`).
   Merged branches delete themselves on GitHub.
 - What to test on a phone after any change: the loading bar finishes and the
   workshop renders on Lite; every tab opens; a spar starts, drives and ends,
