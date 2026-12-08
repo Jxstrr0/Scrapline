@@ -70,7 +70,9 @@ function boardTex(F,lite){const c=document.createElement("canvas"),k=lite?.5:1;c
   const name=String((F.arena.def&&F.arena.def.name)||"Scrapline").toUpperCase(),font=px=>`700 ${px}px "Space Grotesk",system-ui,sans-serif`;
   const put=(t,cx,w,px,col)=>{g.font=font(px);const m=g.measureText(t).width;if(m>w)g.font=font(Math.floor(px*w/m));g.fillStyle=col;g.textAlign="center";g.textBaseline="middle";g.fillText(t,cx,68);};
   g.fillStyle="#131217";g.fillRect(0,0,2048,128);
-  for(const x of [0,1536]){g.fillStyle="#8a3a22";g.fillRect(x+6,10,500,108);g.fillStyle="#b9502f";g.fillRect(x+6,10,500,5);g.fillRect(x+6,113,500,5);put("SCRAPLINE",x+256,430,70,"#f3e9d8");}
+  for(const x of [0,1536]){
+    if(x&&V.sup){g.fillStyle="#7B3FC4";g.fillRect(x+6,10,500,108);g.fillStyle="#B48CE8";g.fillRect(x+6,10,500,5);g.fillRect(x+6,113,500,5);put("THANKS, SUPPORTER",x+256,450,58,"#FAF9F5");continue;}   // a Longlight Supporter's thank-you board (8 December 2026), in the studio's colours
+    g.fillStyle="#8a3a22";g.fillRect(x+6,10,500,108);g.fillStyle="#b9502f";g.fillRect(x+6,10,500,5);g.fillRect(x+6,113,500,5);put("SCRAPLINE",x+256,430,70,"#f3e9d8");}
   g.fillStyle="#1d1c22";g.fillRect(518,10,1012,108);g.fillStyle=LK.sign;g.globalAlpha=.55;g.fillRect(518,10,1012,4);g.fillRect(518,114,1012,4);g.globalAlpha=1;
   for(const x of [560,1488]){g.save();g.translate(x,64);g.rotate(Math.PI/4);g.fillRect(-11,-11,22,22);g.restore();}   // a lozenge at each end of the name
   put(name,1024,820,74,LK.sign);

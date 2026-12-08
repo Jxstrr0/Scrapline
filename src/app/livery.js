@@ -8,12 +8,15 @@
      lvNorm      a livery from anywhere (a save, a replay code) checked, or null
      lvField     the liveries for a fight's bots, so no two share a main colour
      lvOpen      the Team sheet (from the Build tab's Name & team row)
+   Longlight Supporters (app/supporter.js) also get the Sun emblem and the Gold and Chrome colours: looks only.
    The team lives in S.team (inside scr-save, SAVE_V 11); the names never reach the sim's maths. ---- */
 const LIVERY={
   cols:[["clay","#D97757","Clay"],["sand","#E8C547","Sand"],["rose","#E87FB4","Rose"],["wine","#8E3B5A","Wine"],["lilac","#B48CE8","Lilac"],["violet","#6A33AD","Violet"],["navy","#2F4A80","Navy"],
-    ["sky","#7FB3E6","Sky"],["teal","#3FB8AF","Teal"],["green","#4CC38A","Green"],["forest","#2E6B45","Forest"],["steel","#9AA3AD","Steel"],["bone","#EDEBE6","Bone"],["coal","#2B2B2A","Coal"]],
+    ["sky","#7FB3E6","Sky"],["teal","#3FB8AF","Teal"],["green","#4CC38A","Green"],["forest","#2E6B45","Forest"],["steel","#9AA3AD","Steel"],["bone","#EDEBE6","Bone"],["coal","#2B2B2A","Coal"],
+    ["gold","#C9A44C","Gold",1],["chrome","#C3C9D1","Chrome",1]],   // 1: a Longlight Supporter colour, metallic on the bot (LV_METAL in vis/bot.js)
   shapes:{shield:"Shield",round:"Round",hex:"Hex",diamond:"Diamond",gear:"Gear",square:"Square"},
-  emblems:{bolt:"Bolt",saw:"Saw",wrench:"Wrench",hammer:"Hammer",skull:"Skull",crown:"Crown",flame:"Flame",star:"Star",claw:"Claw",ibex:"Ibex",wolf:"Wolf",eagle:"Eagle",bull:"Bull",scorpion:"Scorpion",wasp:"Wasp",shark:"Shark",rhino:"Rhino",cobra:"Cobra",fist:"Fist",piston:"Piston",anvil:"Anvil",none:"None"},
+  emblems:{bolt:"Bolt",saw:"Saw",wrench:"Wrench",hammer:"Hammer",skull:"Skull",crown:"Crown",flame:"Flame",star:"Star",claw:"Claw",ibex:"Ibex",wolf:"Wolf",eagle:"Eagle",bull:"Bull",scorpion:"Scorpion",wasp:"Wasp",shark:"Shark",rhino:"Rhino",cobra:"Cobra",fist:"Fist",piston:"Piston",anvil:"Anvil",sun:"Sun",none:"None"},
+  supporter:{sun:1},   // Longlight Supporter extras (8 December 2026): on offer only to Supporters; a team already wearing one keeps it
   team:{name:"Eckwerkstatt",main:"#D97757",accent:"#2B2B2A",shape:"shield",emblem:"bolt",text:""},   // "corner workshop": where the career starts
   names:{ant:"Tack",beetle:"Splinter",hobby:"Crowbar",feather:"Anvil",heavy:"Foundry"},
   maxName:24,maxText:3,
@@ -95,7 +98,7 @@ function lvOppName(id,fallback){const r=lvOppRow(id);return r&&r[6]?r[6]:fallbac
 function lvField(bots){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),d=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);};
   const used=[];for(const s of bots){const L=s.livery;if(!L)continue;const far=c=>used.every(u=>d(u,c)>=LIVERY.near);
     if(!far(L.main)){if(far(L.accent))s.livery=Object.assign({},L,{main:L.accent,accent:L.main});
-      else{const c=LIVERY.cols.find(c=>far(c[1])&&d(c[1],L.accent)>=LIVERY.near);if(c)s.livery=Object.assign({},L,{main:c[1]});}}
+      else{const c=LIVERY.cols.find(c=>!c[3]&&far(c[1])&&d(c[1],L.accent)>=LIVERY.near);if(c)s.livery=Object.assign({},L,{main:c[1]});}}
     used.push(s.livery.main);}
   return bots;}
 /* a badge as an <img> (cached data URL); a plain dot where the 3D code didn't load */
@@ -108,9 +111,9 @@ const badgeKeyApp=L=>[L.main,L.accent,L.shape,L.emblem,L.text||""].join("|");
 function lvVis(){if(window.SCRAP_VIS&&SCRAP_VIS.setLivery)SCRAP_VIS.setLivery(lvMine());}
 
 /* ---- the Team sheet ---- */
-function lvSheetHtml(){const t=lvMine(),sw=(which)=>`<div class="lvsw" role="group" aria-label="${which==="main"?"Main colour":"Accent colour"}">${LIVERY.cols.map(c=>{const on=t[which]===c[1];
+function lvSheetHtml(){const t=lvMine(),sup=supYes(),sw=(which)=>`<div class="lvsw" role="group" aria-label="${which==="main"?"Main colour":"Accent colour"}">${LIVERY.cols.filter(c=>!c[3]||sup||t[which]===c[1]).map(c=>{const on=t[which]===c[1];
       return`<button type="button" data-lvc="${which}" data-v="${c[1]}" class="${on?"on":""}" aria-pressed="${on}" aria-label="${c[2]}" title="${c[2]}" style="--sw:${c[1]}"></button>`;}).join("")}</div>`,
-    pick=(attr,map)=>`<div class="lvpk" role="group">${Object.keys(map).map(k=>{const on=t[attr]===k,L=Object.assign({},t,{[attr]:k});
+    pick=(attr,map)=>`<div class="lvpk" role="group">${Object.keys(map).filter(k=>attr!=="emblem"||!LIVERY.supporter[k]||sup||t[attr]===k).map(k=>{const on=t[attr]===k,L=Object.assign({},t,{[attr]:k});
       return`<button type="button" data-lvp="${attr}" data-v="${k}" class="${on?"on":""}" aria-pressed="${on}">${lvBadge(L,34)}<small>${map[k]}</small></button>`;}).join("")}</div>`;
   return`<div class="lvhead" id="lvHead">${lvBadge(t,72)}<div><b id="lvHName">${esc(t.name)}</b><small>Your team, on every bot you field</small></div></div>
     <div class="field"><label class="lbl" for="lvName">Team name</label><input id="lvName" type="text" maxlength="${LIVERY.maxName}" autocomplete="off" value="${esc(t.name)}"></div>
@@ -119,6 +122,7 @@ function lvSheetHtml(){const t=lvMine(),sw=(which)=>`<div class="lvsw" role="gro
     <div class="field"><span class="lbl">Badge shape</span>${pick("shape",LIVERY.shapes)}</div>
     <div class="field"><span class="lbl">Emblem</span>${pick("emblem",LIVERY.emblems)}</div>
     <div class="field"><label class="lbl" for="lvText">Letters <small>up to ${LIVERY.maxText}, on the badge</small></label><input id="lvText" type="text" maxlength="${LIVERY.maxText}" autocomplete="off" autocapitalize="characters" value="${esc(t.text)}"></div>
+    ${sup?`<p class="hint llsup"><span class="llbadge">Longlight Supporter</span> The Sun emblem and the Gold and Chrome colours are a thank-you for supporting Longlight.</p>`:""}
     <p class="hint">Opponents bring their own colours. If theirs is too close to yours, they switch to their second colour.</p>`;}
 function lvSet(k,v){const t=lvMine();t[k]=v;S.team=lvNorm(t)||t;save();lvVis();}
 function lvRedraw(){const b=$("sheetBody"),y=b.scrollTop;b.innerHTML=lvSheetHtml();b.scrollTop=y;lvBind();if(typeof curTab!=="undefined"&&curTab==="build"&&typeof bRender==="function")bRender();}

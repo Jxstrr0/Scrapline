@@ -34,6 +34,7 @@ app/state.js
 app/perf.js
 app/savecode.js
 app/cloud.js
+app/supporter.js
 app/pwa.js
 app/boot.js
 app/build.js
