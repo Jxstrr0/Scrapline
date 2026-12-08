@@ -751,3 +751,9 @@ html.bplan #tag{display:none}
 @media (orientation:portrait){html.bplan:not(.home) #app:not(.fighting) #view{flex-basis:46%}}
 html[data-tab=build] #tag{right:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (orientation:landscape){#bPlan{padding-left:78px;padding-right:78px}}
+/* Longlight Supporter (app/supporter.js, 8 December 2026): a studio piece, so the studio's purple, lilac and ivory */
+.llsup{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.llsup a{color:inherit;min-height:44px;display:inline-flex;align-items:center}
+.llbadge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#7B3FC4;color:#FAF9F5;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;font-size:12px}
+.llbadge::before{content:"";width:8px;height:8px;border-radius:50%;background:#B48CE8}
+.credit.llsup{justify-content:center}

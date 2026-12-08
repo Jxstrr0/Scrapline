@@ -81,6 +81,7 @@ function openSettings(){
 <p class="hint">For testing a career. +${fmt$(DEV_CASH)} goes straight into the tin; Unlock all gives every tool, every R&amp;D project and the team HQ (its rent is ${fmt$(WORKSHOP_STAGES[WORKSHOP_STAGES.length-1].rent)} a week). Your act stays where it is, and custom work still needs a fabricator. Win the Open puts you in the Legacy act as last season's champion (tap again for another title in a row).</p></div></div>
 ${ap||tip?`<div class="field"><span class="lbl">App</span>${ap?`<div class="row"><button class="btn" id="pwaInstall">Install app</button></div><p class="hint">Adds Scrapline to your home screen. It works offline once installed.</p>`:`<p class="hint" style="margin-top:0">On iPhone or iPad: tap Share, then <b>Add to Home Screen</b>. It works offline once installed.</p>`}</div>`:""}
 ${ppSupported()?`<div class="field"><span class="lbl">Longlight Passport</span><div class="row"><button class="btn" id="ppAdd" style="border-color:#D97757">Add to Longlight Passport</button></div><p class="hint">Puts your best numbers (events won, Open titles, school golds) on the Longlight Passport with the studio's other games. Opens longlight.games in a new tab.</p></div>`:""}
+<p class="hint llsup" data-supline="thanks">${supLineHtml(true)}</p>
 <p class="hint">Scrapline ${VERSION} · © ${new Date().getFullYear()} Kelbo / Longlight Interactive</p>`);
   const pick=(id,attr,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest(`[data-${attr}]`);if(!b)return;
     fn(b.dataset[attr]);$(id).querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});save();});
@@ -138,6 +139,7 @@ function start(){
   applyAll();   // sets the tier before the 3D view builds, so it builds once
   try{SCRAP_VIS.init($("gl"));}catch(e){$("tag").textContent="3D view unavailable on this device";}
   $("verLbl").textContent="v"+VERSION;
+  supPaint();supCheck();   // Longlight Supporter perks (app/supporter.js): this phone's answer now, a fresh one when the service replies
   $("intro").hidden=!!ST().seen;document.documentElement.classList.toggle("home",!ST().seen);
   showTab(ST().tab||"build");
   buStoreLine();

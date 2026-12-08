@@ -4,7 +4,7 @@
    context; badgeCanvas gives a fresh canvas (the app's cards, the name tags); badgeMat the decal on a bot's top (a
    texture per livery, shared, cleared with the materials). No three.js needed for the drawing. ---- */
 const BADGE_SHAPES=["shield","round","hex","diamond","gear","square"];
-const BADGE_EMBLEMS=["bolt","saw","wrench","hammer","skull","crown","flame","star","claw","ibex","wolf","eagle","bull","scorpion","wasp","shark","rhino","cobra","fist","piston","anvil","none"]   // from "ibex" on: logos from vis/marks.js (0.1.54);
+const BADGE_EMBLEMS=["bolt","saw","wrench","hammer","skull","crown","flame","star","claw","ibex","wolf","eagle","bull","scorpion","wasp","shark","rhino","cobra","fist","piston","anvil","sun","none"]   // from "ibex" on: logos from vis/marks.js (0.1.54);
 const badgeKey=L=>L?[L.main,L.accent,L.shape,L.emblem,L.text||""].join("|"):"";
 /* a badge into context x, centred at (cx, cy), r its half size; halo: a wide accent rim round it (the decal on a bot,
    which sits on a stripe of its own main colour) */
@@ -41,6 +41,8 @@ function badgeDraw(x,L,cx,cy,r,halo){x.save();x.translate(cx,cy);x.scale(r,r);x.
       x.bezierCurveTo(-0.2,0.62,-0.4,0.5,-0.44,0.26);x.bezierCurveTo(-0.48,0.02,-0.3,-0.12,-0.16,-0.34);x.bezierCurveTo(-0.1,-0.12,0.02,-0.08,0.02,-0.64);x.closePath();ink();
       hole(()=>{x.beginPath();x.moveTo(0,0.04);x.bezierCurveTo(0.16,0.2,0.18,0.36,0.1,0.46);x.bezierCurveTo(0.02,0.52,-0.14,0.5,-0.16,0.38);x.bezierCurveTo(-0.18,0.24,-0.06,0.16,0,0.04);x.closePath();});}
     else if(em==="star"){P(ring(5,0.6,0.25,-Math.PI/2));ink();}
+    else if(em==="sun"){x.beginPath();x.arc(0,0,0.3,0,7);for(let i=0;i<8;i++){const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);   /* 8 December 2026: the Longlight Supporter emblem, a sun with eight rays */
+      x.moveTo(c*0.42-s*0.1,s*0.42+c*0.1);x.lineTo(c*0.64,s*0.64);x.lineTo(c*0.42+s*0.1,s*0.42-c*0.1);x.closePath();}ink();}
     else if(em==="claw"){for(const dx of [-0.3,0,0.3]){x.beginPath();x.moveTo(dx+0.2,-0.56);x.quadraticCurveTo(dx+0.18,0.1,dx-0.2,0.56);
       x.strokeStyle="rgba(10,10,10,0.55)";x.lineWidth=0.24;x.stroke();x.strokeStyle=L.accent;x.lineWidth=0.14;x.stroke();}}
     else if(LOGOS["t_"+em])logoDraw(x,"t_"+em,0,0,0.62,L.accent,"rgba(10,10,10,0.55)",0.06);   /* 0.1.54: a drawn logo, in the accent colour */

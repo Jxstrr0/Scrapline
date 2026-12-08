@@ -770,6 +770,12 @@ html.bplan #tag{display:none}
 @media (orientation:portrait){html.bplan:not(.home) #app:not(.fighting) #view{flex-basis:46%}}
 html[data-tab=build] #tag{right:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (orientation:landscape){#bPlan{padding-left:78px;padding-right:78px}}
+/* Longlight Supporter (app/supporter.js, 8 December 2026): a studio piece, so the studio's purple, lilac and ivory */
+.llsup{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.llsup a{color:inherit;min-height:44px;display:inline-flex;align-items:center}
+.llbadge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#7B3FC4;color:#FAF9F5;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;font-size:12px}
+.llbadge::before{content:"";width:8px;height:8px;border-radius:50%;background:#B48CE8}
+.credit.llsup{justify-content:center}
 </style>
 
 <div id="app">
@@ -861,6 +867,7 @@ html[data-tab=build] #tag{right:84px;overflow:hidden;text-overflow:ellipsis;whit
       </div>
       <p class="hint">Each has its own garage; saved designs are shared. Switch any time in Settings.</p>
       <div class="credit">A game by Longlight Interactive · <span id="verLbl"></span></div>
+      <p class="credit llsup" data-supline=""></p>
     </div>
   </div>
 </div>
@@ -4261,7 +4268,8 @@ function makeMats(tier){
     team:BOT_TEAM.map(h=>lite?matte(h,.5):surfMat(S.paint,C(h),0,true))
   };
   /* sponsor colours (vis/bot.js), made when first asked for, kept per tier: paint, like the team stripe */
-  if(V.spMats)for(const k in V.spMats)V.spMats[k].dispose();V.spMats={};if(V.badgeMats)for(const k in V.badgeMats){V.badgeMats[k].map.dispose();V.badgeMats[k].dispose();}V.badgeMats={};V.spMatte=lite?matte:(h)=>surfMat(S.paint,C(h),0,true);
+  const LV_METAL=new Set([0xC9A44C,0xC3C9D1]);   // the team colours Gold and Chrome (LIVERY.cols in app/livery.js, marked 1)
+  if(V.spMats)for(const k in V.spMats)V.spMats[k].dispose();V.spMats={};if(V.badgeMats)for(const k in V.badgeMats){V.badgeMats[k].map.dispose();V.badgeMats[k].dispose();}V.badgeMats={};V.spMatte=lite?matte:(h)=>surfMat(S.paint,C(h),LV_METAL.has(h)?1:0,true);   // Gold and Chrome (Longlight Supporter colours) are metal on Full / Ultra
   V.mats.botPlate=lite?V.mats.plate.clone():bot("plate",0x6d7177,.55,1);   // the bot's AR500 and hardened plates: mill scale, not the bench plate's photo texture
   propDropTex();if(!lite)propDressMats(V.mats);   // photo textures on Full / Ultra (vis/props.js); old ones freed on every tier
   return V.mats;
@@ -4474,7 +4482,7 @@ function logoMat(id,col,bg){if(!LOGOS[id]||typeof Path2D==="undefined")return nu
    context; badgeCanvas gives a fresh canvas (the app's cards, the name tags); badgeMat the decal on a bot's top (a
    texture per livery, shared, cleared with the materials). No three.js needed for the drawing. ---- */
 const BADGE_SHAPES=["shield","round","hex","diamond","gear","square"];
-const BADGE_EMBLEMS=["bolt","saw","wrench","hammer","skull","crown","flame","star","claw","ibex","wolf","eagle","bull","scorpion","wasp","shark","rhino","cobra","fist","piston","anvil","none"]   // from "ibex" on: logos from vis/marks.js (0.1.54);
+const BADGE_EMBLEMS=["bolt","saw","wrench","hammer","skull","crown","flame","star","claw","ibex","wolf","eagle","bull","scorpion","wasp","shark","rhino","cobra","fist","piston","anvil","sun","none"]   // from "ibex" on: logos from vis/marks.js (0.1.54);
 const badgeKey=L=>L?[L.main,L.accent,L.shape,L.emblem,L.text||""].join("|"):"";
 /* a badge into context x, centred at (cx, cy), r its half size; halo: a wide accent rim round it (the decal on a bot,
    which sits on a stripe of its own main colour) */
@@ -4511,6 +4519,8 @@ function badgeDraw(x,L,cx,cy,r,halo){x.save();x.translate(cx,cy);x.scale(r,r);x.
       x.bezierCurveTo(-0.2,0.62,-0.4,0.5,-0.44,0.26);x.bezierCurveTo(-0.48,0.02,-0.3,-0.12,-0.16,-0.34);x.bezierCurveTo(-0.1,-0.12,0.02,-0.08,0.02,-0.64);x.closePath();ink();
       hole(()=>{x.beginPath();x.moveTo(0,0.04);x.bezierCurveTo(0.16,0.2,0.18,0.36,0.1,0.46);x.bezierCurveTo(0.02,0.52,-0.14,0.5,-0.16,0.38);x.bezierCurveTo(-0.18,0.24,-0.06,0.16,0,0.04);x.closePath();});}
     else if(em==="star"){P(ring(5,0.6,0.25,-Math.PI/2));ink();}
+    else if(em==="sun"){x.beginPath();x.arc(0,0,0.3,0,7);for(let i=0;i<8;i++){const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);   /* 8 December 2026: the Longlight Supporter emblem, a sun with eight rays */
+      x.moveTo(c*0.42-s*0.1,s*0.42+c*0.1);x.lineTo(c*0.64,s*0.64);x.lineTo(c*0.42+s*0.1,s*0.42-c*0.1);x.closePath();}ink();}
     else if(em==="claw"){for(const dx of [-0.3,0,0.3]){x.beginPath();x.moveTo(dx+0.2,-0.56);x.quadraticCurveTo(dx+0.18,0.1,dx-0.2,0.56);
       x.strokeStyle="rgba(10,10,10,0.55)";x.lineWidth=0.24;x.stroke();x.strokeStyle=L.accent;x.lineWidth=0.14;x.stroke();}}
     else if(LOGOS["t_"+em])logoDraw(x,"t_"+em,0,0,0.62,L.accent,"rgba(10,10,10,0.55)",0.06);   /* 0.1.54: a drawn logo, in the accent colour */
@@ -5393,7 +5403,9 @@ function boardTex(F,lite){const c=document.createElement("canvas"),k=lite?.5:1;c
   const name=String((F.arena.def&&F.arena.def.name)||"Scrapline").toUpperCase(),font=px=>`700 ${px}px "Space Grotesk",system-ui,sans-serif`;
   const put=(t,cx,w,px,col)=>{g.font=font(px);const m=g.measureText(t).width;if(m>w)g.font=font(Math.floor(px*w/m));g.fillStyle=col;g.textAlign="center";g.textBaseline="middle";g.fillText(t,cx,68);};
   g.fillStyle="#131217";g.fillRect(0,0,2048,128);
-  for(const x of [0,1536]){g.fillStyle="#8a3a22";g.fillRect(x+6,10,500,108);g.fillStyle="#b9502f";g.fillRect(x+6,10,500,5);g.fillRect(x+6,113,500,5);put("SCRAPLINE",x+256,430,70,"#f3e9d8");}
+  for(const x of [0,1536]){
+    if(x&&V.sup){g.fillStyle="#7B3FC4";g.fillRect(x+6,10,500,108);g.fillStyle="#B48CE8";g.fillRect(x+6,10,500,5);g.fillRect(x+6,113,500,5);put("THANKS, SUPPORTER",x+256,450,58,"#FAF9F5");continue;}   // a Longlight Supporter's thank-you board (8 December 2026), in the studio's colours
+    g.fillStyle="#8a3a22";g.fillRect(x+6,10,500,108);g.fillStyle="#b9502f";g.fillRect(x+6,10,500,5);g.fillRect(x+6,113,500,5);put("SCRAPLINE",x+256,430,70,"#f3e9d8");}
   g.fillStyle="#1d1c22";g.fillRect(518,10,1012,108);g.fillStyle=LK.sign;g.globalAlpha=.55;g.fillRect(518,10,1012,4);g.fillRect(518,114,1012,4);g.globalAlpha=1;
   for(const x of [560,1488]){g.save();g.translate(x,64);g.rotate(Math.PI/4);g.fillRect(-11,-11,22,22);g.restore();}   // a lozenge at each end of the name
   put(name,1024,820,74,LK.sign);
@@ -6279,6 +6291,7 @@ return{
   setPaint(p){const k=JSON.stringify(p||{});if(k===V.paintK)return;V.paintK=k;V.paint=p&&(p.side||p.top)?{side:p.side||null,top:p.top||null,ids:p.ids||{}}:null;if(started&&V.mats)placeBot();},
   /* your team's livery ({name, main, accent, shape, emblem, text}: vis/badge.js; 0.1.24) on the workshop's bot. In a fight
      each bot wears its own (the fight object's o.livery) */
+  setSupporter(on){V.sup=!!on;},   // Longlight Supporter (app/supporter.js): the next arena's boards say thanks (boardTex)
   setLivery(L){const k=badgeKey(L);if(k===V.liveryK)return;V.liveryK=k;V.livery=L||null;if(started&&V.mats)placeBot();},
   /* a team badge as a fresh px-square canvas, for the app's cards (no renderer needed) */
   badge(L,px){return badgeCanvas(L,px||64);},
@@ -6319,7 +6332,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.70.0";
+const VERSION="0.1.71.0";
 const SIM=SCRAP_SIM;
 /* nothing from a save may reach the page as markup (0.1.68.3, after PEW 1.76.142.1). A save, a save slot or a backup code can
    come from anyone, and the screens write many of a save's values straight into the page. cleanStr(s) swaps < and > in a
@@ -7180,6 +7193,43 @@ if(typeof document!=="undefined"){   // (check-savecode.js loads this file in no
   addEventListener("pagehide",()=>{if(clDirty)clSend(true);});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&clDirty)clSend(true);});
   addEventListener("online",()=>{if(clDirty)clSend(false);});}
+/* ---- app/supporter.js: the Longlight Supporter check (studio kit; adapted from On the Record game/ui/supporter.ts,
+   8 December 2026). Asks Longlight's account service whether this player is a Longlight Supporter, so the game can show
+   its small thank-you perks (Kelbo picked them, 8 December 2026): the Sun team emblem, the Gold and Chrome team colours,
+   a "Thanks, Supporter" venue board, and a badge in Settings and on the home screen. The service answers yes or no and
+   nothing else: the game never sees an email address or anything about the player. A player signs in once on
+   longlight.games.
+     The answer is kept on this phone under scr-supporter, so the perks still show offline. A yes is kept for 60 days
+   while the player is signed out, because Safari may end the sign-in after about a week; a "no" from a signed-in check
+   (a cancelled monthly Supporter, say) clears it at once. Like scr-passport and scr-cloud it is not a save key: never in
+   scr-save, a slot, a backup code or the cloud copy. Perks are looks only, never a mode or content that is free today,
+   and a team already wearing one keeps it.
+     supYes      true when this phone knows the player is a Supporter
+     supCheck    ask the service again (offline or down: keep what this phone knows)
+     supOn       call fn(yes) whenever the answer changes
+     supLineHtml the badge (or a quiet sign-in link), plus the thank-you everyone sees ---- */
+const SUP_ME="https://account.longlight.games/api/me",SUP_SIGN="https://longlight.games/account.html",SUP_KEY="scr-supporter",
+  SUP_KEEP=60*24*3600*1000,SUP_WAIT=6000,SUP_AGAIN=30000;   // a yes lasts 60 days signed out; a slow check gives up after 6 s; re-check at most every 30 s
+const SUP_SUBS=new Set();
+function supRead(){try{const v=JSON.parse(localStorage.getItem(SUP_KEY)||"null"),now=Date.now();
+  return!!v&&v.yes===true&&typeof v.at==="number"&&now-v.at<SUP_KEEP&&v.at<=now+60000;}catch(e){return false;}}
+let SUP_YES=supRead(),SUP_LAST=0;
+function supSet(now){try{if(now)localStorage.setItem(SUP_KEY,JSON.stringify({yes:true,at:Date.now()}));else localStorage.removeItem(SUP_KEY);}catch(e){}   // storage full or blocked: this visit only
+  if(now===SUP_YES)return;SUP_YES=now;for(const fn of SUP_SUBS){try{fn(SUP_YES);}catch(e){}}}
+async function supCheck(){if(typeof fetch!=="function")return;SUP_LAST=Date.now();
+  const ctl=typeof AbortController==="function"?new AbortController():null,timer=ctl?setTimeout(()=>ctl.abort(),SUP_WAIT):0;
+  try{const r=await fetch(SUP_ME,{credentials:"include",cache:"no-store",signal:ctl?ctl.signal:undefined});if(!r.ok)return;
+    const d=await r.json();if(d&&d.signedIn===true)supSet(d.supporter===true);}   // signed out: keep a recent yes
+  catch(e){}finally{if(timer)clearTimeout(timer);}}
+const supYes=()=>SUP_YES;
+function supOn(fn){SUP_SUBS.add(fn);return()=>SUP_SUBS.delete(fn);}
+function supLineHtml(thanks){return(SUP_YES?`<span class="llbadge">Longlight Supporter</span>`:`<a href="${SUP_SIGN}" target="_blank" rel="noopener">Longlight Supporter? Sign in</a>`)+
+  (thanks?`<span>Thanks to everyone who supports Longlight.</span>`:"");}
+/* every Supporter line on the page ([data-supline], "thanks" for the one with the thank-you) redraws on a new answer, and the 3D's boards follow */
+function supPaint(){document.querySelectorAll("[data-supline]").forEach(e=>{e.innerHTML=supLineHtml(e.dataset.supline==="thanks");});
+  if(window.SCRAP_VIS&&SCRAP_VIS.setSupporter)SCRAP_VIS.setSupporter(SUP_YES);}
+supOn(supPaint);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-SUP_LAST>SUP_AGAIN)supCheck();});   // back from the sign-in tab
 /* ===================== app/pwa.js: service worker, "New version ready" bar, Install app =====================
    Same as PEW. Registers sw.js (generated by build.js) on a real host, or anywhere over http(s) with ?sw=1, never on
    localhost or file://, so local testing is never cached. When a new worker is installed and waiting, the bar offers
@@ -7296,6 +7346,7 @@ function openSettings(){
 <p class="hint">For testing a career. +${fmt$(DEV_CASH)} goes straight into the tin; Unlock all gives every tool, every R&amp;D project and the team HQ (its rent is ${fmt$(WORKSHOP_STAGES[WORKSHOP_STAGES.length-1].rent)} a week). Your act stays where it is, and custom work still needs a fabricator. Win the Open puts you in the Legacy act as last season's champion (tap again for another title in a row).</p></div></div>
 ${ap||tip?`<div class="field"><span class="lbl">App</span>${ap?`<div class="row"><button class="btn" id="pwaInstall">Install app</button></div><p class="hint">Adds Scrapline to your home screen. It works offline once installed.</p>`:`<p class="hint" style="margin-top:0">On iPhone or iPad: tap Share, then <b>Add to Home Screen</b>. It works offline once installed.</p>`}</div>`:""}
 ${ppSupported()?`<div class="field"><span class="lbl">Longlight Passport</span><div class="row"><button class="btn" id="ppAdd" style="border-color:#D97757">Add to Longlight Passport</button></div><p class="hint">Puts your best numbers (events won, Open titles, school golds) on the Longlight Passport with the studio's other games. Opens longlight.games in a new tab.</p></div>`:""}
+<p class="hint llsup" data-supline="thanks">${supLineHtml(true)}</p>
 <p class="hint">Scrapline ${VERSION} · © ${new Date().getFullYear()} Kelbo / Longlight Interactive</p>`);
   const pick=(id,attr,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest(`[data-${attr}]`);if(!b)return;
     fn(b.dataset[attr]);$(id).querySelectorAll("button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);});save();});
@@ -7353,6 +7404,7 @@ function start(){
   applyAll();   // sets the tier before the 3D view builds, so it builds once
   try{SCRAP_VIS.init($("gl"));}catch(e){$("tag").textContent="3D view unavailable on this device";}
   $("verLbl").textContent="v"+VERSION;
+  supPaint();supCheck();   // Longlight Supporter perks (app/supporter.js): this phone's answer now, a fresh one when the service replies
   $("intro").hidden=!!ST().seen;document.documentElement.classList.toggle("home",!ST().seen);
   showTab(ST().tab||"build");
   buStoreLine();
@@ -10642,12 +10694,15 @@ function tmClick(e){const x=e.target.closest&&e.target.closest("[data-tm]");if(!
      lvNorm      a livery from anywhere (a save, a replay code) checked, or null
      lvField     the liveries for a fight's bots, so no two share a main colour
      lvOpen      the Team sheet (from the Build tab's Name & team row)
+   Longlight Supporters (app/supporter.js) also get the Sun emblem and the Gold and Chrome colours: looks only.
    The team lives in S.team (inside scr-save, SAVE_V 11); the names never reach the sim's maths. ---- */
 const LIVERY={
   cols:[["clay","#D97757","Clay"],["sand","#E8C547","Sand"],["rose","#E87FB4","Rose"],["wine","#8E3B5A","Wine"],["lilac","#B48CE8","Lilac"],["violet","#6A33AD","Violet"],["navy","#2F4A80","Navy"],
-    ["sky","#7FB3E6","Sky"],["teal","#3FB8AF","Teal"],["green","#4CC38A","Green"],["forest","#2E6B45","Forest"],["steel","#9AA3AD","Steel"],["bone","#EDEBE6","Bone"],["coal","#2B2B2A","Coal"]],
+    ["sky","#7FB3E6","Sky"],["teal","#3FB8AF","Teal"],["green","#4CC38A","Green"],["forest","#2E6B45","Forest"],["steel","#9AA3AD","Steel"],["bone","#EDEBE6","Bone"],["coal","#2B2B2A","Coal"],
+    ["gold","#C9A44C","Gold",1],["chrome","#C3C9D1","Chrome",1]],   // 1: a Longlight Supporter colour, metallic on the bot (LV_METAL in vis/bot.js)
   shapes:{shield:"Shield",round:"Round",hex:"Hex",diamond:"Diamond",gear:"Gear",square:"Square"},
-  emblems:{bolt:"Bolt",saw:"Saw",wrench:"Wrench",hammer:"Hammer",skull:"Skull",crown:"Crown",flame:"Flame",star:"Star",claw:"Claw",ibex:"Ibex",wolf:"Wolf",eagle:"Eagle",bull:"Bull",scorpion:"Scorpion",wasp:"Wasp",shark:"Shark",rhino:"Rhino",cobra:"Cobra",fist:"Fist",piston:"Piston",anvil:"Anvil",none:"None"},
+  emblems:{bolt:"Bolt",saw:"Saw",wrench:"Wrench",hammer:"Hammer",skull:"Skull",crown:"Crown",flame:"Flame",star:"Star",claw:"Claw",ibex:"Ibex",wolf:"Wolf",eagle:"Eagle",bull:"Bull",scorpion:"Scorpion",wasp:"Wasp",shark:"Shark",rhino:"Rhino",cobra:"Cobra",fist:"Fist",piston:"Piston",anvil:"Anvil",sun:"Sun",none:"None"},
+  supporter:{sun:1},   // Longlight Supporter extras (8 December 2026): on offer only to Supporters; a team already wearing one keeps it
   team:{name:"Eckwerkstatt",main:"#D97757",accent:"#2B2B2A",shape:"shield",emblem:"bolt",text:""},   // "corner workshop": where the career starts
   names:{ant:"Tack",beetle:"Splinter",hobby:"Crowbar",feather:"Anvil",heavy:"Foundry"},
   maxName:24,maxText:3,
@@ -10729,7 +10784,7 @@ function lvOppName(id,fallback){const r=lvOppRow(id);return r&&r[6]?r[6]:fallbac
 function lvField(bots){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),d=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);};
   const used=[];for(const s of bots){const L=s.livery;if(!L)continue;const far=c=>used.every(u=>d(u,c)>=LIVERY.near);
     if(!far(L.main)){if(far(L.accent))s.livery=Object.assign({},L,{main:L.accent,accent:L.main});
-      else{const c=LIVERY.cols.find(c=>far(c[1])&&d(c[1],L.accent)>=LIVERY.near);if(c)s.livery=Object.assign({},L,{main:c[1]});}}
+      else{const c=LIVERY.cols.find(c=>!c[3]&&far(c[1])&&d(c[1],L.accent)>=LIVERY.near);if(c)s.livery=Object.assign({},L,{main:c[1]});}}
     used.push(s.livery.main);}
   return bots;}
 /* a badge as an <img> (cached data URL); a plain dot where the 3D code didn't load */
@@ -10742,9 +10797,9 @@ const badgeKeyApp=L=>[L.main,L.accent,L.shape,L.emblem,L.text||""].join("|");
 function lvVis(){if(window.SCRAP_VIS&&SCRAP_VIS.setLivery)SCRAP_VIS.setLivery(lvMine());}
 
 /* ---- the Team sheet ---- */
-function lvSheetHtml(){const t=lvMine(),sw=(which)=>`<div class="lvsw" role="group" aria-label="${which==="main"?"Main colour":"Accent colour"}">${LIVERY.cols.map(c=>{const on=t[which]===c[1];
+function lvSheetHtml(){const t=lvMine(),sup=supYes(),sw=(which)=>`<div class="lvsw" role="group" aria-label="${which==="main"?"Main colour":"Accent colour"}">${LIVERY.cols.filter(c=>!c[3]||sup||t[which]===c[1]).map(c=>{const on=t[which]===c[1];
       return`<button type="button" data-lvc="${which}" data-v="${c[1]}" class="${on?"on":""}" aria-pressed="${on}" aria-label="${c[2]}" title="${c[2]}" style="--sw:${c[1]}"></button>`;}).join("")}</div>`,
-    pick=(attr,map)=>`<div class="lvpk" role="group">${Object.keys(map).map(k=>{const on=t[attr]===k,L=Object.assign({},t,{[attr]:k});
+    pick=(attr,map)=>`<div class="lvpk" role="group">${Object.keys(map).filter(k=>attr!=="emblem"||!LIVERY.supporter[k]||sup||t[attr]===k).map(k=>{const on=t[attr]===k,L=Object.assign({},t,{[attr]:k});
       return`<button type="button" data-lvp="${attr}" data-v="${k}" class="${on?"on":""}" aria-pressed="${on}">${lvBadge(L,34)}<small>${map[k]}</small></button>`;}).join("")}</div>`;
   return`<div class="lvhead" id="lvHead">${lvBadge(t,72)}<div><b id="lvHName">${esc(t.name)}</b><small>Your team, on every bot you field</small></div></div>
     <div class="field"><label class="lbl" for="lvName">Team name</label><input id="lvName" type="text" maxlength="${LIVERY.maxName}" autocomplete="off" value="${esc(t.name)}"></div>
@@ -10753,6 +10808,7 @@ function lvSheetHtml(){const t=lvMine(),sw=(which)=>`<div class="lvsw" role="gro
     <div class="field"><span class="lbl">Badge shape</span>${pick("shape",LIVERY.shapes)}</div>
     <div class="field"><span class="lbl">Emblem</span>${pick("emblem",LIVERY.emblems)}</div>
     <div class="field"><label class="lbl" for="lvText">Letters <small>up to ${LIVERY.maxText}, on the badge</small></label><input id="lvText" type="text" maxlength="${LIVERY.maxText}" autocomplete="off" autocapitalize="characters" value="${esc(t.text)}"></div>
+    ${sup?`<p class="hint llsup"><span class="llbadge">Longlight Supporter</span> The Sun emblem and the Gold and Chrome colours are a thank-you for supporting Longlight.</p>`:""}
     <p class="hint">Opponents bring their own colours. If theirs is too close to yours, they switch to their second colour.</p>`;}
 function lvSet(k,v){const t=lvMine();t[k]=v;S.team=lvNorm(t)||t;save();lvVis();}
 function lvRedraw(){const b=$("sheetBody"),y=b.scrollTop;b.innerHTML=lvSheetHtml();b.scrollTop=y;lvBind();if(typeof curTab!=="undefined"&&curTab==="build"&&typeof bRender==="function")bRender();}

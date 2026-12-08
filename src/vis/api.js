@@ -11,6 +11,7 @@ return{
   setPaint(p){const k=JSON.stringify(p||{});if(k===V.paintK)return;V.paintK=k;V.paint=p&&(p.side||p.top)?{side:p.side||null,top:p.top||null,ids:p.ids||{}}:null;if(started&&V.mats)placeBot();},
   /* your team's livery ({name, main, accent, shape, emblem, text}: vis/badge.js; 0.1.24) on the workshop's bot. In a fight
      each bot wears its own (the fight object's o.livery) */
+  setSupporter(on){V.sup=!!on;},   // Longlight Supporter (app/supporter.js): the next arena's boards say thanks (boardTex)
   setLivery(L){const k=badgeKey(L);if(k===V.liveryK)return;V.liveryK=k;V.livery=L||null;if(started&&V.mats)placeBot();},
   /* a team badge as a fresh px-square canvas, for the app's cards (no renderer needed) */
   badge(L,px){return badgeCanvas(L,px||64);},

@@ -368,6 +368,12 @@ check("a backup code never carries this phone's cloud code", () => {
   assert(!JSON.stringify(back).includes("K7QF2MXP9WCDHT4R"));
   assert(!code.includes("K7QF2MXP9WCDHT4R"));
 });
+check("a backup code never carries this phone's Longlight Supporter answer", () => {
+  const ctx = load(); ctx.live = game(); ctx.S = ctx.live;
+  ctx.localStorage.setItem("scr-supporter", JSON.stringify({ yes: true, at: 1765200000000 }));
+  const code = ctx.buCode(), back = ctx.buRead(code);
+  assert(!JSON.stringify(back).includes("scr-supporter") && !JSON.stringify(back).includes("1765200000000"));
+});
 
 let bad = 0;
 for (const [name, fn] of checks) {
