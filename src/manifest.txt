@@ -23,6 +23,7 @@ vis/surface.js
 vis/marks.js
 vis/badge.js
 vis/bot.js
+vis/crowd.js
 vis/arena.js
 vis/fx.js
 vis/wear.js

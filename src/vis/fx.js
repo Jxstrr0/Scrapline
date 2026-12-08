@@ -74,6 +74,7 @@ function fxEvents(list){if(!AR.F||!AR.g)return;const F=AR.F,U=AR.U,mm=Math.max(F
     if(e.k==="land"&&En<4)continue;
     let n=Math.min(big?40:14,Math.round((big?4:1)+En*(big?0.35:0.12)));if(V.run.fxLow)n=Math.min(6,Math.ceil(n/4));if(n>0)fxSpark(x,big?0.25:0.08,z,n,1.5+Math.min(5,Math.sqrt(En)*0.5));
     AR.cam.shake=Math.min(0.45,AR.cam.shake+Math.min(0.3,En*(big?0.004:0.0015)));
+    if(big&&En>=20)crowdCheer(En);   // the crowd gets up for a big one (vis/crowd.js)
     if(En>=MARKS.minE&&(big||e.k==="land")){const sz=Math.min(1.5,0.4+Math.sqrt(En)*0.08);   // what it leaves on the floor
       if(e.k==="haz"||En>=45)fxMark(x,z,sz*1.25,0,fxR()*6.283);
       if(e.k!=="haz")fxMark(x,z,sz,e.k==="land"||e.k==="flip"?2:fxR()<0.5?1:3,fxR()*6.283);}

@@ -9,7 +9,7 @@
                 the clones. Anything that lands after its room was replaced is dropped.
      arena kit  models/arena-kit.glb, original work built in Blender from tools/blender-arena-kit.py: kerbs with a steel face,
                 screen uprights, corner posts with beacons, striped wall rams, toothed floor spinners, a striped pit edge and
-                well, and stands with a crowd. arenaKit swaps it in for the coded pieces vis/arena.js listed in AR.kit, merging
+                well, and stands with a crowd (since 0.1.75 rendered people, vis/crowd.js, once their picture is in). arenaKit swaps it in for the coded pieces vis/arena.js listed in AR.kit, merging
                 the many kerb and stand clones into one mesh per material so it costs a few draw calls. 0.1.42: a rub rail
                 on the kerb, braced uprights, a work light on every other upright, the frame round the venue's boards and
                 a lighting mast outside each far corner; the lamps' lenses take the venue's light colour.
@@ -141,7 +141,7 @@ function propShopSwap(){const G=V.shop;if(!G)return;for(const o of G.children.fi
 /* ---- the arena kit ---- */
 /* arenas that get stands round three sides (the camera's side stays open); the test box and the tabletop don't */
 const KIT_STANDS={clubbox:1,regional:1,stahl:1,eisenau:1,grauwald:1,eisenhalle:1};
-function arenaKit(G){const go=()=>propModel("kit",src=>{if(AR.g===G&&V.tier!=="lite"&&AR.kit)kitBuild(G,src);});
+function arenaKit(G){const go=()=>propModel("kit",src=>crowdWhen(()=>{if(AR.g===G&&V.tier!=="lite"&&AR.kit)kitBuild(G,src);}));   // waits for the crowd's picture too (0.1.75), so the stands know whose people to seat
   if(!THREE.GLTFLoader){if(window.__scrPost)window.__scrPost(()=>{if(THREE.GLTFLoader&&AR.g===G)go();});return;}go();}
 /* every mesh in objs, baked into G's space and merged per material: positions and normals turned to plain floats (the
    packed files store them quantized, which can't be merged as they are; attrGet in vis/surface.js reads them) */
@@ -158,6 +158,11 @@ function kitBake(G,objs,shadow){const by=new Map(),v=new THREE.Vector3(),rd=attr
     const mesh=new THREE.Mesh(gg,mat);mesh.castShadow=shadow;mesh.receiveShadow=true;mesh.name="kit:baked";G.add(mesh);}}
 /* a piece of the kit by name; own(mesh) gives that one mesh a material of its own (lamps and glows change colour) */
 function kitPiece(src,name){const s=src.getObjectByName(name);return s?s.clone():null;}
+/* one stands block (in metres, tools/blender-arena-kit.py: four 0.45 m steps 0.8 m deep, seats 0.55 m apart): drop its block
+   people and add a seat for each (most) places to seats, in the arena's space, for crowdMesh (vis/crowd.js) */
+function standsSeat(o,seats){const drop=[];o.traverse(c=>{if(/^stands_crowd/.test(c.name))drop.push(c);});for(const c of drop)c.parent.remove(c);
+  o.updateMatrixWorld(true);const v=new THREE.Vector3();let q=(seats.length*7919+13)%2147483647;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+  for(let k=0;k<4;k++)for(let i=0;i<7;i++){if(r()<0.18)continue;v.set(-1.65+i*0.55+(r()-0.5)*0.1,0.45*(k+1),-k*0.8-0.36).applyMatrix4(o.matrixWorld);seats.push([v.x,v.y,v.z]);}}
 function kitOwn(o,name){const m=o.getObjectByName(name);if(!m)return null;let mesh=m;if(!mesh.isMesh)m.traverse(c=>{if(c.isMesh)mesh=c;});
   if(!mesh.isMesh)return null;const mat=mesh.material.clone();mesh.material=mat;AR.kitMats.push(mat);return mat;}
 function kitBuild(G,src){const K=AR.kit,H=K.H,M=V.mats;if(!kitPiece(src,"kerb"))return;
@@ -207,11 +212,13 @@ function kitBuild(G,src){const K=AR.kit,H=K.H,M=V.mats;if(!kitPiece(src,"kerb"))
     kitBake(G,edges,false);}
   /* stands round the back and the sides, behind the props. The piece is in metres, so it is scaled by the dressing scale
      (AR.D) like the props and blocks tile every 4 m of it; the flat crowd moves back behind the top row, as the seats beyond */
-  if(KIT_STANDS[AR.F.arena.id]){const st=[],D=AR.D,off=H+2.05,bw=4*D,deep=3.3*D,top=1.8*D;
+  if(KIT_STANDS[AR.F.arena.id]){const st=[],seats=[],D=AR.D,off=H+2.05,bw=4*D,deep=3.3*D,top=1.8*D;
     for(const [ax,az,ry] of [[0,-1,0],[-1,0,Math.PI/2],[1,0,-Math.PI/2]]){const n=Math.ceil((2*H+1)/bw);
       for(let i=0;i<n;i++){const a=(i-(n-1)/2)*bw,o=kitPiece(src,"stands");if(!o)break;
-        o.position.set(ax?ax*off:a,0,az?az*off:a);o.rotation.y=ry;o.scale.setScalar(D);st.push(o);}}
+        o.position.set(ax?ax*off:a,0,az?az*off:a);o.rotation.y=ry;o.scale.setScalar(D);st.push(o);
+        if(CROWD.ready)standsSeat(o,seats);}}   // 0.1.75: rendered people in place of the kit's block people (vis/crowd.js)
     kitBake(G,st,false);
+    const sm=crowdMesh(seats,D,false,4111);if(sm)G.add(sm);
     /* a lighting mast outside each far corner, between the screens and the stands, turned to the middle of the floor */
     const tw=[],ta=H+0.8*D;for(const sx of [-1,1]){const o=kitPiece(src,"tower");if(!o)break;o.position.set(sx*ta,0,-ta);o.rotation.y=Math.atan2(-sx,1);o.scale.setScalar(D);tw.push(lit(o));}
     kitBake(G,tw,false);
