@@ -123,12 +123,43 @@ $("sheetClose").addEventListener("click",closeSheet);
 $("scrim").addEventListener("click",closeSheet);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetOn()){closeSheet();e.preventDefault();}});
 
-/* ---- intro (first visit only) ---- */
-/* the home screen (0.1.18.0, PEW's way): the first visit picks Career or Sandbox; after that it's Settings → Mode */
-$("intro").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b)return;
-  ST().seen=true;document.documentElement.classList.remove("home");$("intro").hidden=true;
-  setMode(b.dataset.mode,true);if(b.dataset.mode==="career"&&!S.career)showTab("career");bViewSync();save();
-  $("tabs").querySelector("button.on").focus({preventScroll:true});setTimeout(tutOffer,250);});   // tutOffer: app/help.js
+/* ---- the start screen (every launch since 0.1.73.0, Kelbo; the first visit picks Career or Sandbox) ---- */
+/* One start screen layout in every Longlight game, each keeping its own look: one big button (Continue with where you are, or
+   Career on a first visit), this game's extras (Sandbox, or the other mode and the Daily challenge), then Saves · Settings · Help,
+   in that order, and the studio foot. Saves has a dot for how safe the game is: the Settings Saves card's count (mPlaces). */
+const introOn=()=>document.documentElement.classList.contains("home");
+function introWhere(){const c=S.mode==="career"&&S.career;
+  return c?`Career · ${c.year||WORLD.startYear} week ${c.week||1} · ${fmt$(c.money||0)}`:S.mode==="career"?"Career · no season started yet":"Sandbox · every part, free to fit";}
+function introPaint(){const seen=!!ST().seen,box=$("intro");
+  box.classList.toggle("seen",seen);
+  const btn=(attrs,b,sm)=>`<button type="button" ${attrs}><b>${b}</b><small>${sm}</small></button>`;
+  if(!seen){
+    $("introMain").innerHTML=btn('data-mode="career"',"Career","€2,500, hand tools and a rented corner of a machine shop. Twenty seasons to the Scrapline Open.");
+    $("introMore").innerHTML=btn('data-mode="sandbox"',"Sandbox","Every part, class, arena and opponent. Free to fit, no calendar. Break things on purpose.");
+  }else{
+    const other=S.mode==="career"?"sandbox":"career";
+    $("introMain").innerHTML=btn('data-go="continue" class="hcont"',"Continue",esc(introWhere()));
+    $("introMore").innerHTML=btn(`data-mode="${other}"`,other==="career"?"Career":"Sandbox",other==="career"?"Switch to your career garage":"Switch to the sandbox garage")
+      +btn('data-go="daily"',"Daily challenge","One fight, the same for everyone today");
+  }
+  $("introHint").hidden=seen;
+  const n=mPlaces(),dot=$("introSaves").querySelector(".hdot"),any=seen;
+  dot.hidden=!any;dot.classList.toggle("ok",n>1);
+  $("introSaves").setAttribute("aria-label",!any?"Saves":n>1?`Saves, safe in ${n} places`:"Saves, only on this phone");}
+function introClose(){document.documentElement.classList.remove("home");$("intro").hidden=true;}
+$("intro").addEventListener("click",e=>{
+  const h=e.target.closest("[data-h]");
+  if(h){const a=h.dataset.h;if(a==="saves")mSaves("phone");else if(a==="set"){MENU.open=null;openSettings();}else{MENU.open="help";openSettings();}return;}
+  const g=e.target.closest("[data-go]");
+  if(g){introClose();if(g.dataset.go==="daily"){FT.sub="daily";FT.open=null;showTab("fight");}else showTab(ST().tab||"build");
+    $("tabs").querySelector("button.on").focus({preventScroll:true});return;}
+  const b=e.target.closest("[data-mode]");if(!b)return;
+  const first=!ST().seen;
+  if(!first&&!setMode(b.dataset.mode))return;   // a career fight day in progress can block the switch (it says why)
+  ST().seen=true;introClose();
+  if(first)setMode(b.dataset.mode,true);
+  if(b.dataset.mode==="career"&&!S.career)showTab("career");bViewSync();save();
+  $("tabs").querySelector("button.on").focus({preventScroll:true});if(first)setTimeout(tutOffer,250);});   // tutOffer: app/help.js
 
 /* ---- start-up ---- */
 function start(){
@@ -137,7 +168,7 @@ function start(){
   try{SCRAP_VIS.init($("gl"));}catch(e){$("tag").textContent="3D view unavailable on this device";}
   $("verLbl").textContent="v"+VERSION;
   supPaint();supCheck();   // Longlight Supporter perks (app/supporter.js): this phone's answer now, a fresh one when the service replies
-  $("intro").hidden=!!ST().seen;document.documentElement.classList.toggle("home",!ST().seen);
+  $("intro").hidden=false;document.documentElement.classList.add("home");introPaint();   // the start screen, every launch
   showTab(ST().tab||"build");
   buStoreLine();
   __ldDone();}

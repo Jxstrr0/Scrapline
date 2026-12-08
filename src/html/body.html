@@ -79,17 +79,23 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <div id="intro" hidden>
+    <!-- the start screen, every launch (0.1.73.0, Kelbo, 8 December 2026: one start screen layout in every Longlight game, each
+         keeping its own look): the title, one big button (Continue, or Start a career on a first visit), this game's extras, then the
+         row every game shares, Saves · Settings · Help, in that order, and the studio foot. app/boot.js fills #introMain and #introMore. -->
     <div class="box">
       <h1>Scrapline</h1>
       <p class="sub">Combat robot builder · The Haldis, Velmark</p>
-      <p>Design a fighting robot under a weight limit, prove it on the bench and drive it in the arena. Patch it in the pit, read the post-mortem, and build better. From a plywood box in a rented corner of a machine shop to the Scrapline Open.</p>
-      <div class="modebox" role="group" aria-label="Pick a mode">
-        <button type="button" data-mode="career"><b>Career</b><small>€2,500, hand tools and a rented corner of a machine shop. Twenty seasons to the Scrapline Open.</small></button>
-        <button type="button" data-mode="sandbox"><b>Sandbox</b><small>Every part, class, arena and opponent. Free to fit, no calendar. Break things on purpose.</small></button>
-      </div>
-      <p class="hint">Each has its own garage; saved designs are shared. Switch any time in Settings.</p>
-      <div class="credit">A game by Longlight Interactive · <span id="verLbl"></span></div>
+      <p class="pitch">Design a fighting robot under a weight limit, prove it on the bench and drive it in the arena. Patch it in the pit, read the post-mortem, and build better. From a plywood box in a rented corner of a machine shop to the Scrapline Open.</p>
+      <div class="modebox" id="introMain" role="group" aria-label="Start"></div>
+      <div class="hmore" id="introMore"></div>
+      <p class="hint" id="introHint">Each has its own garage; saved designs are shared. Switch any time in Settings.</p>
+      <nav class="hshared" aria-label="Saves, Settings and Help">
+        <button type="button" data-h="saves" id="introSaves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4z"/><path d="M5 8l2-3h10l2 3"/><path d="M10 12h4"/></svg><span>Saves</span><i class="hdot" hidden></i></button>
+        <button type="button" data-h="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button>
+        <button type="button" data-h="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>Help</span></button>
+      </nav>
       <p class="credit llsup" data-supline=""></p>
+      <div class="credit">A Longlight Interactive game · <span id="verLbl"></span></div>
     </div>
   </div>
 </div>
