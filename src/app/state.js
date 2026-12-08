@@ -9,7 +9,7 @@
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.71.0";
+const VERSION="0.1.72.0";
 const SIM=SCRAP_SIM;
 /* nothing from a save may reach the page as markup (0.1.68.3, after PEW 1.76.142.1). A save, a save slot or a backup code can
    come from anyone, and the screens write many of a save's values straight into the page. cleanStr(s) swaps < and > in a
@@ -454,7 +454,7 @@ function toast(msg){if(toast.hold){(toast.q=toast.q||[]).push(msg);return;}const
 
 /* ---- the bottom sheet (Settings, Back up, Restore …) ---- */
 let sheetBack=null;
-function openSheet(title,html){sheetBack=document.activeElement;if(typeof buRemindHide==="function")buRemindHide();/* the backup reminder never sits over a sheet */$("sheetTitle").textContent=title;$("sheetBody").innerHTML=html;
+function openSheet(title,html){if(!sheetOn()||!sheetBack)sheetBack=document.activeElement;if(typeof MENU!=="undefined"){MENU.view=null;mBack(false);}if(typeof buRemindHide==="function")buRemindHide();/* the backup reminder never sits over a sheet */$("sheetTitle").textContent=title;$("sheetBody").innerHTML=html;
   $("sheet").classList.add("on");$("scrim").classList.add("on");$("sheetBody").scrollTop=0;$("sheetClose").focus({preventScroll:true});}
-function closeSheet(){$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(sheetBack&&sheetBack.focus)sheetBack.focus({preventScroll:true});sheetBack=null;}
+function closeSheet(){if(typeof MENU!=="undefined")MENU.view=null;$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(sheetBack&&sheetBack.focus)sheetBack.focus({preventScroll:true});sheetBack=null;}
 const sheetOn=()=>$("sheet").classList.contains("on");

@@ -757,3 +757,40 @@ html[data-tab=build] #tag{right:84px;overflow:hidden;text-overflow:ellipsis;whit
 .llbadge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#7B3FC4;color:#FAF9F5;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;font-size:12px}
 .llbadge::before{content:"";width:8px;height:8px;border-radius:50%;background:#B48CE8}
 .credit.llsup{justify-content:center}
+
+/* ---- the shared Longlight menu layout (0.1.72, app/menu.js): Saves card, folds, Paused card ---- */
+.msaves{padding:0;overflow:hidden}
+.msaves .mhd{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+.msaves .mhd h3{flex:1;margin:0}
+.mbadge{padding:2px 10px;border:1.5px solid currentColor;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.mrow,.mfold>summary{width:100%;min-height:56px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--rule);text-align:left;color:var(--ink);cursor:pointer}
+.mrow>span,.mfold>summary>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.mrow b,.mfold>summary b{font-size:16px;font-weight:600}
+.mrow small,.mfold>summary small{font-size:13px;color:var(--muted)}
+.mrow small.ok{color:var(--good)} .mrow small.worn{color:var(--warn)}
+.mchev{flex:0 0 auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;color:var(--muted);transition:transform .15s}
+.mfolds{padding:0;overflow:hidden}
+.mfold:first-child>summary{border-top:0}
+.mfold>summary{list-style:none}
+.mfold>summary::-webkit-details-marker{display:none}
+.mfold[open]>summary .mchev{transform:rotate(90deg)}
+.mfb{padding:4px 14px 6px}
+.mfoot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding:4px 0 6px}
+.mfoot a{min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--lilac)}
+.mfoot .hint{margin:2px 0 0}
+.mprev{padding:0 10px 0 6px;gap:2px}
+.mprev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+html.reduce .mchev{transition:none}
+.fpause{max-height:calc(100% - 24px);overflow-y:auto;overscroll-behavior:contain;text-align:left}
+.fpause>p{text-align:center;margin-bottom:2px}
+.fpctx{display:block;margin:0 0 12px;text-align:center;font:13px var(--mono)}
+.fpause>.btn{width:100%;margin:0 0 8px}
+.fpause>.fpres{min-height:52px;font-size:17px}
+.fpq{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+.mq{display:flex;align-items:center;gap:10px}
+.mq>span{width:62px;font-size:14px;font-weight:600}
+.mq>.seg{flex:1}
+.fpnav{border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.fpnav .mrow:first-child{border-top:0}
+.fpnav .mrow small.ok{color:var(--good)} .fpnav .mrow small.worn{color:var(--warn)}
+.fpause .fsup{margin:8px 0 -10px}
