@@ -73,8 +73,9 @@ function openSettings(){
 <div class="field"><span class="lbl">Captions</span>${segHtml("capSeg","capt",[["muted","When muted","sound or voices off"],["off","Off"]],ST().captions==="off"?"off":"muted")}
 <p class="hint">The calls as text at the bottom of a fight, when you can't hear them.</p></div>
 <div class="field"><span class="lbl">Tutorial</span><div class="row"><button class="btn" id="tutAgain"${TUT_ON?" disabled":""}>Run the tutorial</button></div><p class="hint">A coached first fight on a loaner bot. Your workshop is put back as it was at the end.</p></div>
-<div class="field"><span class="lbl">Saves</span><div class="row"><button class="btn" data-bu="backup">Back up</button><button class="btn" data-bu="restore">Restore</button></div>
+<div class="field"><span class="lbl">Backup code</span><div class="row"><button class="btn pri" data-bu="backup">Back up</button><button class="btn pri" data-bu="restore">Restore</button></div>
 <div class="row"><button class="btn" data-bu="file">Save backup file</button><button class="btn" data-bu="load">Load backup file</button></div><p class="hint" data-bk-store hidden></p></div>
+<div class="field clfield"><span class="lbl">Cloud backup</span>${clHtml()}</div>
 <div class="field"><span class="lbl">Dev mode</span>${segHtml("devSeg","dev",[["0","Off"],["1","On","testing buttons"]],ST().dev?"1":"0")}
 <div id="devBox"${ST().dev?"":" hidden"}><div class="row"><button class="btn" id="devCash">+${fmt$(DEV_CASH)}</button><button class="btn" id="devAll">Unlock all</button><button class="btn" id="devOpen">Win the Open</button></div>
 <p class="hint">For testing a career. +${fmt$(DEV_CASH)} goes straight into the tin; Unlock all gives every tool, every R&amp;D project and the team HQ (its rent is ${fmt$(WORKSHOP_STAGES[WORKSHOP_STAGES.length-1].rent)} a week). Your act stays where it is, and custom work still needs a fabricator. Win the Open puts you in the Legacy act as last season's champion (tap again for another title in a row).</p></div></div>

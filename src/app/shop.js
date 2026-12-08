@@ -9,7 +9,8 @@
 const SH={ask:null,sub:"shop"};   // which slot button is waiting for "Sure?"
 const SH_SUBS=[["shop","Workshop"],["rnd","R&amp;D"],["team","Team"],["books","Books"],["saves","Saves"]];
 function shRender(){const el=$("shBody");if(!el)return;const c=crOn()?S.career:null;
-  {const h=$("h-shop"),l=$("shLede"),sv=$("savesCard");if(h)h.classList.toggle("vh",!!c);if(l)l.hidden=!!c;if(sv)sv.hidden=!!c&&SH.sub!=="saves";}
+  {const h=$("h-shop"),l=$("shLede"),sv=$("savesCard"),cl=$("cloudCard");if(h)h.classList.toggle("vh",!!c);if(l)l.hidden=!!c;if(sv)sv.hidden=!!c&&SH.sub!=="saves";
+    if(cl){cl.hidden=!!c&&SH.sub!=="saves";if(!cl.hidden)$("cloudBody").innerHTML=clHtml();}}   // Cloud backup: app/cloud.js
   /* in a career the tab is five short pages behind a strip (0.1.44); without one it is the note, the slots and the saves */
   if(c){if(!SH_SUBS.some(x=>x[0]===SH.sub))SH.sub="shop";const s=SH.sub;
     el.innerHTML=subNav("shSub","shsub",SH_SUBS,s,"Shop")+(s==="rnd"?tmRndCard():s==="team"?tmTeamCard():s==="books"?shKits(c)+shBooks(c):s==="saves"?shSlots():shWorkshop(c)+shTools(c));return;}
@@ -35,8 +36,8 @@ function shBooks(c){const L=c.ledger.slice(0,20);
   return`<div class="card"><h3>The books</h3>${L.length?`<table class="shbooks"><tbody>${L.map(l=>`<tr><td class="readout">wk ${svNum(l.w)}</td><td>${esc(l.what)}</td><td class="readout ${l.amt<0?"":"ok"}">${l.amt<0?"−":"+"}${fmt$(Math.abs(l.amt)).replace("−","")}</td></tr>`).join("")}</tbody></table>`:"<p>Nothing yet.</p>"}
     <p class="hint">${fmt$(c.money)} in the tin${c.loan.owed>0?`, ${fmt$(c.loan.owed)} owed to ${esc(WORLD.bank)}`:""}.</p></div>`;}
 function shSlots(){let h="";for(let i=1;i<=SLOTS;i++){const o=buStored(slotKey(i));
-    h+=`<li><span class="nm"><b>Slot ${i}</b><small>${o?esc(buWhat(o)):"Empty"}</small></span><button type="button" class="btn sm" data-shsave="${i}">${SH.ask==="sv:"+i?"Sure?":"Save here"}</button>${o?`<button type="button" class="btn sm ghost" data-shload="${i}">${SH.ask==="ld:"+i?"Sure?":"Load"}</button>`:""}</li>`;}
-  return`<div class="card"><h3>Save slots</h3><p>Keep up to three games on this phone. Saving here copies the game you're playing; loading one replaces it (your settings stay).</p><ul class="shlist">${h}</ul></div>`;}
+    h+=`<li><span class="nm"><b>Slot ${i}</b><small>${o?esc(buWhat(o)):"empty"}</small></span><button type="button" class="btn sm" data-shsave="${i}">${SH.ask==="sv:"+i?"Sure?":"Save here"}</button>${o?`<button type="button" class="btn sm ghost" data-shload="${i}">${SH.ask==="ld:"+i?"Sure?":"Load"}</button>`:""}</li>`;}
+  return`<div class="card"><h3>On this phone</h3><p>The game saves itself as you play. A slot keeps a copy of it; loading one replaces the game (your settings stay).</p><ul class="shlist">${h}</ul></div>`;}
 /* a second tap within the card confirms */
 function shSure(k){if(SH.ask===k){SH.ask=null;return true;}SH.ask=k;shRender();return false;}
 function shClick(e){if(tmClick(e))return;const x=e.target.closest("[data-shstage],[data-shtool],[data-shsave],[data-shload]");if(!x)return;const c=S.career;

@@ -212,6 +212,13 @@ details.raw{margin-top:12px}
 details.raw summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted);font-size:14px}
 details.raw pre{max-height:50vh;overflow:auto;margin:6px 0 0;padding:10px;border-radius:10px;background:var(--base);border:1px solid var(--rule);font-size:11px;line-height:1.35;white-space:pre}
 textarea.code{width:100%;min-height:120px;resize:vertical;padding:10px;border-radius:10px;border:1px solid var(--rule);background:var(--base);color:var(--ink);font:13px/1.4 var(--mono);word-break:break-all}
+/* Cloud backup (0.1.70.0, app/cloud.js): the status line, the cloud code with Copy, and the code box on Restore from cloud */
+.clst{margin:0 0 4px}.clst b{font-family:var(--mono);font-weight:500;color:var(--clay-t)}
+.clcode{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;padding:10px 12px;border-radius:10px;border:1px solid var(--rule);background:var(--base)}
+.clcode .lb{flex:1 0 100%;font-size:12px;color:var(--dim)}
+.clcode code{flex:1 1 auto;font:500 17px/1.3 var(--mono);letter-spacing:.06em;color:var(--ink);user-select:all;-webkit-user-select:all}
+.clin{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--rule);background:var(--base);color:var(--ink);font:500 18px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+#cloudBody .seg,.clfield .seg{margin:10px 0 0}#cloudBody .row,.clfield .row{margin-top:10px}
 .buerr{min-height:1em;color:var(--crit-t)}
 
 #scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .2s}
