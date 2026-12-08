@@ -250,7 +250,28 @@ html.home #intro .box{margin:auto 0 0}
 .modebox button[data-mode=career]{border-color:var(--clay);box-shadow:inset 3px 0 0 var(--clay)}
 .modebox button:hover,.modebox button:focus-visible{border-color:var(--clay);outline:none}
 .modebox button:focus-visible{box-shadow:0 0 0 3px #D9775766}
-#intro .credit{margin-top:22px;font-size:12px;color:var(--dim)}
+#intro .credit{margin-top:10px;font-size:12px;color:var(--dim)}
+/* the start screen's shared layout (0.1.73.0): Continue as the clay button, the extras two to a row, then Saves · Settings · Help
+   (the same order and icons in every Longlight game, icon over label, 56 px), the Supporter line and the version */
+#intro.seen .pitch{display:none}
+#intro .modebox{margin:0 0 10px}
+#intro .modebox .hcont{background:var(--clay);border-color:var(--clay);color:var(--on-clay);box-shadow:none;min-height:60px}
+#intro .modebox .hcont small{color:var(--on-clay);opacity:.8}
+.hmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.hmore button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.hmore button b{display:block;font-size:16px;margin-bottom:2px}
+.hmore button small{display:block;font-size:12px;line-height:1.3;color:var(--muted)}
+.hmore button:hover,.hmore button:focus-visible{border-color:var(--clay);outline:none}
+#intro .hint{margin:0 0 12px;font-size:13px}
+.hshared{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 6px}
+.hshared button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:6px 4px;border-radius:12px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.hshared button:hover,.hshared button:focus-visible{border-color:var(--clay);outline:none}
+.hshared svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Saves' safety dot: lilac when the game is in two places or more, clay when only on this phone (the button's name says it in words) */
+.hdot{position:absolute;top:7px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--clay);box-shadow:0 0 0 2px #0E0E0D}
+.hdot.ok{background:var(--lilac)}
+/* Settings, Saves and Help open over the start screen */
+html.home #scrim{z-index:85}html.home #sheet{z-index:90}html.home #toast{z-index:95}
 
 #pwaBar,#bkBar{position:absolute;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:60;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:#1F1E1B;color:#F2EFE8;border:1px solid var(--clay);box-shadow:var(--lift);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .25s,transform .25s}
 #pwaBar.on,#bkBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}

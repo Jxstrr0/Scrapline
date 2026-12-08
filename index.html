@@ -269,7 +269,28 @@ html.home #intro .box{margin:auto 0 0}
 .modebox button[data-mode=career]{border-color:var(--clay);box-shadow:inset 3px 0 0 var(--clay)}
 .modebox button:hover,.modebox button:focus-visible{border-color:var(--clay);outline:none}
 .modebox button:focus-visible{box-shadow:0 0 0 3px #D9775766}
-#intro .credit{margin-top:22px;font-size:12px;color:var(--dim)}
+#intro .credit{margin-top:10px;font-size:12px;color:var(--dim)}
+/* the start screen's shared layout (0.1.73.0): Continue as the clay button, the extras two to a row, then Saves · Settings · Help
+   (the same order and icons in every Longlight game, icon over label, 56 px), the Supporter line and the version */
+#intro.seen .pitch{display:none}
+#intro .modebox{margin:0 0 10px}
+#intro .modebox .hcont{background:var(--clay);border-color:var(--clay);color:var(--on-clay);box-shadow:none;min-height:60px}
+#intro .modebox .hcont small{color:var(--on-clay);opacity:.8}
+.hmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.hmore button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.hmore button b{display:block;font-size:16px;margin-bottom:2px}
+.hmore button small{display:block;font-size:12px;line-height:1.3;color:var(--muted)}
+.hmore button:hover,.hmore button:focus-visible{border-color:var(--clay);outline:none}
+#intro .hint{margin:0 0 12px;font-size:13px}
+.hshared{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 6px}
+.hshared button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:6px 4px;border-radius:12px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.hshared button:hover,.hshared button:focus-visible{border-color:var(--clay);outline:none}
+.hshared svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Saves' safety dot: lilac when the game is in two places or more, clay when only on this phone (the button's name says it in words) */
+.hdot{position:absolute;top:7px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--clay);box-shadow:0 0 0 2px #0E0E0D}
+.hdot.ok{background:var(--lilac)}
+/* Settings, Saves and Help open over the start screen */
+html.home #scrim{z-index:85}html.home #sheet{z-index:90}html.home #toast{z-index:95}
 
 #pwaBar,#bkBar{position:absolute;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:60;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:#1F1E1B;color:#F2EFE8;border:1px solid var(--clay);box-shadow:var(--lift);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .25s,transform .25s}
 #pwaBar.on,#bkBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
@@ -894,17 +915,23 @@ html.reduce .mchev{transition:none}
   <div id="toast" role="status" aria-live="polite"></div>
 
   <div id="intro" hidden>
+    <!-- the start screen, every launch (0.1.73.0, Kelbo, 8 December 2026: one start screen layout in every Longlight game, each
+         keeping its own look): the title, one big button (Continue, or Start a career on a first visit), this game's extras, then the
+         row every game shares, Saves · Settings · Help, in that order, and the studio foot. app/boot.js fills #introMain and #introMore. -->
     <div class="box">
       <h1>Scrapline</h1>
       <p class="sub">Combat robot builder · The Haldis, Velmark</p>
-      <p>Design a fighting robot under a weight limit, prove it on the bench and drive it in the arena. Patch it in the pit, read the post-mortem, and build better. From a plywood box in a rented corner of a machine shop to the Scrapline Open.</p>
-      <div class="modebox" role="group" aria-label="Pick a mode">
-        <button type="button" data-mode="career"><b>Career</b><small>€2,500, hand tools and a rented corner of a machine shop. Twenty seasons to the Scrapline Open.</small></button>
-        <button type="button" data-mode="sandbox"><b>Sandbox</b><small>Every part, class, arena and opponent. Free to fit, no calendar. Break things on purpose.</small></button>
-      </div>
-      <p class="hint">Each has its own garage; saved designs are shared. Switch any time in Settings.</p>
-      <div class="credit">A game by Longlight Interactive · <span id="verLbl"></span></div>
+      <p class="pitch">Design a fighting robot under a weight limit, prove it on the bench and drive it in the arena. Patch it in the pit, read the post-mortem, and build better. From a plywood box in a rented corner of a machine shop to the Scrapline Open.</p>
+      <div class="modebox" id="introMain" role="group" aria-label="Start"></div>
+      <div class="hmore" id="introMore"></div>
+      <p class="hint" id="introHint">Each has its own garage; saved designs are shared. Switch any time in Settings.</p>
+      <nav class="hshared" aria-label="Saves, Settings and Help">
+        <button type="button" data-h="saves" id="introSaves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4z"/><path d="M5 8l2-3h10l2 3"/><path d="M10 12h4"/></svg><span>Saves</span><i class="hdot" hidden></i></button>
+        <button type="button" data-h="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button>
+        <button type="button" data-h="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>Help</span></button>
+      </nav>
       <p class="credit llsup" data-supline=""></p>
+      <div class="credit">A Longlight Interactive game · <span id="verLbl"></span></div>
     </div>
   </div>
 </div>
@@ -6369,7 +6396,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.72.0";
+const VERSION="0.1.73.0";
 const SIM=SCRAP_SIM;
 /* nothing from a save may reach the page as markup (0.1.68.3, after PEW 1.76.142.1). A save, a save slot or a backup code can
    come from anyone, and the screens write many of a save's values straight into the page. cleanStr(s) swaps < and > in a
@@ -6816,7 +6843,7 @@ function toast(msg){if(toast.hold){(toast.q=toast.q||[]).push(msg);return;}const
 let sheetBack=null;
 function openSheet(title,html){if(!sheetOn()||!sheetBack)sheetBack=document.activeElement;if(typeof MENU!=="undefined"){MENU.view=null;mBack(false);}if(typeof buRemindHide==="function")buRemindHide();/* the backup reminder never sits over a sheet */$("sheetTitle").textContent=title;$("sheetBody").innerHTML=html;
   $("sheet").classList.add("on");$("scrim").classList.add("on");$("sheetBody").scrollTop=0;$("sheetClose").focus({preventScroll:true});}
-function closeSheet(){if(typeof MENU!=="undefined")MENU.view=null;$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(sheetBack&&sheetBack.focus)sheetBack.focus({preventScroll:true});sheetBack=null;}
+function closeSheet(){if(typeof MENU!=="undefined")MENU.view=null;$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(typeof introOn==="function"&&introOn())introPaint();   /* back on the start screen: a restore or a mode switch shows */if(sheetBack&&sheetBack.focus)sheetBack.focus({preventScroll:true});sheetBack=null;}
 const sheetOn=()=>$("sheet").classList.contains("on");
 /* ===================== app/perf.js: graphics tiers and auto-adjust =====================
    Three tiers, lite / full / ultra (settings.gfx; null means the default: Lite on a phone, Full elsewhere).
@@ -7501,12 +7528,43 @@ $("sheetClose").addEventListener("click",closeSheet);
 $("scrim").addEventListener("click",closeSheet);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetOn()){closeSheet();e.preventDefault();}});
 
-/* ---- intro (first visit only) ---- */
-/* the home screen (0.1.18.0, PEW's way): the first visit picks Career or Sandbox; after that it's Settings → Mode */
-$("intro").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b)return;
-  ST().seen=true;document.documentElement.classList.remove("home");$("intro").hidden=true;
-  setMode(b.dataset.mode,true);if(b.dataset.mode==="career"&&!S.career)showTab("career");bViewSync();save();
-  $("tabs").querySelector("button.on").focus({preventScroll:true});setTimeout(tutOffer,250);});   // tutOffer: app/help.js
+/* ---- the start screen (every launch since 0.1.73.0, Kelbo; the first visit picks Career or Sandbox) ---- */
+/* One start screen layout in every Longlight game, each keeping its own look: one big button (Continue with where you are, or
+   Career on a first visit), this game's extras (Sandbox, or the other mode and the Daily challenge), then Saves · Settings · Help,
+   in that order, and the studio foot. Saves has a dot for how safe the game is: the Settings Saves card's count (mPlaces). */
+const introOn=()=>document.documentElement.classList.contains("home");
+function introWhere(){const c=S.mode==="career"&&S.career;
+  return c?`Career · ${c.year||WORLD.startYear} week ${c.week||1} · ${fmt$(c.money||0)}`:S.mode==="career"?"Career · no season started yet":"Sandbox · every part, free to fit";}
+function introPaint(){const seen=!!ST().seen,box=$("intro");
+  box.classList.toggle("seen",seen);
+  const btn=(attrs,b,sm)=>`<button type="button" ${attrs}><b>${b}</b><small>${sm}</small></button>`;
+  if(!seen){
+    $("introMain").innerHTML=btn('data-mode="career"',"Career","€2,500, hand tools and a rented corner of a machine shop. Twenty seasons to the Scrapline Open.");
+    $("introMore").innerHTML=btn('data-mode="sandbox"',"Sandbox","Every part, class, arena and opponent. Free to fit, no calendar. Break things on purpose.");
+  }else{
+    const other=S.mode==="career"?"sandbox":"career";
+    $("introMain").innerHTML=btn('data-go="continue" class="hcont"',"Continue",esc(introWhere()));
+    $("introMore").innerHTML=btn(`data-mode="${other}"`,other==="career"?"Career":"Sandbox",other==="career"?"Switch to your career garage":"Switch to the sandbox garage")
+      +btn('data-go="daily"',"Daily challenge","One fight, the same for everyone today");
+  }
+  $("introHint").hidden=seen;
+  const n=mPlaces(),dot=$("introSaves").querySelector(".hdot"),any=seen;
+  dot.hidden=!any;dot.classList.toggle("ok",n>1);
+  $("introSaves").setAttribute("aria-label",!any?"Saves":n>1?`Saves, safe in ${n} places`:"Saves, only on this phone");}
+function introClose(){document.documentElement.classList.remove("home");$("intro").hidden=true;}
+$("intro").addEventListener("click",e=>{
+  const h=e.target.closest("[data-h]");
+  if(h){const a=h.dataset.h;if(a==="saves")mSaves("phone");else if(a==="set"){MENU.open=null;openSettings();}else{MENU.open="help";openSettings();}return;}
+  const g=e.target.closest("[data-go]");
+  if(g){introClose();if(g.dataset.go==="daily"){FT.sub="daily";FT.open=null;showTab("fight");}else showTab(ST().tab||"build");
+    $("tabs").querySelector("button.on").focus({preventScroll:true});return;}
+  const b=e.target.closest("[data-mode]");if(!b)return;
+  const first=!ST().seen;
+  if(!first&&!setMode(b.dataset.mode))return;   // a career fight day in progress can block the switch (it says why)
+  ST().seen=true;introClose();
+  if(first)setMode(b.dataset.mode,true);
+  if(b.dataset.mode==="career"&&!S.career)showTab("career");bViewSync();save();
+  $("tabs").querySelector("button.on").focus({preventScroll:true});if(first)setTimeout(tutOffer,250);});   // tutOffer: app/help.js
 
 /* ---- start-up ---- */
 function start(){
@@ -7515,7 +7573,7 @@ function start(){
   try{SCRAP_VIS.init($("gl"));}catch(e){$("tag").textContent="3D view unavailable on this device";}
   $("verLbl").textContent="v"+VERSION;
   supPaint();supCheck();   // Longlight Supporter perks (app/supporter.js): this phone's answer now, a fresh one when the service replies
-  $("intro").hidden=!!ST().seen;document.documentElement.classList.toggle("home",!ST().seen);
+  $("intro").hidden=false;document.documentElement.classList.add("home");introPaint();   // the start screen, every launch
   showTab(ST().tab||"build");
   buStoreLine();
   __ldDone();}
@@ -11338,7 +11396,7 @@ const TUT_STEPS=[
   {tab:"fight",sel:"#rpCard",t:"Read the post-mortem",x:()=>"Every fight ends with this: the hits on a timeline, the damage map, the chain of causes, and one change to try. In a career, the repair bill under it is real money.",n:"Next"},
   {t:"That's the loop",x:()=>"Build it, prove it on the bench, fight, read why, build better. The loaner goes back now and your workshop is as you left it. The Career tab starts the real thing; Settings has this tutorial again.",n:"Back to my workshop",last:true}];
 function tutFightPrep(){FT.sub="spar";FT.open=null;FT.opp=TUT_OPP;FT.mode="duel";FT.style="you";FT.arena="auto";FT.F=null;FT.rounds=[];FT.bout=null;}   // a spar from earlier steps doesn't count
-function tutStart(){if(TUT_ON||FT.on)return;closeSheet();
+function tutStart(){if(TUT_ON||FT.on)return;closeSheet();if(typeof introOn==="function"&&introOn())introClose();   /* Run the tutorial from the start screen's Help */
   TUT.bak=snapshot();TUT.cls=ST().buildCls;TUT.ft={opp:FT.opp,mode:FT.mode,style:FT.style,arena:FT.arena,speed:FT.speed};TUT_ON=true;
   S.career=null;S.bots={};S.parked={};S.mode="sandbox";S.staff=[];S.sponsors=[];S.lastFight=null;ST().buildCls="beetle";
   B.open={designs:true};B.sel=null;B.delKey=null;FT.F=null;FT.rounds=[];FT.bout=null;if(typeof crReset==="function")crReset();
