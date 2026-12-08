@@ -243,6 +243,9 @@ The full version-by-version log, moved out of `CLAUDE.md` (which loads on every 
   - Every other setting sits in five folds, one open at a time, in the shared order **Sound, Display, Controls, Game, Help and about**; a closed fold says what is set (`mFold`, `mFoldSum`). Nothing was taken out. The foot has Support Longlight, the Supporter line and the version.
   - The fight's **Paused** card: Resume (bigger), Stop the fight or Forfeit, Sound and Voices switches, then Saves (with the badge's words), Settings and Help (Settings with Help and about open); it scrolls in landscape (`mPauseHtml`, `mPauseFill`, `mPauseClick`).
   - All in `src/app/menu.js`; `openSettings` (`src/app/boot.js`) builds the fold contents as before.
+- 0.1.74.0 (2026-12-08): **why-support lines** (Kelbo liked three short lines that say why someone might back Longlight). No sim change, no save change (`SAVE_V` stays 21), no new key.
+  - Each line is one link to `https://longlight.games/support.html`, with only its key words underlined, and a Longlight Supporter never sees it: the start screen's foot ("Longlight is one person on the prairies…"), the fight's Paused card in place of the bare Support Longlight link ("Enjoying this?…"; a Supporter still sees the plain link), and the end-of-fight card after a fight or a whole bout you win, at most once a visit ("Nice run!…"; not replays, drills or a round mid-bout).
+  - `whyLink`, `whyOne`, `whyPaint` and `whyWinTake` in `src/app/supporter.js`, painted with `supPaint`, so a new Supporter answer hides them at once. The once-a-visit flag is a variable: nothing stored.
 - 0.1.54 (2026-11-10): **Sponsor logos and twelve more team emblems** (Kelbo: try Higgsfield for in-game 2D art; logos
   on the Sponsors page and the bot, "then also do a run for pickable team logos"). The first generated art in the game:
   18 vector logos made with Higgsfield (GPT Image 2.6, SVG output), kept as files in `textures/marks/` and credited in
