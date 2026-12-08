@@ -16,7 +16,8 @@
      pit        a black hole under a hatched cover that slides away when it opens
      pusher     a slab in the wall that shoves out and lights amber while it fires
      spinner    a disc in the floor that spins and lights while it fires
-     crowd      a cheap canvas texture of heads beyond the walls (Full and Ultra only; Lite gets a plain dark backdrop)
+     crowd      people standing beyond the far walls (Full and Ultra only; Lite gets a plain dark backdrop): since 0.1.75 rendered
+                people (vis/crowd.js crowdBand), with the old canvas texture of heads standing in until their picture lands
      props      crates and the like beyond the walls (Full and Ultra only, vis/props.js), at the workshop's half scale
      kit        on Full and Ultra the arena kit (models/arena-kit.glb, vis/props.js) swaps in for the coded kerbs, posts,
                 hazards and pit rim once it loads, opens a real hole for the pit and adds stands; AR.kit lists what it swaps
@@ -111,7 +112,11 @@ function buildArena(F){
   /* the crowd: Full and Ultra. People standing behind a barrier, heads at real height in the dressing scale; with the stands
      (vis/props.js kitBuild) it moves back and up behind the top row */
   if(!lite){const tex=crowdTex(),w=2*H+6,o=H+3;tex.repeat.set(w/(CROWD_W*D),1);const cm=new THREE.MeshBasicMaterial({map:tex,fog:true});cm.userData={};
-    for(const [x,z,ry] of [[0,-o,0],[-o,0,Math.PI/2],[o,0,-Math.PI/2]]){const c=new THREE.Mesh(new THREE.PlaneGeometry(w,CROWD_M*D),cm);c.position.set(x,(0.25+CROWD_M/2)*D,z);c.rotation.y=ry;c.userData.own=true;g.add(c);kit.crowd.push(c);}}
+    for(const [x,z,ry] of [[0,-o,0],[-o,0,Math.PI/2],[o,0,-Math.PI/2]]){const c=new THREE.Mesh(new THREE.PlaneGeometry(w,CROWD_M*D),cm);c.position.set(x,(0.25+CROWD_M/2)*D,z);c.rotation.y=ry;c.userData.own=true;g.add(c);kit.crowd.push(c);}
+    /* 0.1.75: real people in their place once the picture is in (vis/crowd.js); the dots stay if it can't load */
+    const yc=(0.25+CROWD_M/2)*D;let sd=11;for(const ch of String(A.id||"arena"))sd=(sd*31+ch.charCodeAt(0))%2147483647;
+    for(const [x,z,al,ou] of [[0,-o,[1,0,0],[0,0,-1]],[-o,0,[0,0,1],[-1,0,0]],[o,0,[0,0,1],[1,0,0]]]){const p=crowdBand(al,ou,w,D,yc,sd+=97);p.position.set(x,yc,z);p.visible=false;g.add(p);kit.crowd.push(p);}
+    crowdWhen(()=>{if(AR.g===g)crowdShow();});}
   /* the pit, under a cover until it opens */
   AR.pitCover=null;if(A.pit){const r=A.pit.rect,w=X(r[2])-X(r[0]),d=Z(r[1])-Z(r[3]),cx=X((r[0]+r[2])/2),cz=Z((r[1]+r[3])/2);
     const hole=new THREE.Mesh(new THREE.PlaneGeometry(w,d),M.pit);hole.rotation.x=-Math.PI/2;hole.position.set(cx,0.012,cz);g.add(hole);
@@ -283,7 +288,7 @@ function arenaRebind(F){if(!AR.F||!AR.g||AR.F.seed!==F.seed||AR.F.arena.id!==F.a
    the bots must be before it zooms back in; out and inn, how fast it pulls out and closes in (per second); edge, the
    margin (a share of the half screen) the bot you drive is kept inside */
 const CAM={near:0.85,band:0.14,out:4,inn:1.1,edge:0.07};
-function arenaTick(dt,now){const F=AR.F;if(!F||!AR.g)return;const U=AR.U;
+function arenaTick(dt,now){const F=AR.F;if(!F||!AR.g)return;const U=AR.U;crowdTick(dt);
   for(const B of AR.bots){const o=B.o,m=B.mesh,u=m.userData;
     /* falling into the pit: sink and fade out over half a second */
     botMarks(B,dt);fwdMark(B);

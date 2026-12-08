@@ -31,3 +31,7 @@ All from [Poly Haven](https://polyhaven.com), CC0 1.0 (public domain), fetched w
 |---|---|---|---|
 | marks/sponsor-zahnrad.svg, sponsor-kaffee.svg, sponsor-seilbahn.svg, sponsor-eisenwerk.svg, sponsor-funk.svg, sponsor-bahn.svg | Logos for the six `SPONSORS` | Higgsfield, GPT Image 2.6 | None. The game recolours them black or white. |
 | marks/team-ibex.svg, team-wolf.svg, team-eagle.svg, team-bull.svg, team-scorpion.svg, team-wasp.svg, team-shark.svg, team-rhino.svg, team-cobra.svg, team-fist.svg, team-piston.svg, team-anvil.svg | Team emblems | Higgsfield, GPT Image 2.6 | None. The game recolours them in the team's accent colour. |
+
+## Crowd
+
+`crowd.jpg` (0.1.75): the crowd's people, rendered in Blender (headless, `bpy`) from MakeHuman's CC0 bodies, clothes and hair (makehumancommunity.org, through MPFB) by `tools/blender/crowd-atlas.py` and `crowd-pack.py` in Prairie Engine Works (`Jxstrr0/350Chev`, `tex/crowd.jpg`), our own work, CC0. 4 people x 12 tiles (6 poses, with and without a cap), 168 x 512 px each; the channels are shirt, skin and trousers-or-hair shares times the light, black empty. Copied from Prairie Engine Works on 8 December 2026.

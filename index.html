@@ -5400,6 +5400,89 @@ function buildPlaceholderBot(){
   g.userData={disc,placeholder:true};
   return g;
 }
+/* ---- vis/crowd.js: the people round the arena on Full and Ultra (0.1.75). Lite has no crowd and never loads any of it.
+     atlas      textures/crowd.jpg: MakeHuman's CC0 people rendered in Blender (Prairie Engine Works' crowd atlas, made by its
+                tools/blender/crowd-atlas.py; textures/CREDITS.md). 4 people (rows: a man, a woman, an older man, an older
+                woman) x 12 tiles (6 poses: seated, seated with a drink, standing, arms up, card up, hands on hips; then the
+                same 6 in a ball cap), each 168 x 512 px = 0.84 x 2.56 m, its bottom 0.5 m under the seat. The channels are
+                shares, not colours: R shirt, G skin, B trousers (or hair or cap above the shoulder line), each times the
+                light, black empty (a JPEG has no alpha). The shader paints every person their own shirt, skin and hair or
+                cap from those few pictures.
+     billboards one InstancedMesh per crowd, each person a quad turned round the up axis to face the camera (in the vertex
+                shader), so the side crowds don't go edge on. crowdBand: rows standing beyond the three far walls (in place
+                of the dotted band, which stays until the picture lands and if it can't); crowdSeats: people sitting on the
+                arena kit's stands (vis/props.js kitBuild drops the kit's block people when the picture is in).
+     cheer      a big hit lifts CROWD.u.y (crowdCheer, from vis/fx.js); the excited ones stand, jump and throw their arms up,
+                then it settles over a few seconds (crowdTick, from arenaTick). Under reduced motion nobody moves.
+   Everything is laid out from a fixed seed, so a venue's crowd is the same every visit. */
+const CROWD={tex:{value:null},u:{value:new THREE.Vector4(0,0,0,0)},ready:false,state:0,wait:[],mats:{}};   // state 0 not asked, 1 loading, 2 settled
+const CROWD_SHIRTS=[0x9c3a30,0x34598f,0xcfccc4,0x1f2023,0x2a2c30,0xb7652a,0x44684a,0xc8a640,0x5d5f66,0x7a7f86,0x3a3d44,0x8f4a5e,0xd8d4ca,0x1d4787,0xb7261d],
+  CROWD_SKIN=[0xe0b494,0xc68a64,0x8d5a3b,0xf0c9a8,0x5a3a26],CROWD_CAPS=[0x1d4787,0xb7261d,0x222222,0xe9e6dc,0x2c6b3a,0xd97757],CROWD_HAIR=[0x1a1410,0x3a2616,0x6b4a2a,0x8c8a86,0xb08a50,0x120f0d];
+/* cb() once the picture has landed or failed (CROWD.ready says which); the first call starts the load */
+function crowdWhen(cb){const C=CROWD;if(C.state===2){cb();return;}C.wait.push(cb);if(C.state)return;C.state=1;
+  const done=ok=>{C.ready=ok;C.state=2;const w=C.wait;C.wait=[];for(const f of w)f();};
+  new THREE.TextureLoader().load("textures/crowd.jpg",t=>{t.encoding=THREE.LinearEncoding;if(V.r)t.anisotropy=Math.min(4,V.r.capabilities.getMaxAnisotropy());C.tex.value=t;done(true);},undefined,()=>done(false));}
+/* the material: stand 1 = a standing crowd (idle poses standing or hands on hips), 0 = seated (idle poses seated) */
+function crowdMat(stand){const k=stand?"stand":"sit";if(CROWD.mats[k])return CROWD.mats[k];
+  const m=new THREE.MeshStandardMaterial({roughness:0.92,metalness:0}),U={uCrowd:CROWD.u,uCrowdTex:CROWD.tex,uStand:{value:stand?1:0}};
+  m.onBeforeCompile=sh=>{for(const k2 in U)sh.uniforms[k2]=U[k2];
+    sh.vertexShader=sh.vertexShader.replace("#include <common>",["#include <common>",
+      "attribute vec2 aCw; attribute vec3 aShirt; attribute vec3 aSkin; attribute vec3 aHat; uniform vec4 uCrowd; uniform float uStand;",
+      "varying vec3 vShirt; varying vec3 vSkin; varying vec3 vHat; varying vec3 vPants; varying vec2 vCuv; varying float vHl; varying float vLy;"].join("\n"))
+    .replace("#include <beginnormal_vertex>",[
+      "vec3 cC=(modelMatrix*instanceMatrix*vec4(0.0,0.0,0.0,1.0)).xyz; vec3 toC=cameraPosition-cC; vec3 rt=normalize(vec3(toC.z,0.0,-toC.x)+vec3(1e-4,0.0,0.0));",
+      "float cap=step(9.0,aCw.x), tt=uCrowd.x, amp=uCrowd.y, ph=aCw.x-10.0*cap, ex=aCw.y, hs=fract(ph*7.31);",
+      "float on=step(0.02,amp)*step(amp>1.0?0.04:0.3,ex);",                                  /* who is on their feet: more of them the louder it is */
+      "float by=on*abs(sin(tt*(amp>1.0?10.0:8.0)+ph))*0.18*min(amp,2.0)*ex;",
+      "float pose=on>0.5?((amp>1.0&&ex>0.55)?3.0:2.0):(uStand>0.5?(hs<0.75?2.0:5.0):(hs<0.72?0.0:1.0));",
+      "float yy=position.y+0.5, sway=sin(tt*(1.2+0.7*hs)+ph*3.0)*(0.02+0.05*on);",
+      "vec3 crowdPos=rt*(position.x*0.84+sway*yy*yy*1.6)+vec3(0.0,-0.5+yy*2.56+by,0.0);",
+      "float who=floor(fract(ph*13.7)*3.999); vLy=uv.y;",
+      "vCuv=vec2((pose+6.0*cap+position.x+0.5)*168.0/2048.0,(3.0-who+uv.y)*0.25); vHl=pose<1.5?0.35:0.645;",
+      "vShirt=aShirt; vSkin=aSkin; vHat=aHat;",
+      "float hp=fract(ph*3.17); vPants=hp<0.55?vec3(0.03,0.045,0.09):(hp<0.8?vec3(0.02,0.02,0.022):vec3(0.17,0.14,0.085));",
+      "vec3 objectNormal=normalize(vec3(toC.x,0.0,toC.z)/max(length(toC.xz),1e-3)+vec3(0.0,0.5,0.0));",   /* lit as if it faces the camera */
+      "#ifdef USE_TANGENT\nvec3 objectTangent=vec3(1.0,0.0,0.0);\n#endif"].join("\n"))
+    .replace("#include <begin_vertex>","vec3 transformed=crowdPos;");
+    sh.fragmentShader=sh.fragmentShader.replace("#include <common>",["#include <common>",
+      "uniform sampler2D uCrowdTex; varying vec3 vShirt; varying vec3 vSkin; varying vec3 vHat; varying vec3 vPants; varying vec2 vCuv; varying float vHl; varying float vLy;"].join("\n"))
+    .replace("#include <map_fragment>",["vec4 ctx=texture2D(uCrowdTex,vCuv); float csh=ctx.r+ctx.g+ctx.b; if(csh<0.17) discard;",   /* inside a person the shading never drops under 0.28 */
+      "vec3 cwt=ctx.rgb*ctx.rgb; cwt*=cwt; cwt/=max(cwt.r+cwt.g+cwt.b,1e-6);",   /* the 4th power keeps the JPEG's noise from speckling one colour into the next */
+      "diffuseColor.rgb=(cwt.r*vShirt+cwt.g*vSkin+cwt.b*(vLy>vHl?vHat:vPants))*min(csh,1.0);"].join("\n"));};
+  m.customProgramCacheKey=()=>"scrCrowd"+k;return CROWD.mats[k]=m;}
+/* people [[x, y, z]] in the parent's space, y the seat (or the ground for a standing crowd), s the dressing scale; seed fixes
+   who wears what. The mesh is the parent's to dispose of (its geometry is its own; the material is shared and kept) */
+function crowdMesh(ppl,s,stand,seed){const n=ppl.length;if(!n)return null;let q=seed>>>0||7;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+  const g=new THREE.PlaneGeometry(1,1),mesh=new THREE.InstancedMesh(g,crowdMat(stand),n),mm=new THREE.Matrix4(),c=new THREE.Color();
+  const aCw=new Float32Array(n*2),aSh=new Float32Array(n*3),aSk=new Float32Array(n*3),aHt=new Float32Array(n*3);
+  const put=(a,i,hex)=>{c.set(hex).convertSRGBToLinear();a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b;},pick=t=>t[Math.floor(r()*t.length)];
+  for(let i=0;i<n;i++){const p=ppl[i];mm.makeScale(s,s,s).setPosition(p[0],p[1]+(stand?0.13*s:0),p[2]);mesh.setMatrixAt(i,mm);
+    const capd=r()<0.35;aCw[i*2]=r()*6.2832+(capd?10:0);aCw[i*2+1]=r();
+    put(aSh,i,pick(CROWD_SHIRTS));put(aSk,i,pick(CROWD_SKIN));put(aHt,i,capd?pick(CROWD_CAPS):pick(CROWD_HAIR));}
+  g.setAttribute("aCw",new THREE.InstancedBufferAttribute(aCw,2));g.setAttribute("aShirt",new THREE.InstancedBufferAttribute(aSh,3));
+  g.setAttribute("aSkin",new THREE.InstancedBufferAttribute(aSk,3));g.setAttribute("aHat",new THREE.InstancedBufferAttribute(aHt,3));
+  mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false;mesh.name="crowd";return mesh;}
+/* the standing crowd beyond one far wall, for vis/arena.js: a group at the dotted band's middle (so vis/props.js moves it
+   back and up behind the stands the same way), three rows on risers going outward (out: the unit vector away from the
+   floor), along: the wall's direction, w its length, D the dressing scale, yc the band's middle height */
+function crowdBand(along,out,w,D,yc,seed){const ppl=[],sp=0.56*D;let q=seed>>>0||7;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+  for(let row=0;row<3;row++){const n=Math.floor(w/sp),o=row*0.7*D,y=-yc+row*0.32*D;
+    for(let i=0;i<n;i++){if(r()<0.12)continue;const a=-w/2+(i+0.5+(row%2?0.5:0)+(r()-0.5)*0.3)*sp;if(a>w/2)continue;
+      ppl.push([along[0]*a+out[0]*o,y,along[2]*a+out[2]*o]);}}
+  const grp=new THREE.Group();grp.userData.ppl=true;const m=crowdMesh(ppl,D,true,seed);if(m)grp.add(m);
+  /* the three risers they stand on, dark, reaching well down (behind the stands the group sits up on the back wall) */
+  const sh=new THREE.Shape(),h=0.35*D,b=-yc-3*D;sh.moveTo(-h,b);
+  for(let k=0;k<3;k++){const y=-yc+k*0.32*D;sh.lineTo(-h+k*0.7*D,y);sh.lineTo(h+k*0.7*D,y);}
+  sh.lineTo(h+1.4*D,b);sh.lineTo(-h,b);
+  const eg=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false}),bm=new THREE.Matrix4().makeBasis(new THREE.Vector3(...out),new THREE.Vector3(0,1,0),new THREE.Vector3(...along));
+  eg.applyMatrix4(bm);eg.translate(-along[0]*w/2,0,-along[2]*w/2);
+  if(!CROWD.step)CROWD.step=new THREE.MeshLambertMaterial({color:new THREE.Color(0x1b1b1d).convertSRGBToLinear(),side:THREE.DoubleSide});
+  const st=new THREE.Mesh(eg,CROWD.step);st.receiveShadow=false;grp.add(st);return grp;}
+/* a big hit (vis/fx.js): En is the energy per kg */
+function crowdCheer(En){CROWD.u.value.y=Math.min(2.2,CROWD.u.value.y+Math.min(1.2,En/40));}
+function crowdTick(dt){const u=CROWD.u.value;if(V.run.reduce){u.y=0;return;}u.x=(u.x+dt)%1000;u.y=Math.max(0,u.y*Math.exp(-dt*0.5)-dt*0.02);}
+/* show the people and hide the dots once the picture is in (every crowd in AR.kit.crowd) */
+function crowdShow(){const K=AR.kit;if(!K)return;for(const c of K.crowd)c.visible=c.userData.ppl?CROWD.ready:!CROWD.ready;}
 /* ---- vis/arena.js: the arena view. setFight(F) builds the scene from a SCRAP_SIM fight the app passes in (F.arena:
    floor, walls, the pit, wall pushers and floor spinners; F.bots: a mesh per bot from its build) and each frame draws the
    bots where the sim has them. The vis reads F; it never steps it. Units: the scene is in "beetle metres x 4" (AU per sim
@@ -5418,7 +5501,8 @@ function buildPlaceholderBot(){
      pit        a black hole under a hatched cover that slides away when it opens
      pusher     a slab in the wall that shoves out and lights amber while it fires
      spinner    a disc in the floor that spins and lights while it fires
-     crowd      a cheap canvas texture of heads beyond the walls (Full and Ultra only; Lite gets a plain dark backdrop)
+     crowd      people standing beyond the far walls (Full and Ultra only; Lite gets a plain dark backdrop): since 0.1.75 rendered
+                people (vis/crowd.js crowdBand), with the old canvas texture of heads standing in until their picture lands
      props      crates and the like beyond the walls (Full and Ultra only, vis/props.js), at the workshop's half scale
      kit        on Full and Ultra the arena kit (models/arena-kit.glb, vis/props.js) swaps in for the coded kerbs, posts,
                 hazards and pit rim once it loads, opens a real hole for the pit and adds stands; AR.kit lists what it swaps
@@ -5513,7 +5597,11 @@ function buildArena(F){
   /* the crowd: Full and Ultra. People standing behind a barrier, heads at real height in the dressing scale; with the stands
      (vis/props.js kitBuild) it moves back and up behind the top row */
   if(!lite){const tex=crowdTex(),w=2*H+6,o=H+3;tex.repeat.set(w/(CROWD_W*D),1);const cm=new THREE.MeshBasicMaterial({map:tex,fog:true});cm.userData={};
-    for(const [x,z,ry] of [[0,-o,0],[-o,0,Math.PI/2],[o,0,-Math.PI/2]]){const c=new THREE.Mesh(new THREE.PlaneGeometry(w,CROWD_M*D),cm);c.position.set(x,(0.25+CROWD_M/2)*D,z);c.rotation.y=ry;c.userData.own=true;g.add(c);kit.crowd.push(c);}}
+    for(const [x,z,ry] of [[0,-o,0],[-o,0,Math.PI/2],[o,0,-Math.PI/2]]){const c=new THREE.Mesh(new THREE.PlaneGeometry(w,CROWD_M*D),cm);c.position.set(x,(0.25+CROWD_M/2)*D,z);c.rotation.y=ry;c.userData.own=true;g.add(c);kit.crowd.push(c);}
+    /* 0.1.75: real people in their place once the picture is in (vis/crowd.js); the dots stay if it can't load */
+    const yc=(0.25+CROWD_M/2)*D;let sd=11;for(const ch of String(A.id||"arena"))sd=(sd*31+ch.charCodeAt(0))%2147483647;
+    for(const [x,z,al,ou] of [[0,-o,[1,0,0],[0,0,-1]],[-o,0,[0,0,1],[-1,0,0]],[o,0,[0,0,1],[1,0,0]]]){const p=crowdBand(al,ou,w,D,yc,sd+=97);p.position.set(x,yc,z);p.visible=false;g.add(p);kit.crowd.push(p);}
+    crowdWhen(()=>{if(AR.g===g)crowdShow();});}
   /* the pit, under a cover until it opens */
   AR.pitCover=null;if(A.pit){const r=A.pit.rect,w=X(r[2])-X(r[0]),d=Z(r[1])-Z(r[3]),cx=X((r[0]+r[2])/2),cz=Z((r[1]+r[3])/2);
     const hole=new THREE.Mesh(new THREE.PlaneGeometry(w,d),M.pit);hole.rotation.x=-Math.PI/2;hole.position.set(cx,0.012,cz);g.add(hole);
@@ -5685,7 +5773,7 @@ function arenaRebind(F){if(!AR.F||!AR.g||AR.F.seed!==F.seed||AR.F.arena.id!==F.a
    the bots must be before it zooms back in; out and inn, how fast it pulls out and closes in (per second); edge, the
    margin (a share of the half screen) the bot you drive is kept inside */
 const CAM={near:0.85,band:0.14,out:4,inn:1.1,edge:0.07};
-function arenaTick(dt,now){const F=AR.F;if(!F||!AR.g)return;const U=AR.U;
+function arenaTick(dt,now){const F=AR.F;if(!F||!AR.g)return;const U=AR.U;crowdTick(dt);
   for(const B of AR.bots){const o=B.o,m=B.mesh,u=m.userData;
     /* falling into the pit: sink and fade out over half a second */
     botMarks(B,dt);fwdMark(B);
@@ -5869,6 +5957,7 @@ function fxEvents(list){if(!AR.F||!AR.g)return;const F=AR.F,U=AR.U,mm=Math.max(F
     if(e.k==="land"&&En<4)continue;
     let n=Math.min(big?40:14,Math.round((big?4:1)+En*(big?0.35:0.12)));if(V.run.fxLow)n=Math.min(6,Math.ceil(n/4));if(n>0)fxSpark(x,big?0.25:0.08,z,n,1.5+Math.min(5,Math.sqrt(En)*0.5));
     AR.cam.shake=Math.min(0.45,AR.cam.shake+Math.min(0.3,En*(big?0.004:0.0015)));
+    if(big&&En>=20)crowdCheer(En);   // the crowd gets up for a big one (vis/crowd.js)
     if(En>=MARKS.minE&&(big||e.k==="land")){const sz=Math.min(1.5,0.4+Math.sqrt(En)*0.08);   // what it leaves on the floor
       if(e.k==="haz"||En>=45)fxMark(x,z,sz*1.25,0,fxR()*6.283);
       if(e.k!=="haz")fxMark(x,z,sz,e.k==="land"||e.k==="flip"?2:fxR()<0.5?1:3,fxR()*6.283);}
@@ -6122,7 +6211,7 @@ function frame(now){
                 the clones. Anything that lands after its room was replaced is dropped.
      arena kit  models/arena-kit.glb, original work built in Blender from tools/blender-arena-kit.py: kerbs with a steel face,
                 screen uprights, corner posts with beacons, striped wall rams, toothed floor spinners, a striped pit edge and
-                well, and stands with a crowd. arenaKit swaps it in for the coded pieces vis/arena.js listed in AR.kit, merging
+                well, and stands with a crowd (since 0.1.75 rendered people, vis/crowd.js, once their picture is in). arenaKit swaps it in for the coded pieces vis/arena.js listed in AR.kit, merging
                 the many kerb and stand clones into one mesh per material so it costs a few draw calls. 0.1.42: a rub rail
                 on the kerb, braced uprights, a work light on every other upright, the frame round the venue's boards and
                 a lighting mast outside each far corner; the lamps' lenses take the venue's light colour.
@@ -6254,7 +6343,7 @@ function propShopSwap(){const G=V.shop;if(!G)return;for(const o of G.children.fi
 /* ---- the arena kit ---- */
 /* arenas that get stands round three sides (the camera's side stays open); the test box and the tabletop don't */
 const KIT_STANDS={clubbox:1,regional:1,stahl:1,eisenau:1,grauwald:1,eisenhalle:1};
-function arenaKit(G){const go=()=>propModel("kit",src=>{if(AR.g===G&&V.tier!=="lite"&&AR.kit)kitBuild(G,src);});
+function arenaKit(G){const go=()=>propModel("kit",src=>crowdWhen(()=>{if(AR.g===G&&V.tier!=="lite"&&AR.kit)kitBuild(G,src);}));   // waits for the crowd's picture too (0.1.75), so the stands know whose people to seat
   if(!THREE.GLTFLoader){if(window.__scrPost)window.__scrPost(()=>{if(THREE.GLTFLoader&&AR.g===G)go();});return;}go();}
 /* every mesh in objs, baked into G's space and merged per material: positions and normals turned to plain floats (the
    packed files store them quantized, which can't be merged as they are; attrGet in vis/surface.js reads them) */
@@ -6271,6 +6360,11 @@ function kitBake(G,objs,shadow){const by=new Map(),v=new THREE.Vector3(),rd=attr
     const mesh=new THREE.Mesh(gg,mat);mesh.castShadow=shadow;mesh.receiveShadow=true;mesh.name="kit:baked";G.add(mesh);}}
 /* a piece of the kit by name; own(mesh) gives that one mesh a material of its own (lamps and glows change colour) */
 function kitPiece(src,name){const s=src.getObjectByName(name);return s?s.clone():null;}
+/* one stands block (in metres, tools/blender-arena-kit.py: four 0.45 m steps 0.8 m deep, seats 0.55 m apart): drop its block
+   people and add a seat for each (most) places to seats, in the arena's space, for crowdMesh (vis/crowd.js) */
+function standsSeat(o,seats){const drop=[];o.traverse(c=>{if(/^stands_crowd/.test(c.name))drop.push(c);});for(const c of drop)c.parent.remove(c);
+  o.updateMatrixWorld(true);const v=new THREE.Vector3();let q=(seats.length*7919+13)%2147483647;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+  for(let k=0;k<4;k++)for(let i=0;i<7;i++){if(r()<0.18)continue;v.set(-1.65+i*0.55+(r()-0.5)*0.1,0.45*(k+1),-k*0.8-0.36).applyMatrix4(o.matrixWorld);seats.push([v.x,v.y,v.z]);}}
 function kitOwn(o,name){const m=o.getObjectByName(name);if(!m)return null;let mesh=m;if(!mesh.isMesh)m.traverse(c=>{if(c.isMesh)mesh=c;});
   if(!mesh.isMesh)return null;const mat=mesh.material.clone();mesh.material=mat;AR.kitMats.push(mat);return mat;}
 function kitBuild(G,src){const K=AR.kit,H=K.H,M=V.mats;if(!kitPiece(src,"kerb"))return;
@@ -6320,11 +6414,13 @@ function kitBuild(G,src){const K=AR.kit,H=K.H,M=V.mats;if(!kitPiece(src,"kerb"))
     kitBake(G,edges,false);}
   /* stands round the back and the sides, behind the props. The piece is in metres, so it is scaled by the dressing scale
      (AR.D) like the props and blocks tile every 4 m of it; the flat crowd moves back behind the top row, as the seats beyond */
-  if(KIT_STANDS[AR.F.arena.id]){const st=[],D=AR.D,off=H+2.05,bw=4*D,deep=3.3*D,top=1.8*D;
+  if(KIT_STANDS[AR.F.arena.id]){const st=[],seats=[],D=AR.D,off=H+2.05,bw=4*D,deep=3.3*D,top=1.8*D;
     for(const [ax,az,ry] of [[0,-1,0],[-1,0,Math.PI/2],[1,0,-Math.PI/2]]){const n=Math.ceil((2*H+1)/bw);
       for(let i=0;i<n;i++){const a=(i-(n-1)/2)*bw,o=kitPiece(src,"stands");if(!o)break;
-        o.position.set(ax?ax*off:a,0,az?az*off:a);o.rotation.y=ry;o.scale.setScalar(D);st.push(o);}}
+        o.position.set(ax?ax*off:a,0,az?az*off:a);o.rotation.y=ry;o.scale.setScalar(D);st.push(o);
+        if(CROWD.ready)standsSeat(o,seats);}}   // 0.1.75: rendered people in place of the kit's block people (vis/crowd.js)
     kitBake(G,st,false);
+    const sm=crowdMesh(seats,D,false,4111);if(sm)G.add(sm);
     /* a lighting mast outside each far corner, between the screens and the stands, turned to the middle of the floor */
     const tw=[],ta=H+0.8*D;for(const sx of [-1,1]){const o=kitPiece(src,"tower");if(!o)break;o.position.set(sx*ta,0,-ta);o.rotation.y=Math.atan2(-sx,1);o.scale.setScalar(D);tw.push(lit(o));}
     kitBake(G,tw,false);
@@ -6401,7 +6497,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.74.0";
+const VERSION="0.1.75.0";
 const SIM=SCRAP_SIM;
 /* nothing from a save may reach the page as markup (0.1.68.3, after PEW 1.76.142.1). A save, a save slot or a backup code can
    come from anyone, and the screens write many of a save's values straight into the page. cleanStr(s) swaps < and > in a
