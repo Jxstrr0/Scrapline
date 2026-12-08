@@ -33,6 +33,7 @@ html/ld-vis.html
 app/state.js
 app/perf.js
 app/savecode.js
+app/cloud.js
 app/pwa.js
 app/boot.js
 app/build.js
