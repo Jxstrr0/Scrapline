@@ -18,7 +18,7 @@
    fast-forwards the round, and pauses when the page is hidden (visibilitychange). The 2D view draws at 30 fps on Lite. */
 /* A quiet link to the studio's tip page, under the buttons on the Paused card and the end-of-round card (Kelbo, 8 December:
    a Support Longlight button on every game's end or pause screen). It opens in a new tab, so the fight stays as it was. */
-const FT_SUPPORT='<a class="fsup" href="https://longlight.games/support.html" target="_blank" rel="noopener">Support Longlight</a>';
+const FT_SUPPORT='<a class="fsup" href="https://longlight.games/support.html" target="_blank" rel="noopener" data-why="" data-plain="Support Longlight">Support Longlight</a>';   // data-why turns it into a why-support line (app/supporter.js)
 const FT={F:null,opp:"",arena:"auto",style:"you",mode:"duel",kit:"basic",rounds:[],rv:0,bout:null,rp:null,speed:1,paused:false,raf:0,last:0,lastDraw:0,acc:0,flashes:[],logN:0,hudT:0,fights:0,
   you:false,on:false,view2d:false,partN:0,buzzT:0,
   sub:"spar",open:null,   // the Fight tab's page (spar / daily / school / reel / codes) and its open row (a picker, or "sc:<drill>")
@@ -493,11 +493,14 @@ function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reas
     if(B.over)r={t:w==null?`Bout drawn ${sc}`:w===0?`You win the bout ${sc}`:`${F.bots[1].name} wins the bout ${sc}`,s:`Round ${B.n}: ${r.t}. ${r.s}`,cls:w==null?"":w===0?"ok":"broke"};
     else{r={t:`Round ${B.n}: ${r.t}`,s:`${r.s} · ${sc} in the bout. Sixty seconds in the pit, then round ${B.n+1}.`,cls:r.cls};
       btns=`<button type="button" class="btn pri" data-fv="pit">${PIT_KITS[B.kit]?"To the pit crew":"Next round"}</button><button type="button" class="btn" data-fv="endbout">${B.ev?"Forfeit the bout":"Stop the bout"}</button>`;}}
-  const show=(r,btns)=>{$("fEndT").textContent=r.t;$("fEndT").className=r.cls;$("fEndS").textContent=r.s;$("fEndBtns").innerHTML=btns;e.hidden=false;
+  /* a fight or a whole bout you win (not a replay, a drill or a round mid-bout): the why-support line, once a visit (app/supporter.js) */
+  const wl=!FT.rp&&!F.drill&&F.reason!=="stopped"&&r.cls==="ok"&&(!B||B.over)&&typeof whyWinTake==="function"&&whyWinTake();
+  const show=(r,btns,win)=>{$("fEndT").textContent=r.t;$("fEndT").className=r.cls;$("fEndS").textContent=r.s;$("fEndBtns").innerHTML=btns;e.hidden=false;
+    const a=e.querySelector(".fsup");if(a&&typeof whyOne==="function"){a.dataset.why=win?"win":"";whyOne(a);}
     const btn=e.querySelector(".btn.pri");if(btn)btn.focus({preventScroll:true});};
   if(hold){show({t:"To the judges",s:"Time is up. Duncan has the decision.",cls:""},'<button type="button" class="btn pri" data-fv="reveal">Show the result</button>');
-    rv.fn=()=>{if(tq||(FT.watch&&FT.rev===rv&&FT.watch.k>=FT.rounds.length-1))toastHold(false);if(FT.rev===rv&&FT.F===F&&FT.on)show(r,btns);};}
-  else show(r,btns);
+    rv.fn=()=>{if(tq||(FT.watch&&FT.rev===rv&&FT.watch.k>=FT.rounds.length-1))toastHold(false);if(FT.rev===rv&&FT.F===F&&FT.on)show(r,btns,wl);};}
+  else show(r,btns,wl);
   const p=$("fPause");if(p)p.hidden=true;}
 function ftResult(F){if(F.reason==="stopped")return{t:F.drill?"Drill stopped":"Fight stopped",s:"",cls:""};
   if(F.drill)return scResult(F);

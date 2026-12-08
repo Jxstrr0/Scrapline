@@ -84,7 +84,7 @@ From PR 1, `tools/sim-test.js` does this. When physics or parts change, put the 
 - Real design decisions get asked, not guessed: stop and ask with a recommended default and two alternatives, then add the answer to the plan's section 1. Pitch fixes and ask these as question popups in the chat (Kelbo, 11 November), not as a list at the end of a message.
 - The site and the game use the name Kelbo only, never a real name. Studio name: Longlight Interactive. Credit line: "© year Kelbo / Longlight Interactive".
 
-## Current status (0.1.73.0)
+## Current status (0.1.74.0)
 
 The full log from PR 0 to 0.1.68.5 (what each version added, the tables and
 save fields it brought) is `docs/HISTORY.md`. Read the matching entry before
@@ -111,7 +111,8 @@ section.
 - Then 0.1.71.0 (Kelbo, 8 December: Longlight Supporter perks): `src/app/supporter.js` asks `https://account.longlight.games/api/me` for a yes or no and keeps a yes in `scr-supporter` (like `scr-cloud`, not a save key). Supporters get the Sun emblem, the Gold and Chrome team colours, a Thanks, Supporter arena board and a badge. Looks only: never gate anything that is free.
 - Then 0.1.72.0 (Kelbo, 8 December: one pause and settings layout in every Longlight game, each keeping its own look): Settings opens on a Saves card (On this phone, Backup code, Cloud backup, with a "Safe in N places" or "Only on this phone" badge) that opens a Saves page in the sheet, then folds in the shared order Sound, Display, Controls, Game, Help and about; the fight's Paused card has Resume, Stop, Sound and Voices switches, then Saves, Settings and Help (`src/app/menu.js`). Keep new settings in one of those folds.
 - Then 0.1.73.0 (Kelbo, 8 December: one start screen layout in every Longlight game, each keeping its own look): the start screen (`#intro`) now opens on every launch, not only the first. The first visit picks Career (the big button) or Sandbox; after that it is one big Continue with where you are, the other mode and the Daily challenge as this game's extras, then the row every game shares, Saves (a dot from `mPlaces`, the Settings Saves card's count), Settings and Help (Settings with Help and about open), in that order, and the studio foot (`introPaint`, `src/app/boot.js`). Settings, Saves and Help open over it. Keep new start-screen buttons in the extras, never in the shared row.
-- Next: 0.1.74, Kelbo's polish list (Kelbo picked it by popup, 12 November): Kelbo plays the live game and sends the list; build only what is on it. UI round two is done (`docs/SCRAPLINE-UI-PLAN.md`); Kelbo to run its section 9 phone test. Also (Kelbo, plan section 1): Kelbo to try the medal scores on a phone (`medals` in `DRILLS`), and to try the tooth counts (`DISC_PROFILES.teeth`).
+- Then 0.1.74.0 (Kelbo, 8 December: why-support lines): three quiet lines, each one link to the studio's tip page and never shown to a Longlight Supporter: the start screen's foot, the fight's Paused card in place of the bare Support Longlight link, and the end-of-fight card after a fight or bout you win, once a visit (`whyLink`, `whyWinTake` in `src/app/supporter.js`). Keep them short and never pushy.
+- Next: 0.1.75, Kelbo's polish list (Kelbo picked it by popup, 12 November): Kelbo plays the live game and sends the list; build only what is on it. UI round two is done (`docs/SCRAPLINE-UI-PLAN.md`); Kelbo to run its section 9 phone test. Also (Kelbo, plan section 1): Kelbo to try the medal scores on a phone (`medals` in `DRILLS`), and to try the tooth counts (`DISC_PROFILES.teeth`).
   Merged branches delete themselves on GitHub.
 - What to test on a phone after any change: the loading bar finishes and the
   workshop renders on Lite; every tab opens; a spar starts, drives and ends,

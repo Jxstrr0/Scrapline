@@ -57,7 +57,7 @@ function mPauseHtml(){const s=ST();
 <button type="button" class="btn" data-fv="quit">${FT.bout&&FT.bout.ev?"Forfeit":"Stop the fight"}</button>
 <div class="fpq">${mSeg2("snd","Sound",s.sound!==false)}${mSeg2("voc","Voices",s.voice!==false)}</div>
 <div class="fpnav"><button type="button" class="mrow" data-fv="psaves"><span><b>Saves</b><small data-fpsv></small></span>${mChev}</button><button type="button" class="mrow" data-fv="pset"><span><b>Settings</b></span>${mChev}</button><button type="button" class="mrow" data-fv="phelp"><span><b>Help</b></span>${mChev}</button></div>
-${FT_SUPPORT}</div>`;}
+${typeof whyLink==="function"?whyLink("menu","fsup","Support Longlight"):FT_SUPPORT}</div>`;}
 function mPauseFill(){const p=$("fPctx"),c=$("fClock");if(p)p.textContent=c?c.textContent+" left on the clock":"";
   const n=mPlaces(),s=document.querySelector("[data-fpsv]");if(s){s.textContent=n>1?`Safe in ${n} places`:"Only on this phone";s.className=n>1?"ok":"worn";}}
 function mPauseClick(a){if(a==="psaves")mSaves("phone");else if(a==="pset"){MENU.open=null;openSettings();}else if(a==="phelp"){MENU.open="help";openSettings();}}

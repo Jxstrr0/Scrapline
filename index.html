@@ -834,6 +834,10 @@ html.reduce .mchev{transition:none}
 .fpnav .mrow:first-child{border-top:0}
 .fpnav .mrow small.ok{color:var(--good)} .fpnav .mrow small.worn{color:var(--warn)}
 .fpause .fsup{margin:8px 0 -10px}
+/* the why-support lines (app/supporter.js whyLink): a quiet sentence, only its key words underlined; the whole line is one link, 44 px tall */
+a.why{text-decoration:none;text-align:center;line-height:1.4}a.why u{text-decoration:underline;text-underline-offset:2px}
+#intro .hwhy{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--dim)}
+#intro .hwhy[hidden]{display:none}
 </style>
 
 <div id="app">
@@ -930,6 +934,7 @@ html.reduce .mchev{transition:none}
         <button type="button" data-h="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button>
         <button type="button" data-h="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>Help</span></button>
       </nav>
+      <a class="credit hwhy" href="https://longlight.games/support.html" target="_blank" rel="noopener" data-why="title" data-plain="" hidden></a>
       <p class="credit llsup" data-supline=""></p>
       <div class="credit">A Longlight Interactive game · <span id="verLbl"></span></div>
     </div>
@@ -6396,7 +6401,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.73.0";
+const VERSION="0.1.74.0";
 const SIM=SCRAP_SIM;
 /* nothing from a save may reach the page as markup (0.1.68.3, after PEW 1.76.142.1). A save, a save slot or a backup code can
    come from anyone, and the screens write many of a save's values straight into the page. cleanStr(s) swaps < and > in a
@@ -7271,7 +7276,8 @@ if(typeof document!=="undefined"){   // (check-savecode.js loads this file in no
      supYes      true when this phone knows the player is a Supporter
      supCheck    ask the service again (offline or down: keep what this phone knows)
      supOn       call fn(yes) whenever the answer changes
-     supLineHtml the badge (or a quiet sign-in link), plus the thank-you everyone sees ---- */
+     supLineHtml the badge (or a quiet sign-in link), plus the thank-you everyone sees
+     whyLink     a why-support line as a link (whyWinTake: the win line's once-a-visit turn) ---- */
 const SUP_ME="https://account.longlight.games/api/me",SUP_SIGN="https://longlight.games/account.html",SUP_KEY="scr-supporter",
   SUP_KEEP=60*24*3600*1000,SUP_WAIT=6000,SUP_AGAIN=30000;   // a yes lasts 60 days signed out; a slow check gives up after 6 s; re-check at most every 30 s
 const SUP_SUBS=new Set();
@@ -7290,7 +7296,22 @@ function supOn(fn){SUP_SUBS.add(fn);return()=>SUP_SUBS.delete(fn);}
 function supLineHtml(thanks){return(SUP_YES?`<span class="llbadge">Longlight Supporter</span>`:`<a href="${SUP_SIGN}" target="_blank" rel="noopener">Longlight Supporter? Sign in</a>`)+
   (thanks?`<span>Thanks to everyone who supports Longlight.</span>`:"");}
 /* every Supporter line on the page ([data-supline], "thanks" for the one with the thank-you) redraws on a new answer, and the 3D's boards follow */
-function supPaint(){document.querySelectorAll("[data-supline]").forEach(e=>{e.innerHTML=supLineHtml(e.dataset.supline==="thanks");});
+/* the why-support lines (0.1.74.0, Kelbo, 8 December 2026): three quiet lines that say why someone might back Longlight, each
+   one link to the studio's tip page, never for a Supporter. title: the start screen's foot; menu: the fight's Paused card, in place
+   of the bare Support Longlight link (a Supporter sees that link, data-plain); win: the end-of-fight card after a fight or bout you
+   win, at most once a visit (a flag, nothing stored). Fixed strings only: nothing from a save reaches them. */
+const WHY_URL="https://longlight.games/support.html",WHY={
+  title:["Longlight is one person on the prairies. ","Supporters keep the lights on",", and get 6 more games."],
+  menu:["Enjoying this? ","Supporters fund the next update",", plus a little extra in every game."],
+  win:["Nice run! If this game gave you a good break, you can ","back it here","."]};
+let WHY_WIN=false;
+function whyInner(where,plain){if(SUP_YES||!where)return plain||"";const w=WHY[where];return w?`<span>${w[0]}<u>${w[1]}</u>${w[2]}</span>`:"";}   // one span, so a flex link keeps the sentence in one piece
+function whyLink(where,cls,plain){const h=whyInner(where,plain);
+  return `<a class="${cls}${SUP_YES?"":" why"}" href="${WHY_URL}" target="_blank" rel="noopener" data-why="${where}" data-plain="${plain||""}"${h?"":" hidden"}>${h}</a>`;}
+function whyWinTake(){if(WHY_WIN||SUP_YES)return false;WHY_WIN=true;return true;}   // the win line's turn: once a visit, never for a Supporter
+function whyOne(e){const w=e.dataset.why,h=whyInner(w,e.dataset.plain);e.innerHTML=h;e.hidden=!h;e.classList.toggle("why",!!w&&!SUP_YES);}
+function whyPaint(){document.querySelectorAll("[data-why]").forEach(whyOne);}
+function supPaint(){document.querySelectorAll("[data-supline]").forEach(e=>{e.innerHTML=supLineHtml(e.dataset.supline==="thanks");});whyPaint();
   if(window.SCRAP_VIS&&SCRAP_VIS.setSupporter)SCRAP_VIS.setSupporter(SUP_YES);}
 supOn(supPaint);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-SUP_LAST>SUP_AGAIN)supCheck();});   // back from the sign-in tab
@@ -7386,7 +7407,7 @@ function mPauseHtml(){const s=ST();
 <button type="button" class="btn" data-fv="quit">${FT.bout&&FT.bout.ev?"Forfeit":"Stop the fight"}</button>
 <div class="fpq">${mSeg2("snd","Sound",s.sound!==false)}${mSeg2("voc","Voices",s.voice!==false)}</div>
 <div class="fpnav"><button type="button" class="mrow" data-fv="psaves"><span><b>Saves</b><small data-fpsv></small></span>${mChev}</button><button type="button" class="mrow" data-fv="pset"><span><b>Settings</b></span>${mChev}</button><button type="button" class="mrow" data-fv="phelp"><span><b>Help</b></span>${mChev}</button></div>
-${FT_SUPPORT}</div>`;}
+${typeof whyLink==="function"?whyLink("menu","fsup","Support Longlight"):FT_SUPPORT}</div>`;}
 function mPauseFill(){const p=$("fPctx"),c=$("fClock");if(p)p.textContent=c?c.textContent+" left on the clock":"";
   const n=mPlaces(),s=document.querySelector("[data-fpsv]");if(s){s.textContent=n>1?`Safe in ${n} places`:"Only on this phone";s.className=n>1?"ok":"worn";}}
 function mPauseClick(a){if(a==="psaves")mSaves("phone");else if(a==="pset"){MENU.open=null;openSettings();}else if(a==="phelp"){MENU.open="help";openSettings();}}
@@ -8586,7 +8607,7 @@ const CONTROLS={read:ctlRead,mount:ctlMount,unmount:ctlUnmount};
    fast-forwards the round, and pauses when the page is hidden (visibilitychange). The 2D view draws at 30 fps on Lite. */
 /* A quiet link to the studio's tip page, under the buttons on the Paused card and the end-of-round card (Kelbo, 8 December:
    a Support Longlight button on every game's end or pause screen). It opens in a new tab, so the fight stays as it was. */
-const FT_SUPPORT='<a class="fsup" href="https://longlight.games/support.html" target="_blank" rel="noopener">Support Longlight</a>';
+const FT_SUPPORT='<a class="fsup" href="https://longlight.games/support.html" target="_blank" rel="noopener" data-why="" data-plain="Support Longlight">Support Longlight</a>';   // data-why turns it into a why-support line (app/supporter.js)
 const FT={F:null,opp:"",arena:"auto",style:"you",mode:"duel",kit:"basic",rounds:[],rv:0,bout:null,rp:null,speed:1,paused:false,raf:0,last:0,lastDraw:0,acc:0,flashes:[],logN:0,hudT:0,fights:0,
   you:false,on:false,view2d:false,partN:0,buzzT:0,
   sub:"spar",open:null,   // the Fight tab's page (spar / daily / school / reel / codes) and its open row (a picker, or "sc:<drill>")
@@ -9061,11 +9082,14 @@ function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reas
     if(B.over)r={t:w==null?`Bout drawn ${sc}`:w===0?`You win the bout ${sc}`:`${F.bots[1].name} wins the bout ${sc}`,s:`Round ${B.n}: ${r.t}. ${r.s}`,cls:w==null?"":w===0?"ok":"broke"};
     else{r={t:`Round ${B.n}: ${r.t}`,s:`${r.s} · ${sc} in the bout. Sixty seconds in the pit, then round ${B.n+1}.`,cls:r.cls};
       btns=`<button type="button" class="btn pri" data-fv="pit">${PIT_KITS[B.kit]?"To the pit crew":"Next round"}</button><button type="button" class="btn" data-fv="endbout">${B.ev?"Forfeit the bout":"Stop the bout"}</button>`;}}
-  const show=(r,btns)=>{$("fEndT").textContent=r.t;$("fEndT").className=r.cls;$("fEndS").textContent=r.s;$("fEndBtns").innerHTML=btns;e.hidden=false;
+  /* a fight or a whole bout you win (not a replay, a drill or a round mid-bout): the why-support line, once a visit (app/supporter.js) */
+  const wl=!FT.rp&&!F.drill&&F.reason!=="stopped"&&r.cls==="ok"&&(!B||B.over)&&typeof whyWinTake==="function"&&whyWinTake();
+  const show=(r,btns,win)=>{$("fEndT").textContent=r.t;$("fEndT").className=r.cls;$("fEndS").textContent=r.s;$("fEndBtns").innerHTML=btns;e.hidden=false;
+    const a=e.querySelector(".fsup");if(a&&typeof whyOne==="function"){a.dataset.why=win?"win":"";whyOne(a);}
     const btn=e.querySelector(".btn.pri");if(btn)btn.focus({preventScroll:true});};
   if(hold){show({t:"To the judges",s:"Time is up. Duncan has the decision.",cls:""},'<button type="button" class="btn pri" data-fv="reveal">Show the result</button>');
-    rv.fn=()=>{if(tq||(FT.watch&&FT.rev===rv&&FT.watch.k>=FT.rounds.length-1))toastHold(false);if(FT.rev===rv&&FT.F===F&&FT.on)show(r,btns);};}
-  else show(r,btns);
+    rv.fn=()=>{if(tq||(FT.watch&&FT.rev===rv&&FT.watch.k>=FT.rounds.length-1))toastHold(false);if(FT.rev===rv&&FT.F===F&&FT.on)show(r,btns,wl);};}
+  else show(r,btns,wl);
   const p=$("fPause");if(p)p.hidden=true;}
 function ftResult(F){if(F.reason==="stopped")return{t:F.drill?"Drill stopped":"Fight stopped",s:"",cls:""};
   if(F.drill)return scResult(F);

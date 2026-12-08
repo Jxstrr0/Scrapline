@@ -815,3 +815,7 @@ html.reduce .mchev{transition:none}
 .fpnav .mrow:first-child{border-top:0}
 .fpnav .mrow small.ok{color:var(--good)} .fpnav .mrow small.worn{color:var(--warn)}
 .fpause .fsup{margin:8px 0 -10px}
+/* the why-support lines (app/supporter.js whyLink): a quiet sentence, only its key words underlined; the whole line is one link, 44 px tall */
+a.why{text-decoration:none;text-align:center;line-height:1.4}a.why u{text-decoration:underline;text-underline-offset:2px}
+#intro .hwhy{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--dim)}
+#intro .hwhy[hidden]{display:none}
