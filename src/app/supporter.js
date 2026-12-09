@@ -22,14 +22,15 @@ function supRead(){try{const v=JSON.parse(localStorage.getItem(SUP_KEY)||"null")
 let SUP_YES=supRead(),SUP_LAST=0;
 function supSet(now){try{if(now)localStorage.setItem(SUP_KEY,JSON.stringify({yes:true,at:Date.now()}));else localStorage.removeItem(SUP_KEY);}catch(e){}   // storage full or blocked: this visit only
   if(now===SUP_YES)return;SUP_YES=now;for(const fn of SUP_SUBS){try{fn(SUP_YES);}catch(e){}}}
-async function supCheck(){if(typeof fetch!=="function")return;SUP_LAST=Date.now();
+async function supCheck(){if(typeof fetch!=="function"||ON_ITCH)return;   // on itch the sign-in cookie never reaches the check
+  SUP_LAST=Date.now();
   const ctl=typeof AbortController==="function"?new AbortController():null,timer=ctl?setTimeout(()=>ctl.abort(),SUP_WAIT):0;
   try{const r=await fetch(SUP_ME,{credentials:"include",cache:"no-store",signal:ctl?ctl.signal:undefined});if(!r.ok)return;
     const d=await r.json();if(d&&d.signedIn===true)supSet(d.supporter===true);}   // signed out: keep a recent yes
   catch(e){}finally{if(timer)clearTimeout(timer);}}
 const supYes=()=>SUP_YES;
 function supOn(fn){SUP_SUBS.add(fn);return()=>SUP_SUBS.delete(fn);}
-function supLineHtml(thanks){return(SUP_YES?`<span class="llbadge">Longlight Supporter</span>`:`<a href="${SUP_SIGN}" target="_blank" rel="noopener">Longlight Supporter? Sign in</a>`)+
+function supLineHtml(thanks){return(SUP_YES?`<span class="llbadge">Longlight Supporter</span>`:ON_ITCH?"":`<a href="${SUP_SIGN}" target="_blank" rel="noopener">Longlight Supporter? Sign in</a>`)+
   (thanks?`<span>Thanks to everyone who supports Longlight.</span>`:"");}
 /* every Supporter line on the page ([data-supline], "thanks" for the one with the thank-you) redraws on a new answer, and the 3D's boards follow */
 /* the why-support lines (0.1.74.0, Kelbo, 8 December 2026): three quiet lines that say why someone might back Longlight, each
@@ -41,7 +42,7 @@ const WHY_URL="https://longlight.games/support.html",WHY={
   menu:["","Supporters pay for the next update"," and get a few extras in every game."],
   win:["Clean win. If it made your break, you can ","chip in for the next one","."]};
 let WHY_WIN=false;
-function whyInner(where,plain){if(SUP_YES||!where)return plain||"";const w=WHY[where];return w?`<span>${w[0]}<u>${w[1]}</u>${w[2]}</span>`:"";}   // one span, so a flex link keeps the sentence in one piece
+function whyInner(where,plain){if(ON_ITCH)return"";if(SUP_YES||!where)return plain||"";const w=WHY[where];return w?`<span>${w[0]}<u>${w[1]}</u>${w[2]}</span>`:"";}   // one span, so a flex link keeps the sentence in one piece
 function whyLink(where,cls,plain){const h=whyInner(where,plain);
   return `<a class="${cls}${SUP_YES?"":" why"}" href="${WHY_URL}" target="_blank" rel="noopener" data-why="${where}" data-plain="${plain||""}"${h?"":" hidden"}>${h}</a>`;}
 function whyWinTake(){if(WHY_WIN||SUP_YES)return false;WHY_WIN=true;return true;}   // the win line's turn: once a visit, never for a Supporter

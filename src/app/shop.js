@@ -37,7 +37,7 @@ function shBooks(c){const L=c.ledger.slice(0,20);
     <p class="hint">${fmt$(c.money)} in the tin${c.loan.owed>0?`, ${fmt$(c.loan.owed)} owed to ${esc(WORLD.bank)}`:""}.</p></div>`;}
 function shSlots(){let h="";for(let i=1;i<=SLOTS;i++){const o=buStored(slotKey(i));
     h+=`<li><span class="nm"><b>Slot ${i}</b><small>${o?esc(buWhat(o)):"empty"}</small></span><button type="button" class="btn sm" data-shsave="${i}">${SH.ask==="sv:"+i?"Sure?":"Save here"}</button>${o?`<button type="button" class="btn sm ghost" data-shload="${i}">${SH.ask==="ld:"+i?"Sure?":"Load"}</button>`:""}</li>`;}
-  return`<div class="card"><h3>On this phone</h3><p>The game saves itself as you play. A slot keeps a copy of it; loading one replaces the game (your settings stay).</p><ul class="shlist">${h}</ul></div>`;}
+  return`<div class="card"><h3>On this phone</h3><p>The game saves itself as you play. A slot keeps a copy of it; loading one replaces the game (your settings stay).</p><ul class="shlist">${h}</ul>${ON_ITCH?`<p class="hint">This is the itch.io copy, so its saves are kept apart from the one at scrapline.longlight.games. To move a career across, make a backup code on one and restore it on the other.</p>`:""}</div>`;}
 /* a second tap within the card confirms */
 function shSure(k){if(SH.ask===k){SH.ask=null;return true;}SH.ask=k;shRender();return false;}
 function shClick(e){if(tmClick(e))return;const x=e.target.closest("[data-shstage],[data-shtool],[data-shsave],[data-shload]");if(!x)return;const c=S.career;

@@ -33,7 +33,7 @@ function mFoldSum(id){const s=ST(),on=v=>v===false?"off":"on";
   if(id==="help")return"Tutorial, install, Passport";
   return"";}
 function mSums(){document.querySelectorAll("[data-mfs]").forEach(e=>{e.textContent=mFoldSum(e.dataset.mfs);});}
-function mFoot(){return`<div class="mfoot"><a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support Longlight</a>
+function mFoot(){return`<div class="mfoot">${ON_ITCH?"":`<a href="${SUPPORT_URL}" target="_blank" rel="noopener">Support Longlight</a>`}
 <p class="hint llsup" data-supline="thanks">${supLineHtml(true)}</p>
 <p class="hint">Scrapline ${VERSION} · © ${new Date().getFullYear()} Kelbo / Longlight Interactive</p></div>`;}
 /* the sheet's Back button: shown on the Saves page, back to Settings */

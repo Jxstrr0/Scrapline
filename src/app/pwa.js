@@ -18,7 +18,7 @@ const PWA=(()=>{
   const api={canInstall:()=>!!deferred&&!standalone(),iosTip:()=>ios()&&!standalone(),
     async install(){if(!deferred)return;const p=deferred;deferred=null;try{p.prompt();const r=await p.userChoice;if(r&&r.outcome==="accepted")toast("Installed");}catch(_){}}};
   const host=location.hostname,web=/^https?:$/.test(location.protocol),local=/^(localhost|127\.\d+\.\d+\.\d+|\[?::1\]?|0\.0\.0\.0)$/.test(host);
-  if(!("serviceWorker" in navigator)||!web||(local&&!/[?&]sw=1(&|$)/.test(location.search)))return api;
+  if(!("serviceWorker" in navigator)||!web||ON_ITCH||(local&&!/[?&]sw=1(&|$)/.test(location.search)))return api;
   const sw=navigator.serviceWorker;
   sw.addEventListener("controllerchange",()=>{if(reloading||!waiting)return;reloading=true;location.reload();});
   sw.register("sw.js").then(reg=>{
