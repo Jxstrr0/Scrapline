@@ -9,7 +9,7 @@
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.75.0";
+const VERSION="0.1.76.0";
 const SIM=SCRAP_SIM;
 /* nothing from a save may reach the page as markup (0.1.68.3, after PEW 1.76.142.1). A save, a save slot or a backup code can
    come from anyone, and the screens write many of a save's values straight into the page. cleanStr(s) swaps < and > in a
@@ -320,7 +320,7 @@ const KIT_LINE={act:3,base:400,repRef:200,seeds:1,skill:0.6};   // one seed a te
 /* ---- state: the scr-save shape (plan section 15). settings belong to this phone and survive loading a slot. ---- */
 const SAVE_V=21;
 function freshSettings(){return{seen:false,theme:"dark",gfx:null,gfxAuto:true,reduce:null,sound:true,tab:"build",buildCls:"beetle",controls:"direct",stick:"point",map2d:false,leftHanded:false,assists:true,effects:"full",tutDone:false,voice:true,comm:true,captions:"muted",dev:false,tips:{},buildView:"3d"};}   // effects, tutDone: PR 9; voice, comm (commentary), captions ("muted": only when sound or voices are off, or "off"): 0.1.16; dev (Dev mode, Settings): 0.1.30; tips ({drive, map}: the first-fight tips already read, app/fight.js ftTips): 0.1.49; buildView ("3d" or "plan": what the view shows on the Build tab, app/build.js bViewSync; a save without it reads as 3d, so no SAVE_V bump): 0.1.62
-function freshTeam(){return{name:"Eckwerkstatt",main:"#D97757",accent:"#2B2B2A",shape:"shield",emblem:"bolt",text:""};}   // the same as LIVERY.team
+function freshTeam(){return{name:"Eckwerkstatt",main:"#FFC21A",accent:"#2B2B2A",shape:"shield",emblem:"bolt",text:""};}   // the same as LIVERY.team
 function freshState(){return{v:SAVE_V,settings:freshSettings(),
   mode:"sandbox",                  // "career" or "sandbox" (0.1.18.0): which garage S.bots is; picked on the home screen and in Settings (setMode, app/career.js)
   parked:{},                      // the other mode's garage, the same shape as bots, swapped in by setMode (0.1.18.0)
@@ -415,7 +415,7 @@ const mqLight=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null
 const mqReduce=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):null;
 function applyTheme(){const t=ST().theme||"dark",eff=t==="auto"?(mqLight&&mqLight.matches?"light":"dark"):t;
   document.documentElement.setAttribute("data-theme",eff);
-  const m=document.querySelector("meta[name=theme-color]");if(m)m.content=eff==="light"?"#FAF9F5":"#141413";
+  const m=document.querySelector("meta[name=theme-color]");if(m)m.content=eff==="light"?"#F3F4F2":"#121518";
   try{if(curTab==="bench")bnPlots();}catch(e){}}   // canvases read the palette when drawn (curTab and bnPlots: boot.js, bench.js)   // canvases read the palette when drawn
 function reduced(){const r=ST().reduce;return r==null?!!(mqReduce&&mqReduce.matches):!!r;}
 function applyReduce(){document.documentElement.classList.toggle("reduce",reduced());if(window.SCRAP_VIS)SCRAP_VIS.setRun({reduce:reduced(),fxLow:fxLow()});}

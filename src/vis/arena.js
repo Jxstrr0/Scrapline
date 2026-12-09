@@ -68,7 +68,7 @@ function crowdTex(){const c=document.createElement("canvas");c.width=512;c.heigh
    (vis/props.js kitBuild, the piece "board"); the faces are one-sided, so a board never hides the floor from behind */
 const BOARD={y:0.62,h:0.42,out:0.05,panel:1.68};
 function boardTex(F,lite){const c=document.createElement("canvas"),k=lite?.5:1;c.width=2048*k;c.height=128*k;const g=c.getContext("2d"),LK=arenaLook(F);g.scale(k,k);
-  const name=String((F.arena.def&&F.arena.def.name)||"Scrapline").toUpperCase(),font=px=>`700 ${px}px "Space Grotesk",system-ui,sans-serif`;
+  const name=String((F.arena.def&&F.arena.def.name)||"Scrapline").toUpperCase(),font=px=>`700 ${px}px "Titillium Web",system-ui,sans-serif`;
   const put=(t,cx,w,px,col)=>{g.font=font(px);const m=g.measureText(t).width;if(m>w)g.font=font(Math.floor(px*w/m));g.fillStyle=col;g.textAlign="center";g.textBaseline="middle";g.fillText(t,cx,68);};
   g.fillStyle="#131217";g.fillRect(0,0,2048,128);
   for(const x of [0,1536]){
@@ -260,8 +260,8 @@ function arenaPaint(g,lk,A,S,k,px,py,u,lite){const lw=Math.max(1,S/512),m=0.3*4*
 function drillRings(g,F,X,Z,U,lite){const D=F.drill;if(!D)return null;const out=[],C=x=>new THREE.Color(x).convertSRGBToLinear();
   const mk=(x,y,r,col)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r*U*0.8,r*U,lite?20:40),new THREE.MeshBasicMaterial({color:C(col),transparent:true,opacity:0.9,depthWrite:false,fog:false}));
     m.userData.own=true;m.rotation.x=-Math.PI/2;m.position.set(X(x),0.022,Z(y));m.renderOrder=2;g.add(m);return m;};
-  D.steps.forEach((s,i)=>{if(s.go)out.push({i,m:mk(s.go[0],s.go[1],s.r,0xD97757),st:-1});});
-  if(D.zone)out.push({zone:true,m:mk(D.zone[0],D.zone[1],D.zone[2],0xB48CE8)});
+  D.steps.forEach((s,i)=>{if(s.go)out.push({i,m:mk(s.go[0],s.go[1],s.r,0xFFC21A),st:-1});});
+  if(D.zone)out.push({zone:true,m:mk(D.zone[0],D.zone[1],D.zone[2],0x5CC1FF)});
   return out;}
 function drillRingsTick(F){const D=F.drill;if(!D||!AR.rings)return;
   for(const q of AR.rings){if(q.zone)continue;const st=q.i<D.k?0:q.i===D.k?2:1;if(q.st===st)continue;q.st=st;q.m.visible=st>0;q.m.material.opacity=st===2?0.95:0.28;}}

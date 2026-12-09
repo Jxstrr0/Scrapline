@@ -108,9 +108,9 @@ const BN_ARIA={dummy:r=>`Damage to each dummy in ${r.S} seconds: ${r.rows.map(q=
 
 /* ---- canvas readouts ---- */
 const BN_KEY={   // the key under a chart: [colour token, words]
-  dummy:r=>[["--lilac",`damage done in ${r.S} s`],["--good","disabled"]],
-  impact:()=>[["--lilac","the plate takes it"],["--warn","parts take damage"],["--crit-t","a part dies"]],
-  endurance:r=>[["--lilac","battery"],["--warn","drive heat"]].concat(r.hasWeapon?[["--crit-t","weapon heat"]]:[]),
+  dummy:r=>[["--read",`damage done in ${r.S} s`],["--good","disabled"]],
+  impact:()=>[["--read","the plate takes it"],["--warn","parts take damage"],["--crit-t","a part dies"]],
+  endurance:r=>[["--read","battery"],["--warn","drive heat"]].concat(r.hasWeapon?[["--crit-t","weapon heat"]]:[]),
   gauge:()=>[["--crit-t","gets under you"],["--good","you get under"],["--warn","too close"]]};
 const bnCol=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||"#888";
 function bnFrame(g,w,h,o){const L=14,R=10,T=10,B=20,X=x=>L+(w-L-R)*x/o.xmax,Y=y=>h-B-(h-T-B)*y/o.ymax;
@@ -133,28 +133,28 @@ function bnBars(g,w,h,p,rows,max){   // rows: [{label, parts:[{v, col}], mark, m
     if(r.mark!=null&&p>=1){g.fillStyle=r.markCol||bnCol("--crit-t");g.fillRect(L+(w-L-R)*Math.min(1,r.mark)-1.5,yc-bh/2-3,3,bh+6);}});}
 const BN_PLOT={
   dummy:(g,w,h,p,r)=>{const mx=Math.max(0.25,...r.rows.map(q=>q.share))*1.1,lab={ply:"Ply",alu:"Alu",steel:"Brick"};
-    bnBars(g,w,h,p,r.rows.map(q=>({label:lab[q.id]||q.id,parts:[{v:Math.max(q.share>0?0.01:0,q.share/mx),col:bnCol("--lilac")}],mark:q.outT!=null?q.share/mx:null,markCol:bnCol("--good")})),1);},
+    bnBars(g,w,h,p,r.rows.map(q=>({label:lab[q.id]||q.id,parts:[{v:Math.max(q.share>0?0.01:0,q.share/mx),col:bnCol("--read")}],mark:q.outT!=null?q.share/mx:null,markCol:bnCol("--good")})),1);},
   drive:(g,w,h,p,r)=>{const tr=r.trace,xm=tr.length?tr[tr.length-1][0]:1,ym=Math.max(r.predicted,r.topSpeed,0.1)*1.15,F=bnFrame(g,w,h,{xmax:xm||1,ymax:ym,ytop:bn1(ym)+" m/s",xr:bn1(xm)+" s"});
-    bnHline(g,F,r.predicted,bnCol("--dim"),"predicted",w);bnLine(g,F,tr.map(q=>[q[0],q[1]]),p,bnCol("--lilac"));},
+    bnHline(g,F,r.predicted,bnCol("--dim"),"predicted",w);bnLine(g,F,tr.map(q=>[q[0],q[1]]),p,bnCol("--read"));},
   weapon:(g,w,h,p,r)=>{
     if(r.kind==="spin"){const tr=r.trace,xm=tr[tr.length-1][0]||1,F=bnFrame(g,w,h,{xmax:xm,ymax:1.1,ytop:bn0(r.rpm*1.1/1000)+"k rpm",xr:bn1(xm)+" s"});
       bnHline(g,F,0.9,bnCol("--dim"),"90%",w);if(isFinite(r.predicted)&&r.predicted>0&&r.predicted<xm)bnVline(g,F,r.predicted,bnCol("--muted"),"calc",h);
-      bnLine(g,F,tr,p,bnCol("--lilac"));return;}
+      bnLine(g,F,tr,p,bnCol("--read"));return;}
     if(r.kind==="flip"&&r.trace.length){const tr=r.trace,xm=tr[tr.length-1][0]||1,ym=Math.max(...tr.map(q=>q[1]),0.05)*1.15,F=bnFrame(g,w,h,{xmax:xm,ymax:ym,ytop:bn1(ym)+" m",xr:bn1(xm)+" s",xl:`a ${bn1(r.rows[2].kg)} kg bot`});
-      bnLine(g,F,tr,p,bnCol("--lilac"));return;}
+      bnLine(g,F,tr,p,bnCol("--read"));return;}
     if(r.kind==="flip"||r.kind==="lift"){const mx=Math.max(...r.rows.map(q=>q.heightM),0.01);
-      bnBars(g,w,h,p,r.rows.map(q=>({label:bn1(q.kg)+" kg",parts:[{v:q.heightM/mx,col:bnCol("--lilac")}],mark:q.lifts?null:0.02})),1);return;}
+      bnBars(g,w,h,p,r.rows.map(q=>({label:bn1(q.kg)+" kg",parts:[{v:q.heightM/mx,col:bnCol("--read")}],mark:q.lifts?null:0.02})),1);return;}
     const M=SIM.classMult(bCls()),ref=SIM.BENCH.threatJ*M.mass,mx=Math.max(r.hitJ,ref)*1.2;
-    bnBars(g,w,h,p,[{label:"yours",parts:[{v:r.hitJ/mx,col:bnCol("--lilac")}]},{label:"spinner",parts:[{v:ref/mx,col:bnCol("--dim")}]}],1);},
+    bnBars(g,w,h,p,[{label:"yours",parts:[{v:r.hitJ/mx,col:bnCol("--read")}]},{label:"spinner",parts:[{v:ref/mx,col:bnCol("--dim")}]}],1);},
   impact:(g,w,h,p,r)=>{const M=SIM.classMult(bCls()),lo=SIM.BENCH.impactStartJ*M.mass,lg=v=>v<=0?0:Math.max(0,Math.log(v/lo)/Math.log(r.maxJ/lo));
     bnBars(g,w,h,p,["front","back","left","right","top"].map(f=>{const x=r.faces[f];
-      return{label:FACE_LBL[f],bold:f===r.weakest,parts:[{v:lg(x.plateJ||0),col:bnCol("--lilac")},{v:x.failJ!=null?lg(x.failJ):1,col:bnCol("--warn")}],mark:x.failJ!=null?lg(x.failJ):null};}),1);},
+      return{label:FACE_LBL[f],bold:f===r.weakest,parts:[{v:lg(x.plateJ||0),col:bnCol("--read")},{v:x.failJ!=null?lg(x.failJ):1,col:bnCol("--warn")}],mark:x.failJ!=null?lg(x.failJ):null};}),1);},
   gauge:(g,w,h,p,r)=>{const ym=Math.max(r.edgeMm,...r.rows.map(q=>q.mm))*1.25,F=bnFrame(g,w,h,{xmax:r.rows.length,ymax:ym,ytop:bn1(ym)+" mm",xr:"",xl:""}),bw=(F.X(1)-F.X(0))*0.55;
     r.rows.forEach((q,i)=>{const x=F.X(i+0.5),y0=F.Y(0),y1=F.Y(q.mm*p);g.fillStyle=q.under?bnCol("--crit-t"):q.youUnder?bnCol("--good"):bnCol("--warn");g.fillRect(x-bw/2,y1,bw,y0-y1);
       g.fillStyle=bnCol("--muted");g.textAlign="center";g.textBaseline="top";g.fillText(bn1(q.mm),x,h-F.B+4);});
     bnHline(g,F,r.edgeMm,bnCol("--ink"),"your edge",w,true);},
   endurance:(g,w,h,p,r)=>{const tr=r.trace,xm=r.ranS||1,F=bnFrame(g,w,h,{xmax:xm,ymax:1.15,ytop:"100%",xr:bn0(xm)+" s"});
-    bnHline(g,F,1,bnCol("--dim"),"derates",w);bnLine(g,F,tr.map(q=>[q[0],q[1]]),p,bnCol("--lilac"));bnLine(g,F,tr.map(q=>[q[0],Math.min(1.15,q[2])]),p,bnCol("--warn"),1.5);
+    bnHline(g,F,1,bnCol("--dim"),"derates",w);bnLine(g,F,tr.map(q=>[q[0],q[1]]),p,bnCol("--read"));bnLine(g,F,tr.map(q=>[q[0],Math.min(1.15,q[2])]),p,bnCol("--warn"),1.5);
     if(r.hasWeapon)bnLine(g,F,tr.map(q=>[q[0],Math.min(1.15,q[3])]),p,bnCol("--crit-t"),1.5);},
   drop:(g,w,h,p,r)=>{const worst=l=>l.reduce((a,q)=>Math.max(a,q.frac!=null?q.frac:q.destroyed?1:0),0),b=bnBuild(bBot().cfg).b;
     const invFrac=r.inverted.parts.length?Math.max(...r.inverted.parts.map(q=>{const pp=b.parts.find(x=>x.key===q.key);return pp?q.dmg/pp.hpJ:0;})):0;

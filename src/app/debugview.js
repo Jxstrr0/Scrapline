@@ -11,7 +11,7 @@ function dvCol(o){const L=o.livery,hex=/^#[0-9a-f]{6}$/i;if(!L||!hex.test(L.main
   const v=parseInt(L.main.slice(1),16),y=(0.3*(v>>16)+0.59*(v>>8&255)+0.11*(v&255))/255;return y<0.28?L.accent:L.main;}
 const DV_COL={floor:"#1A1917",grid:"#262421",wall:"#6B665D",text:"#E8E5DE",dim:"#9B978E",zone:"#E2A93B",hit:"#FFE3A6",land:"#9B978E",
   haz:"#8A7A55",hazOn:"rgba(226,169,59,.55)",
-  bots:["#D97757","#B48CE8","#4CC38A","#7FB3E6"]};
+  bots:["#FFC21A","#5CC1FF","#4CC38A","#7FB3E6"]};
 const DEBUGVIEW={
   draw(cv,F,flashes,now){if(!cv||!F)return;const dpr=Math.min(window.devicePixelRatio||1,2),w=cv.clientWidth|0;if(!w)return;
     if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(w*dpr);}
@@ -26,19 +26,19 @@ const DEBUGVIEW={
       if(open){g.fillStyle="#050505";g.fillRect(x,y,pw,ph);}
       const pulse=open&&!red?0.5+0.5*Math.sin((now||0)/220):1;
       g.strokeStyle=open?`rgb(${226},${Math.round(169-110*pulse)},${Math.round(59-10*pulse)})`:DV_COL.haz;g.lineWidth=(open?3:1.5)*dpr;g.setLineDash(open?[]:[5*dpr,4*dpr]);g.strokeRect(x,y,pw,ph);g.setLineDash([]);
-      const fs=Math.max(9,Math.min(14,Math.min(pw,ph)/dpr*0.35));g.font=`700 ${fs*dpr}px "Space Grotesk",system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";
+      const fs=Math.max(9,Math.min(14,Math.min(pw,ph)/dpr*0.35));g.font=`700 ${fs*dpr}px "Titillium Web",system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";
       g.fillStyle=open?"#F2B46A":"rgba(226,169,59,.55)";g.fillText("PIT",x+pw/2,y+ph/2);g.textAlign="left";g.textBaseline="alphabetic";}
     F.arena.haz.forEach((h,i)=>{const on=F.hz&&F.t<F.hz[i].until;g.strokeStyle=DV_COL.haz;g.fillStyle=on?DV_COL.hazOn:"rgba(226,169,59,.12)";g.lineWidth=1.5*dpr;
       if(h.type==="spinner"){g.beginPath();g.arc(X(h.at[0]),Y(h.at[1]),h.rM*s,0,Math.PI*2);g.fill();g.stroke();}
       else{const r=h.rect;g.fillRect(X(r[0]),Y(r[3]),(r[2]-r[0])*s,(r[3]-r[1])*s);g.strokeRect(X(r[0]),Y(r[3]),(r[2]-r[0])*s,(r[3]-r[1])*s);}});
     /* a drill's rings (0.1.47): the one you're on in clay, the ones to come faint; a hold drill's ring in lilac */
-    if(F.drill){const D=F.drill;g.lineWidth=2.5*dpr;D.steps.forEach((q,i)=>{if(!q.go||i<D.k)return;g.globalAlpha=i===D.k?1:0.35;g.strokeStyle="#D97757";g.beginPath();g.arc(X(q.go[0]),Y(q.go[1]),q.r*s,0,Math.PI*2);g.stroke();});g.globalAlpha=1;
-      if(D.zone){g.strokeStyle="#B48CE8";g.beginPath();g.arc(X(D.zone[0]),Y(D.zone[1]),D.zone[2]*s,0,Math.PI*2);g.stroke();}}
+    if(F.drill){const D=F.drill;g.lineWidth=2.5*dpr;D.steps.forEach((q,i)=>{if(!q.go||i<D.k)return;g.globalAlpha=i===D.k?1:0.35;g.strokeStyle="#FFC21A";g.beginPath();g.arc(X(q.go[0]),Y(q.go[1]),q.r*s,0,Math.PI*2);g.stroke();});g.globalAlpha=1;
+      if(D.zone){g.strokeStyle="#5CC1FF";g.beginPath();g.arc(X(D.zone[0]),Y(D.zone[1]),D.zone[2]*s,0,Math.PI*2);g.stroke();}}
     g.strokeStyle=DV_COL.wall;g.lineWidth=3*dpr;g.strokeRect(X(-H),Y(H),2*H*s,2*H*s);
     const font=px=>`${px*dpr}px "JetBrains Mono",ui-monospace,monospace`;
     const placed=[];
     /* 0.1.55: a lilac ring round the bot you drive, so you find yourself at a glance */
-    {const me=F.bots[0];if(typeof FT!=="undefined"&&FT.you&&me&&!me.out){g.strokeStyle="#B48CE8";g.lineWidth=2.5*dpr;g.beginPath();g.arc(X(me.x),Y(me.y),Math.max(me.rad*1.35*s,9*dpr),0,Math.PI*2);g.stroke();}}
+    {const me=F.bots[0];if(typeof FT!=="undefined"&&FT.you&&me&&!me.out){g.strokeStyle="#5CC1FF";g.lineWidth=2.5*dpr;g.beginPath();g.arc(X(me.x),Y(me.y),Math.max(me.rad*1.35*s,9*dpr),0,Math.PI*2);g.stroke();}}
     for(const o of F.bots){if(o.out==="pit")continue;const col=dvCol(o),lift=o.z*s*0.6,grow=1+Math.min(o.z,1)*0.35;
       const at=(lx,ly)=>{const p=toW(o,lx*grow,ly*grow);return[X(p[0]),Y(p[1])-lift];};
       /* shadow in the air */

@@ -193,11 +193,11 @@ function rpHtml(F){const me=F.bots[0],c=rpCauses(F),h=rpHint(F),N=rpNotes(F,c,h)
 function rpDraw(F){const cv=$("rpSil");if(!cv||!F)return;const me=F.bots[0],s=SIM.partStates(me.b,me.st);if(me.flags.bent&&s.weapon==="intact")s.weapon="damaged";
   const w=Math.max(160,cv.clientWidth||300),H=216,d=Math.min(2,window.devicePixelRatio||1),Wq=156,g=cv.getContext("2d");cv.width=Math.round(w*d);cv.height=H*d;g.setTransform(d,0,0,d,0,0);
   const q=ftSil(cv,me,s,Wq,(w-Wq)/2,(H-Wq)/2);
-  g.font="600 11px 'Space Grotesk',system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillStyle="#ABA79E";g.fillText("FRONT",w/2,10);g.fillText("BACK",w/2,H-9);
+  g.font="600 11px 'Titillium Web',system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillStyle="#A2AAB1";g.fillText("FRONT",w/2,10);g.fillText("BACK",w/2,H-9);
   const put=[];RP_MARKS.forEach((a,i)=>{if(!a)return;let x=q.cx,y=q.cy;
     if(a.face){const f=a.face,o=12;x+=f==="left"?-q.hw-o:f==="right"?q.hw+o:0;y+=f==="front"?-q.hl-o:f==="back"?q.hl+o:0;}   // just outside the face, so the plate's colour still shows
     else{const p=me.b.parts.find(z=>z.key===a.part);if(p&&p.pos){x+=p.pos[0]*q.s;y-=p.pos[1]*q.s;}}
     while(put.some(z=>Math.hypot(z[0]-x,z[1]-y)<22))x+=24;put.push([x,y]);
-    g.beginPath();g.arc(x,y,11,0,7);g.fillStyle="#D97757";g.fill();g.lineWidth=2;g.strokeStyle="#141413";g.stroke();
-    g.fillStyle="#141413";g.font="700 13px 'Space Grotesk',system-ui,sans-serif";g.fillText(String(i+1),x,y+0.5);});}
+    g.beginPath();g.arc(x,y,11,0,7);g.fillStyle="#FFC21A";g.fill();g.lineWidth=2;g.strokeStyle="#121518";g.stroke();
+    g.fillStyle="#121518";g.font="700 13px 'Titillium Web',system-ui,sans-serif";g.fillText(String(i+1),x,y+0.5);});}
 window.addEventListener("resize",()=>{if($("rpSil")&&typeof ftShown==="function"&&ftShown())rpDraw(ftShown());});

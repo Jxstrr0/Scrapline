@@ -459,8 +459,8 @@ function ftMap(cv,o,states){if(!cv)return;const W=cv.width,g=cv.getContext("2d")
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     for(const q of p.cells){const a=X(cx(q[0])-cell/2)+gap,bb=Y(cy(q[1])+cell/2)+gap,sz=cell*s-2*gap;g.fillRect(a,bb,sz,sz);x0=Math.min(x0,a);y0=Math.min(y0,bb);x1=Math.max(x1,a+sz);y1=Math.max(y1,bb+sz);}
     g.globalAlpha=1;
-    if(st==="destroyed"){g.strokeStyle="#141413";g.lineWidth=Math.max(1.5,W/40);g.beginPath();g.moveTo(x0+2,y0+2);g.lineTo(x1-2,y1-2);g.moveTo(x1-2,y0+2);g.lineTo(x0+2,y1-2);g.stroke();}
-    const lab={weapon:"W",battery:"B",electronics:"E"}[p.slot];if(lab&&Math.min(x1-x0,y1-y0)>=W/9){g.fillStyle="#141413";g.font=`700 ${Math.round(Math.min(x1-x0,y1-y0)*0.6)}px ${FT.font||(FT.font=getComputedStyle(document.documentElement).getPropertyValue("--font")||"sans-serif")}`;g.textAlign="center";g.textBaseline="middle";g.fillText(lab,(x0+x1)/2,(y0+y1)/2+1);}}
+    if(st==="destroyed"){g.strokeStyle="#121518";g.lineWidth=Math.max(1.5,W/40);g.beginPath();g.moveTo(x0+2,y0+2);g.lineTo(x1-2,y1-2);g.moveTo(x1-2,y0+2);g.lineTo(x0+2,y1-2);g.stroke();}
+    const lab={weapon:"W",battery:"B",electronics:"E"}[p.slot];if(lab&&Math.min(x1-x0,y1-y0)>=W/9){g.fillStyle="#121518";g.font=`700 ${Math.round(Math.min(x1-x0,y1-y0)*0.6)}px ${FT.font||(FT.font=getComputedStyle(document.documentElement).getPropertyValue("--font")||"sans-serif")}`;g.textAlign="center";g.textBaseline="middle";g.fillText(lab,(x0+x1)/2,(y0+y1)/2+1);}}
   /* the armour, one stroke per edge of the outline, coloured by the face it belongs to */
   g.lineCap="round";g.lineWidth=lw;
   /* each edge's outward normal (away from the middle, whichever way the outline winds) picks its face */
@@ -471,7 +471,7 @@ function ftMap(cv,o,states){if(!cv)return;const W=cv.width,g=cv.getContext("2d")
   /* the wheels */
   const tw=cell*0.46,tl=cell*0.82;
   for(const p of b.parts){if(p.slot!=="wheels"||!p.pos)continue;const st=states[p.key]||"intact",x=X(p.pos[0]),y=Y(p.pos[1]);
-    g.fillStyle=FT_MC[st];g.strokeStyle="#141413";g.lineWidth=Math.max(1,W/100);g.beginPath();if(g.roundRect)g.roundRect(x-tw*s/2,y-tl*s/2,tw*s,tl*s,tw*s*0.35);else g.rect(x-tw*s/2,y-tl*s/2,tw*s,tl*s);g.fill();g.stroke();
+    g.fillStyle=FT_MC[st];g.strokeStyle="#121518";g.lineWidth=Math.max(1,W/100);g.beginPath();if(g.roundRect)g.roundRect(x-tw*s/2,y-tl*s/2,tw*s,tl*s,tw*s*0.35);else g.rect(x-tw*s/2,y-tl*s/2,tw*s,tl*s);g.fill();g.stroke();
     if(st==="destroyed"){g.beginPath();g.moveTo(x-tw*s/2,y-tl*s/2);g.lineTo(x+tw*s/2,y+tl*s/2);g.stroke();}}
 }
 function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reason!=="stopped")ftEndSfx(F);rlClipEnd();return;}ftEndSfx(F);CONTROLS.unmount();if(!FT.rp)buzz([20,40,20]);
@@ -655,7 +655,7 @@ function ftMatchHtml(cls){const bot=S.bots[cls];if(!bot||!bot.cfg)return"";
   const o=ftOpp(cls),mine=lvMine(),mb=bnBuild(bot.cfg).b,tb=SIM.evalBuild(o.cfg),met=metGet(cls,metOppId(o)),done=bnDone(bot);
   const wp=cfg=>SIM.part("weapon",cfg.weapon),g=b=>Math.round(b.totalG).toLocaleString("en-GB")+" g";
   const corner=(L,name,team,cfg,b,extra,r)=>`<div class="mc${r?" r":""}">${L?lvBadge(L,36,"in"):""}<b>${esc(name)}</b>${team?`<small>${esc(team)}</small>`:""}<small>${esc(wp(cfg).name)}${extra?" · "+extra:""}</small><span class="readout">${g(b)}</span></div>`;
-  const colA=mine.main||"var(--clay)",colB=o.livery&&o.livery.main?o.livery.main:"var(--dim)";
+  const colA=mine.main||"var(--acc)",colB=o.livery&&o.livery.main?o.livery.main:"var(--dim)";
   const rows=MATCH_ROWS.map(([id,label,get,fmt])=>{
     let a,at,tag=false;
     if(id==="hit"){a=get(mb);at=a==null?MATCH_NONE.hit(mb):fmt(a);}

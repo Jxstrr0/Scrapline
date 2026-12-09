@@ -186,7 +186,7 @@ function bArmourMap(){const r=bEval(),A=r.armourMapJ,sel=B.face;
   const w=f=>A[f].id==="none"?1:2+Math.min(8,A[f].prot*10),col=f=>A[f].id==="none"?"var(--crit)":A[f].prot>0.6?"var(--good)":A[f].prot>0.35?"var(--warn)":"var(--crit)";
   const ln=(f,x1,y1,x2,y2)=>`<g class="fc" data-face="${f}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="22"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col(f)}" stroke-width="${w(f)}" stroke-linecap="round"${A[f].id==="none"?' stroke-dasharray="4 4"':""}/>${f===sel?`<line class="sel" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="1.5" transform="${f==="front"?"translate(0,-8)":f==="back"?"translate(0,8)":f==="left"?"translate(-8,0)":"translate(8,0)"}"/>`:""}</g>`;
   return`<svg class="armap" viewBox="0 0 120 150" role="img" aria-label="Armour on each face">
-    <g class="fc" data-face="top"><rect x="22" y="22" width="76" height="106" rx="4" fill="${A.top.id==="none"?"transparent":"var(--card2)"}" stroke="${sel==="top"?"var(--clay)":"var(--rule)"}" stroke-width="${sel==="top"?2:1}"/></g>
+    <g class="fc" data-face="top"><rect x="22" y="22" width="76" height="106" rx="4" fill="${A.top.id==="none"?"transparent":"var(--card2)"}" stroke="${sel==="top"?"var(--acc)":"var(--rule)"}" stroke-width="${sel==="top"?2:1}"/></g>
     <text x="60" y="80" text-anchor="middle" font-size="10" fill="var(--dim)">top</text>
     ${ln("front",22,18,98,18)}${ln("back",22,132,98,132)}${ln("left",18,22,18,128)}${ln("right",102,22,102,128)}
     <text x="60" y="10" text-anchor="middle" font-size="9" fill="var(--dim)">FRONT</text></svg>`;}
@@ -253,7 +253,7 @@ function bLayout(){const r=bEval(),c=SIM.CLASSES[bCls()],cfg=draft(),fps=SIM.foo
   const hint=B.sel?`Now tap where the ${(L_LBL[B.sel.replace(/\d$/,"")]||B.sel).toLowerCase()} goes.`:"Tap a part, then tap where it goes (or drag it).";
   return`<div class="lwrap"><div class="lfront">▲ Front</div>
     <div class="lgrid" id="lGrid" style="grid-template-columns:repeat(${W},1fr)">${cells}${parts}<span class="lcom" style="left:${cx}%;top:${cy}%"></span></div>
-    <div class="lkey"><span><i style="background:rgba(226,169,59,.65)"></i>exposed</span><span><i style="background:rgba(226,169,59,.1)"></i>sheltered</span><span><i style="border-radius:50%;background:var(--lilac)"></i>centre of mass</span></div>
+    <div class="lkey"><span><i style="background:rgba(226,169,59,.65)"></i>exposed</span><span><i style="background:rgba(226,169,59,.1)"></i>sheltered</span><span><i style="border-radius:50%;background:var(--read)"></i>centre of mass</span></div>
     <p class="hint" id="lHint">${hint}</p>
     <div class="row" style="width:100%"><button type="button" class="btn sm" data-act="layout-reset">Put everything back</button></div></div>`;}
 /* place the selected part so the tapped cell sits at its middle; pods snap to their side, front weapons to the front row */

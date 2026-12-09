@@ -79,7 +79,7 @@ function makeMats(tier){
     alu:bot("alu",0xd0d4d8,.45,1),
     ply:bot("ply",0xb08a5a,.85),
     hdpe:bot("hdpe",0x2b2b2a,.7),
-    paint:bot("paint",0xd97757,.5),      // clay: the starter bot wears the studio accent
+    paint:bot("paint",0xffc21a,.5),      // signal yellow: the starter bot wears the game's accent
     rubber:bot("rubber",0x1a1a1a,.95),
     bench:matte(0x55493c,.8,LOOK.env.room),
     plate:metal(0x6d7177,.55),

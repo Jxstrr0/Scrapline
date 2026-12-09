@@ -22,12 +22,12 @@ async function phoSave(c,fn,title,share){
 const phoSlug=s=>String(s||"bot").toLowerCase().normalize("NFKD").replace(/[^\w]+/g,"-").replace(/^-+|-+$/g,"").slice(0,32)||"bot";
 
 /* ---- drawing the cards (always the dark palette: a picture has no theme) ---- */
-const CARD={W:1080,H:1350,pad:64,bg:"#141413",panel:"#1F1E1B",rule:"#34322D",ink:"#F2EFE8",muted:"#ABA79E",clay:"#D97757",lilac:"#B48CE8",
-  f:'"Space Grotesk",-apple-system,"Segoe UI",sans-serif',m:'"JetBrains Mono",ui-monospace,Menlo,monospace'};
+const CARD={W:1080,H:1350,pad:64,bg:"#121518",panel:"#1D2226",rule:"#343B42",ink:"#ECEFF1",muted:"#A2AAB1",acc:"#FFC21A",read:"#5CC1FF",
+  f:'"Titillium Web",-apple-system,"Segoe UI",sans-serif',m:'"JetBrains Mono",ui-monospace,Menlo,monospace'};
 async function cardFonts(){try{if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load(`700 64px ${CARD.f}`),document.fonts.load(`500 30px ${CARD.m}`)]);}catch(e){}}
 function cardBase(){const c=document.createElement("canvas");c.width=CARD.W;c.height=CARD.H;const g=c.getContext("2d");
-  g.fillStyle=CARD.bg;g.fillRect(0,0,CARD.W,CARD.H);g.strokeStyle=CARD.clay;g.lineWidth=4;g.strokeRect(18,18,CARD.W-36,CARD.H-36);
-  g.textBaseline="alphabetic";g.fillStyle=CARD.clay;g.font=`700 30px ${CARD.f}`;cardSpaced(g,"SCRAPLINE",CARD.pad,96,6);
+  g.fillStyle=CARD.bg;g.fillRect(0,0,CARD.W,CARD.H);g.strokeStyle=CARD.acc;g.lineWidth=4;g.strokeRect(18,18,CARD.W-36,CARD.H-36);
+  g.textBaseline="alphabetic";g.fillStyle=CARD.acc;g.font=`700 30px ${CARD.f}`;cardSpaced(g,"SCRAPLINE",CARD.pad,96,6);
   g.fillStyle=CARD.muted;g.font=`500 24px ${CARD.m}`;g.textAlign="center";g.fillText(`© ${new Date().getFullYear()} Kelbo / Longlight Interactive · scrapline.longlight.games`,CARD.W/2,CARD.H-52);g.textAlign="left";
   return{c,g};}
 function cardSpaced(g,s,x,y,sp){for(const ch of s){g.fillText(ch,x,y);x+=g.measureText(ch).width+sp;}}
@@ -56,7 +56,7 @@ async function bcDraw(name){await cardFonts();const cfg=bcCfg(),b=bEv(cfg),{c,g}
   /* the name and the weapon */
   const wp=SIM.part("weapon",cfg.weapon),wn=cfg.weapon==="none"?"No weapon":wp?wp.name:cfg.weapon;
   g.fillStyle=CARD.ink;cardFit(g,name,P,py+ph+96,CARD.W-2*P,72,700);
-  g.fillStyle=CARD.lilac;cardFit(g,wn+(cfg.disc&&cfg.disc.name?` · “${cfg.disc.name}” disc`:""),P,py+ph+146,CARD.W-2*P,34,500);
+  g.fillStyle=CARD.read;cardFit(g,wn+(cfg.disc&&cfg.disc.name?` · “${cfg.disc.name}” disc`:""),P,py+ph+146,CARD.W-2*P,34,500);
   /* the numbers, two columns of three */
   const cells=[["Weight",`${fmtG(b.totalG)} of ${fmtG(b.limitG)}`],["Top speed",`${b.driveSpeed.toFixed(1)} m/s`],["Weapon",b.weapon&&b.weapon.energyJ?`${Math.round(b.weapon.energyJ)} J`:"none"],
     ["Weakest side",FACE_LBL[b.weakestFace]||"—"],["Runs for",isFinite(b.runtimeS)?`${Math.floor(b.runtimeS/60)} min ${Math.round(b.runtimeS%60)} s`:"all fight"],["Record",bcRecord(cfg.cls)]];
@@ -96,12 +96,12 @@ async function tpDraw(t){await cardFonts();const{c,g}=cardBase(),P=CARD.pad,gold
   g.beginPath();g.arc(cx-190,top+120,70,Math.PI*0.5,Math.PI*1.5);g.stroke();g.beginPath();g.arc(cx+190,top+120,70,-Math.PI*0.5,Math.PI*0.5);g.stroke();
   g.beginPath();g.moveTo(cx-200,top);g.lineTo(cx+200,top);g.bezierCurveTo(cx+200,top+260,cx+90,top+330,cx+30,top+350);g.lineTo(cx-30,top+350);g.bezierCurveTo(cx-90,top+330,cx-200,top+260,cx-200,top);g.fill();
   g.fillRect(cx-26,top+340,52,110);g.fillRect(cx-110,top+440,220,34);
-  g.fillStyle="#2A2925";g.fillRect(cx-170,top+474,340,96);g.fillStyle=gr;g.fillRect(cx-120,top+500,240,44);
-  g.fillStyle="#141413";g.font=`700 26px ${CARD.m}`;g.fillText(String(t.y),cx,top+532);
+  g.fillStyle="#272D33";g.fillRect(cx-170,top+474,340,96);g.fillStyle=gr;g.fillRect(cx-120,top+500,240,44);
+  g.fillStyle="#121518";g.font=`700 26px ${CARD.m}`;g.fillText(String(t.y),cx,top+532);
   /* the words */
   g.fillStyle=CARD.ink;cardFit(g,t.name,cx,890,CARD.W-2*P,66,700);   // centred: textAlign is still "center"
   const ven=t.venue&&WORLD.venues[t.venue]?WORLD.venues[t.venue].name:null,act=TIME.acts[t.act]?TIME.acts[t.act].name:"";
-  g.fillStyle=CARD.lilac;cardFit(g,t.k==="promo"?`The end of the ${t.y} season`:`${ven?ven.replace(/^the /,"The ")+" · ":""}${t.y}, week ${t.w}`,cx,950,CARD.W-2*P,34,500);
+  g.fillStyle=CARD.read;cardFit(g,t.k==="promo"?`The end of the ${t.y} season`:`${ven?ven.replace(/^the /,"The ")+" · ":""}${t.y}, week ${t.w}`,cx,950,CARD.W-2*P,34,500);
   g.fillStyle=CARD.muted;
   cardFit(g,t.k==="promo"?`Into the ${act} act`:`${t.cls?SIM.CLASSES[t.cls].name:""}${t.wpn?" · with a "+t.wpn.toLowerCase():""}`,cx,1010,CARD.W-2*P,30,500);
   if(t.k!=="promo")cardFit(g,`${act} act · ${t.k==="title"?"champions":"winners"}`,cx,1060,CARD.W-2*P,30,500);
