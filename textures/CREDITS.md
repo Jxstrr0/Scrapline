@@ -25,12 +25,12 @@ All from [Poly Haven](https://polyhaven.com), CC0 1.0 (public domain), fetched w
 | floor-port_diff.webp, floor-port_nor.webp, floor-port_orm.webp | Planks (Eisenau Harbour) | Built in Blender 5.2 from code, `tools/blender-arena-floors.py` | Scrapline's own | none | As above. |
 | floor-shed_diff.webp, floor-shed_nor.webp, floor-shed_orm.webp | Concrete bays (Grauwald Engine Shed) | Built in Blender 5.2 from code, `tools/blender-arena-floors.py` | Scrapline's own | none | As above. |
 
-**Logos** (0.1.54, `textures/marks/`, drawn by `src/vis/marks.js`): the six sponsors' logos (`sponsor-*.svg`) and twelve team emblems (`team-*.svg`). These are **AI-generated**, not hand-drawn: made on 2026-11-10 with [Higgsfield](https://higgsfield.ai) (model GPT Image 2.6, SVG output) from prompts written for Scrapline. Higgsfield's terms claim no ownership of outputs and allow commercial use; they are not CC0 or CC-BY, and other users of the service may get similar images. Kelbo allowed generated art as a third kind of asset in 0.1.54 (plan section 1). `tools/make-marks.js` turns the files into the path data the game draws; the files themselves are not loaded by the game.
+**Logos** (`textures/marks/`, drawn by `src/vis/marks.js`): the six sponsors' logos (`sponsor-*.svg`) and twelve team emblems (`team-*.svg`). Since 0.1.76.1 (Kelbo, 9 December 2026) they are **drawn in code** by `tools/draw-marks.js`: polygons, circles and smoothed outlines on a 1024 square, written as filled paths. Scrapline's own work, no outside source. They replaced the AI-generated logos of 0.1.54, so no picture in the game comes from an image generator.
 
 | Files | What | Made with | Changes |
 |---|---|---|---|
-| marks/sponsor-zahnrad.svg, sponsor-kaffee.svg, sponsor-seilbahn.svg, sponsor-eisenwerk.svg, sponsor-funk.svg, sponsor-bahn.svg | Logos for the six `SPONSORS` | Higgsfield, GPT Image 2.6 | None. The game recolours them black or white. |
-| marks/team-ibex.svg, team-wolf.svg, team-eagle.svg, team-bull.svg, team-scorpion.svg, team-wasp.svg, team-shark.svg, team-rhino.svg, team-cobra.svg, team-fist.svg, team-piston.svg, team-anvil.svg | Team emblems | Higgsfield, GPT Image 2.6 | None. The game recolours them in the team's accent colour. |
+| marks/sponsor-zahnrad.svg, sponsor-kaffee.svg, sponsor-seilbahn.svg, sponsor-eisenwerk.svg, sponsor-funk.svg, sponsor-bahn.svg | Logos for the six `SPONSORS`: a gear round a peak, a cup with the Alps cut out of it, a cable car over the hills, an I-beam in a hexagon, a radio mast, a winged wheel | `tools/draw-marks.js` | The game recolours them black or white. |
+| marks/team-ibex.svg, team-wolf.svg, team-eagle.svg, team-bull.svg, team-scorpion.svg, team-wasp.svg, team-shark.svg, team-rhino.svg, team-cobra.svg, team-fist.svg, team-piston.svg, team-anvil.svg | Team emblems, the same twelve animals and things as before | `tools/draw-marks.js` | The game recolours them in the team's accent colour. |
 
 ## Crowd
 
