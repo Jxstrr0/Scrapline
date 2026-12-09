@@ -364,3 +364,8 @@ The play-tester sat through the intro thinking the fight had hung (the label was
 - Kelbo is listing the games on itch.io and wants to leave its AI "Graphics" box unticked. The only AI-made pictures in Scrapline were the 18 logos of 0.1.54 (Higgsfield).
 - **New logos.** `tools/draw-marks.js` draws all 18 from plain shapes (polygons, circles, smoothed outlines) and writes them to `textures/marks/`; `node tools/make-marks.js` turns them into `src/vis/marks.js` as before. Same ids and the same ideas: the six sponsors (a gear round a peak, a cup with the Alps cut out, a cable car, an I-beam in a hexagon, a radio mast, a winged wheel) and the twelve team emblems (ibex, wolf, eagle, bull, scorpion, wasp, shark, rhino, cobra, fist, piston, anvil).
 - Teams and sponsors in old saves keep their emblem; nothing else changed.
+
+## 0.1.76.2: ready for itch.io (Kelbo, 9 December 2026)
+
+- itch plays an uploaded game from `html-classic.itch.zone` inside a frame. `ON_ITCH` (`src/app/state.js`) steps aside the Supporter check, the sign-in link, the why-support lines, the Support links and the service worker there, and the voice clips come from the zip instead of the asset host. Shop › Saves says the itch copy's saves are kept apart; a backup code or cloud backup moves them (the saves Worker accepts itch's address, Kelbo.Website #517).
+- `tools/itch-zip.js` packs the upload; `docs/ITCH.md` has the settings.
