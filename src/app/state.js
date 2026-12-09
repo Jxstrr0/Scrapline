@@ -9,7 +9,12 @@
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.76.1";
+const VERSION="0.1.76.2";
+/* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
+   inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
+   upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
+   (app/supporter.js, app/pwa.js, app/menu.js). Saves there are kept apart from scrapline.longlight.games: a backup code moves one. */
+const ON_ITCH=/(^|\.)(itch\.zone|itch\.io|hwcdn\.net)$/.test(location.hostname);
 const SIM=SCRAP_SIM;
 /* nothing from a save may reach the page as markup (0.1.68.3, after PEW 1.76.142.1). A save, a save slot or a backup code can
    come from anyone, and the screens write many of a save's values straight into the page. cleanStr(s) swaps < and > in a

@@ -58,7 +58,7 @@ P.from={};P.cdnDead=!VOICE_CDN;
 function isMp3(a){const b=new Uint8Array(a,0,Math.min(3,a.byteLength));return b.length>=3&&((b[0]===0x49&&b[1]===0x44&&b[2]===0x33)||(b[0]===0xFF&&(b[1]&0xE0)===0xE0));}
 function getBytes(url){return fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(a=>isMp3(a)?a:Promise.reject("not mp3"));}
 function fetchLocal(id){return getBytes(VOICE_LOCAL+L[id].f).then(a=>{P.bytes[id]=a;P.from[id]="local";}).catch(()=>{});}
-function fetchClip(id){if(P.cdnDead)return fetchLocal(id);
+function fetchClip(id){if(P.cdnDead||(typeof ON_ITCH!=="undefined"&&ON_ITCH))return fetchLocal(id);   // the itch copy carries its own clips: no cross-site asks
   return getBytes(VOICE_CDN+L[id].f).then(a=>{P.bytes[id]=a;P.from[id]="cdn";P.cdnOk=true;},()=>{if(!P.cdnOk)P.cdnDead=true;return fetchLocal(id);});}
 function load(){if(P.started||typeof fetch!=="function"||!Object.keys(L).length)return;P.started=true;
   const ids=Object.keys(L),core=new Set();for(const q of CORE)for(const id of POOL[q]||[])core.add(id);
