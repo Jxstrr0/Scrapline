@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel=manifest href=manifest.webmanifest><meta name=theme-color content="#141413"><meta name=description content="Scrapline: design a fighting robot under a weight limit, prove it on the bench, fight it, patch it in the pit, read the post-mortem and build better. From a plywood box in the Haldis to the Scrapline Open."><link rel=apple-touch-icon href=icons/apple-touch-icon.png><meta name=apple-mobile-web-app-capable content=yes><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content="Scrapline"><meta name=apple-mobile-web-app-status-bar-style content=black><link rel=preconnect href=https://cdnjs.cloudflare.com><link rel=preload as=script crossorigin=anonymous integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><style>:root{color-scheme:dark;box-sizing:border-box}body{margin:0;padding:0;font:16px -apple-system,BlinkMacSystemFont,sans-serif;background:#141413;color:#F2EFE8}[hidden]:not([hidden=until-found i]){display:none!important}#boot{position:fixed;inset:0;z-index:99999;background:#141413;color:#F2EFE8;display:flex;align-items:center;justify-content:center;padding:24px;font-family:"Space Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;transition:opacity .35s ease}#boot.done{opacity:0;pointer-events:none}#boot .ldx{width:min(320px,100%)}#boot h1{margin:0 0 6px;font-size:36px;font-weight:700;letter-spacing:.01em;line-height:1}#boot .ldsub{margin:0 0 22px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#D97757}#boot .ldbar{height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}#boot .ldbar i{display:block;height:100%;background:#D97757;transform-origin:0 50%;transform:scaleX(.04);transition:transform .9s cubic-bezier(.2,.7,.2,1)}#boot.err .ldbar i{background:#E5484D}#boot .ldmsg{margin:12px 0 0;font-size:12px;letter-spacing:.04em;color:#ABA79E}#boot .ldrl{margin-top:14px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:600}#boot .ldrl[hidden]{display:none}@media (prefers-reduced-motion:reduce){#boot,#boot .ldbar i{transition:none}}</style>
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel=manifest href=manifest.webmanifest><meta name=theme-color content="#121518"><meta name=description content="Scrapline: design a fighting robot under a weight limit, prove it on the bench, fight it, patch it in the pit, read the post-mortem and build better. From a plywood box in the Haldis to the Scrapline Open."><link rel=apple-touch-icon href=icons/apple-touch-icon.png><meta name=apple-mobile-web-app-capable content=yes><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content="Scrapline"><meta name=apple-mobile-web-app-status-bar-style content=black><link rel=preconnect href=https://cdnjs.cloudflare.com><link rel=preload as=script crossorigin=anonymous integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><style>:root{color-scheme:dark;box-sizing:border-box}body{margin:0;padding:0;font:16px -apple-system,BlinkMacSystemFont,sans-serif;background:#121518;color:#ECEFF1}[hidden]:not([hidden=until-found i]){display:none!important}#boot{position:fixed;inset:0;z-index:99999;background:#121518;color:#ECEFF1;display:flex;align-items:center;justify-content:center;padding:24px;font-family:"Space Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;transition:opacity .35s ease}#boot.done{opacity:0;pointer-events:none}#boot .ldx{width:min(320px,100%)}#boot h1{margin:0 0 6px;font-size:36px;font-weight:700;letter-spacing:.01em;line-height:1}#boot .ldsub{margin:0 0 22px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#FFC21A}#boot .ldbar{height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}#boot .ldbar i{display:block;height:100%;background:#FFC21A;transform-origin:0 50%;transform:scaleX(.04);transition:transform .9s cubic-bezier(.2,.7,.2,1)}#boot.err .ldbar i{background:#E5484D}#boot .ldmsg{margin:12px 0 0;font-size:12px;letter-spacing:.04em;color:#A2AAB1}#boot .ldrl{margin-top:14px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:600}#boot .ldrl[hidden]{display:none}@media (prefers-reduced-motion:reduce){#boot,#boot .ldbar i{transition:none}}</style>
 <title>Scrapline</title>
 </head><body>
 <div id="boot" role="status" aria-live="polite"><div class="ldx"><h1>Scrapline</h1><p class="ldsub">Combat robot builder</p><div class="ldbar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><i></i></div><p class="ldmsg">Loading…</p><button type="button" class="ldrl" hidden>Reload</button></div></div>
@@ -15,46 +15,51 @@ window.addEventListener("error",function(e){if(fin)return;var t=e.target;if(t&&t
 setTimeout(function(){if(!fin&&!bad)m.textContent="Still loading… slow connection?";},9000);
 })();</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
+<link rel="preload" as="style" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap"></noscript>
 <style>
 /* ===================== Scrapline: page CSS =====================
-   1. Tokens: the Longlight palette (plan section 2). Dark is the default; :root[data-theme=light] is the ivory theme.
-      Roles: --clay is the accent (primary buttons, the weight bar, the active tab); --clay-t is clay for small text
-      (dark clay #A8482A in the light theme); --lilac is for readouts (weapon J, rpm, timers); --good / --warn / --crit are
-      the damage states (green, amber, a cool red) and never clay, so a hurt bot never looks like the accent. Every text
-      colour is at least 4.5:1 on every surface it sits on in both themes: dark-theme crit text is --crit-t (#F06A6E)
-      because the #E5484D fill is only about 4.3:1 on a card.
+   1. Tokens: "arena steel", Scrapline's own look (0.1.76.0, Kelbo, 9 December 2026: each game its own colours, not the
+      studio's). Anthracite steel, signal yellow from the arena's safety lines, arc-weld blue for readouts. Dark is the
+      default; :root[data-theme=light] is the pale-steel theme.
+      Roles: --acc is the accent (primary buttons, the weight bar, the active tab), signal yellow with dark text on it;
+      --acc-t is the accent for small text (dark ochre #7A5400 in the light theme); --read is for readouts (weapon J,
+      rpm, timers), arc blue; --acc-line is the accent as a selection edge (dark gold #9C7400 in the light theme, where
+      yellow on white is too faint for an edge); --good / --warn / --crit are the damage states (green, orange, a cool red) and never the
+      accent, so a hurt bot never looks like a button. Every text colour is at least 4.5:1 on every surface it sits on
+      in both themes: dark-theme crit text is --crit-t (#F06A6E) because the #E5484D fill is only about 4.3:1 on a card.
+      Clay and purple are the studio's colours: they stay on studio pieces only (the Supporter badge, the Passport
+      button, the Support link, the Supporter arena board).
    2. Layout, phone first: the 3D view on top (#view), the scrolling tab panel (#panel), the tab bar pinned at the bottom.
       The 3D view and the intro keep the dark colours in both themes: the workshop is lit, not painted.
    3. Shared pieces: cards, buttons, segmented pickers, fields, key-value lists, readouts, the bottom sheet, toast, intro,
       the update bar (#pwaBar, app/pwa.js) and the backup reminder (#bkBar, app/savecode.js).
    4. prefers-reduced-motion (and html.reduce from Settings) and prefers-reduced-transparency, at the bottom.
-   Fonts: Space Grotesk for the UI, JetBrains Mono (--mono, tabular figures) for readouts. */
+   Fonts: Titillium Web for the UI, JetBrains Mono (--mono, tabular figures) for readouts. */
 
 /* ---- 1. tokens ---- */
 :root{
-  --base:#141413; --surface:#1C1B19; --card:#1F1E1B; --card2:#2A2925; --rule:#34322D;
-  --ink:#F2EFE8; --muted:#ABA79E; --dim:#959189;
-  --clay:#D97757; --clay-t:#D97757; --on-clay:#141413; --lilac:#B48CE8;
-  --good:#4CC38A; --warn:#E2A93B; --crit:#E5484D; --crit-t:#F06A6E;
-  --view-bg:radial-gradient(120% 90% at 50% 30%,#262522 0%,#0E0E0D 70%);
-  --tabbar:#100F0E; --scrim:rgba(6,6,5,.6); --lift:0 10px 30px rgba(0,0,0,.45);
-  --font:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --base:#121518; --surface:#181C20; --card:#1D2226; --card2:#272D33; --rule:#343B42;
+  --ink:#ECEFF1; --muted:#A2AAB1; --dim:#8c959d;
+  --acc:#FFC21A; --acc-t:#FFC21A; --acc-line:#FFC21A; --on-acc:#121518; --read:#5CC1FF;
+  --good:#4CC38A; --warn:#F2913D; --crit:#E5484D; --crit-t:#F06A6E;
+  --view-bg:radial-gradient(120% 90% at 50% 30%,#22282d 0%,#0C0F11 70%);
+  --tabbar:#0E1113; --scrim:rgba(4,6,8,.6); --lift:0 10px 30px rgba(0,0,0,.45);
+  --font:"Titillium Web",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   --tabh:64px; --r:14px;
   color-scheme:dark;
 }
 :root[data-theme=light]{
-  --base:#FAF9F5; --surface:#F1EEE7; --card:#FFFFFF; --card2:#F1EEE7; --rule:#E2DED5;
-  --ink:#1C1B19; --muted:#5F5C56; --dim:#66635C;
-  --clay-t:#A8482A; --lilac:#6A33AD;
-  --good:#1A6E44; --warn:#8A5A00; --crit:#C42B31; --crit-t:#C42B31;
-  --tabbar:#FFFFFF; --scrim:rgba(20,20,19,.35); --lift:0 10px 30px rgba(40,34,20,.16);
+  --base:#F3F4F2; --surface:#E8EBE9; --card:#FFFFFF; --card2:#E8EBE9; --rule:#D5DAD8;
+  --ink:#181C20; --muted:#535B61; --dim:#5E666C;
+  --acc-t:#7A5400; --acc-line:#9C7400; --read:#0A5EA0;
+  --good:#1A6E44; --warn:#9A4A00; --crit:#C42B31; --crit-t:#C42B31;
+  --tabbar:#FFFFFF; --scrim:rgba(18,21,24,.35); --lift:0 10px 30px rgba(20,30,40,.16);
   color-scheme:light;
 }
 :root[data-theme=light] #view,:root[data-theme=light] #intro{
-  --ink:#F2EFE8; --muted:#ABA79E; --dim:#959189; --clay-t:#D97757; --lilac:#B48CE8; --rule:#34322D; --card:#1F1E1B; --card2:#2A2925;
-  --warn:#E2A93B; --good:#4CC38A; --crit:#E5484D; --crit-t:#F06A6E;
+  --ink:#ECEFF1; --muted:#A2AAB1; --dim:#8c959d; --acc-t:#FFC21A; --acc-line:#FFC21A; --read:#5CC1FF; --rule:#343B42; --card:#1D2226; --card2:#272D33;
+  --warn:#F2913D; --good:#4CC38A; --crit:#E5484D; --crit-t:#F06A6E;
 }
 
 /* ---- 2. layout ---- */
@@ -70,20 +75,20 @@ body{margin:0;background:var(--base);color:var(--ink);font:16px/1.45 var(--font)
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,pre,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-:focus-visible{outline:2px solid var(--clay);outline-offset:2px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 #app{position:fixed;inset:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--base);padding-top:env(safe-area-inset-top,0px)}
 #view{position:relative;flex:0 0 38%;min-height:200px;overflow:hidden;background:var(--view-bg)}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#hud{position:absolute;inset:0 0 auto 0;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;pointer-events:none;background:linear-gradient(#0A0A09b3,#0A0A0900)}
+#hud{position:absolute;inset:0 0 auto 0;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;pointer-events:none;background:linear-gradient(#090B0Db3,#090B0D00)}
 #hud>*{pointer-events:auto}
-#hud .brand{flex:1;min-width:0;font-size:17px;font-weight:700;color:var(--ink)}
-#hud .brand small{display:block;font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--clay-t)}
+#hud .brand{flex:1;min-width:0;font-size:17px;font-weight:900;letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}
+#hud .brand small{display:block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--read)}
 #hud .money{text-align:right;font:14px/1.25 var(--mono);color:var(--ink)}
 #hud .money span{display:block;font-size:11px;color:var(--muted)}
-.hudbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#141413a0;border:1px solid #ffffff14;color:var(--ink)}
+.hudbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#121518a0;border:1px solid #ffffff14;color:var(--ink)}
 .hudbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tag{position:absolute;left:12px;bottom:10px;font:12px var(--mono);color:var(--muted);pointer-events:none}
 #fpsHud{position:absolute;right:10px;bottom:10px;font:11px var(--mono);color:var(--dim);pointer-events:none}
@@ -101,24 +106,24 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .subnav::-webkit-scrollbar{display:none}
 .subnav button{position:relative;flex:0 0 auto;min-height:44px;padding:0 10px;font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap}
 .subnav button.on{color:var(--ink)}
-.subnav button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--clay)}
-.subnav .dot{display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:var(--clay);vertical-align:2px}
+.subnav button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--acc)}
+.subnav .dot{display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:var(--acc);vertical-align:2px}
 .tabpage>h2.vh+div>.subnav:first-child{margin-top:-14px}
 
 #tabs{position:absolute;left:0;right:0;bottom:0;z-index:20;display:flex;height:calc(var(--tabh) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--tabbar);border-top:1px solid var(--rule)}
 #tabs button{position:relative;flex:1;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:500;color:var(--dim)}
 #tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#tabs button.on{color:var(--clay-t)}
-#tabs button.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:0 0 2px 2px;background:var(--clay)}
+#tabs button.on{color:var(--acc-t)}
+#tabs button.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:0 0 2px 2px;background:var(--acc)}
 
 /* ---- 3. shared pieces ---- */
 .card{margin:0 0 12px;padding:14px;border-radius:var(--r);background:var(--card);border:1px solid var(--rule)}
 .card h3{font-size:16px;margin:0 0 6px}
 .card p{margin:0 0 8px;font-size:15px;color:var(--muted)}
 .card p:last-child{margin-bottom:0}
-.soon{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid currentColor;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--clay-t);vertical-align:2px}
+.soon{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid currentColor;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--acc-t);vertical-align:2px}
 .btn{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-size:15px;font-weight:600;background:var(--card2);border:1px solid var(--rule);color:var(--ink)}
-.btn.pri{background:var(--clay);border-color:var(--clay);color:var(--on-clay)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .btn.ghost{background:transparent}
 .btn.sm{padding:0 12px;font-size:14px}
 .btn:disabled{opacity:.5;cursor:default}
@@ -128,14 +133,14 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:12px;background:var(--card2);border:1px solid var(--rule)}
 .seg button{min-height:44px;padding:4px 6px;border-radius:9px;font-size:14px;font-weight:500;line-height:1.15;color:var(--muted)}
 .seg button small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--clay)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc-line)}
 .field{margin:0 0 14px}
 .field>.lbl{display:block;margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.03em;color:var(--muted)}
 .hint{margin:6px 0 0;font-size:13px;color:var(--dim)}
 .kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;font-size:15px}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
-.readout{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--lilac)}
+.readout{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--read)}
 .ok{color:var(--good)} .worn{color:var(--warn)} .broke{color:var(--crit-t)}
 .sel{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:var(--card2);color:var(--ink);font:500 15px var(--font)}
 .sub4{margin:16px 0 6px;font-size:13px;font-weight:600;letter-spacing:.03em;color:var(--muted)}
@@ -152,7 +157,7 @@ details.raw{margin-top:12px}
 .bwtop h2{margin:0;font-size:18px}
 .bwtop h2 span{font-size:14px;font-weight:500;color:var(--muted)}
 .bwtrack{display:flex;gap:1px;height:8px;margin:7px 0;border-radius:4px;background:var(--card2);overflow:hidden;cursor:pointer}
-.bwtrack i{display:block;flex:none;width:0;height:100%;background:var(--clay);transition:width .25s}
+.bwtrack i{display:block;flex:none;width:0;height:100%;background:var(--acc);transition:width .25s}
 .bwtrack i:nth-child(even){opacity:.62}
 .bwbar.near .bwtrack i{background:var(--warn)} .bwbar.over .bwtrack i{background:var(--crit)}
 .bcap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:4px 10px;color:var(--muted)}
@@ -177,8 +182,8 @@ details.raw{margin-top:12px}
 .opt .pr{font:13px var(--mono);color:var(--muted)}
 .opt .d{grid-column:1/-1;font:12px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opt .d i{font-style:normal;margin-right:10px} .opt .d .up{color:var(--good)} .opt .d .dn{color:var(--crit-t)}
-.opt .tag{margin-left:6px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--clay-t)}
-.opt.on{border-color:var(--clay);box-shadow:inset 0 0 0 1px var(--clay)}
+.opt .tag{margin-left:6px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--acc-t)}
+.opt.on{border-color:var(--acc-line);box-shadow:inset 0 0 0 1px var(--acc-line)}
 .opt.over{border-style:dashed;background:transparent}
 .seg.faces button small{font-size:11px}
 /* the tuning dials (0.1.33): five short steps a row, and what the chosen one changes against stock */
@@ -186,22 +191,22 @@ details.raw{margin-top:12px}
 .tuned{margin:6px 2px 4px;font:12px var(--mono);color:var(--dim)} .tuned i{font-style:normal;margin-right:10px} .tuned .up{color:var(--good)} .tuned .dn{color:var(--crit-t)} .tuned span{font-family:var(--font)}
 .armap{display:block;width:120px;height:150px;margin:10px auto 0}
 .armap .fc{cursor:pointer}
-.armap .sel{stroke:var(--clay)}
+.armap .sel{stroke:var(--acc)}
 .lwrap{display:flex;flex-direction:column;align-items:center;margin-top:10px}
 .lfront{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
 .lgrid{position:relative;display:grid;width:min(200px,56vw);border:2px solid var(--muted);border-radius:4px;touch-action:none;user-select:none;-webkit-user-select:none}
 .lgrid .cell{aspect-ratio:1;border:1px solid var(--rule)}
 .lgrid .cell.off{background:transparent!important;border-color:transparent}
 .lpart{position:absolute;display:flex;align-items:center;justify-content:center;padding:2px;border-radius:6px;border:1.5px solid var(--muted);background:var(--card);font-size:11px;font-weight:600;line-height:1.1;text-align:center;overflow:hidden}
-.lpart.sel{border-color:var(--clay);box-shadow:0 0 0 2px var(--clay)}
+.lpart.sel{border-color:var(--acc-line);box-shadow:0 0 0 2px var(--acc-line)}
 .lpart.weapon{border-style:dashed}
-.lcom{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--lilac);background:var(--base);pointer-events:none}
-.lcom::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--lilac)}
+.lcom{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--read);background:var(--base);pointer-events:none}
+.lcom::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--read)}
 .lkey{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--dim)}
 .lkey i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px;vertical-align:-1px}
 .profile{display:block;width:100%;height:auto;margin-top:12px;border-radius:8px;background:var(--base)}
-.profile .gnd{stroke:var(--dim)} .profile .body{fill:var(--card2);stroke:var(--muted)} .profile .wh{fill:#3a3935;stroke:var(--muted)} .profile .wp{fill:none;stroke:var(--clay-t);stroke-width:2}
-.profile .mk{stroke:var(--lilac);stroke-width:1.5}
+.profile .gnd{stroke:var(--dim)} .profile .body{fill:var(--card2);stroke:var(--muted)} .profile .wh{fill:#383f45;stroke:var(--muted)} .profile .wp{fill:none;stroke:var(--acc-t);stroke-width:2}
+.profile .mk{stroke:var(--read);stroke-width:1.5}
 .plist{margin:6px 0 0;font-size:13px;color:var(--muted);text-align:center}
 .plist b{color:var(--ink);font-family:var(--mono);font-weight:500}
 .dlist{list-style:none;margin:8px 0 0;padding:0}
@@ -211,7 +216,7 @@ details.raw{margin-top:12px}
 .dlist .nm small{display:block;font-size:13px;color:var(--dim)}
 .dname{display:flex;gap:8px;margin-top:10px}
 .dname input{flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:var(--base);color:var(--ink);font:15px var(--font)}
-.fitbar{position:sticky;bottom:-14px;z-index:5;display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 10px 10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--clay);box-shadow:var(--lift)}
+.fitbar{position:sticky;bottom:-14px;z-index:5;display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 10px 10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--acc);box-shadow:var(--lift)}
 .fitbar .ft{flex:1;min-width:0;font-size:13px;color:var(--muted)}
 .fitbar .ft b{display:block;font-size:15px;color:var(--ink)}
 .fitbar .btn{flex:0 0 auto}
@@ -232,7 +237,7 @@ details.raw summary{min-height:44px;display:flex;align-items:center;cursor:point
 details.raw pre{max-height:50vh;overflow:auto;margin:6px 0 0;padding:10px;border-radius:10px;background:var(--base);border:1px solid var(--rule);font-size:11px;line-height:1.35;white-space:pre}
 textarea.code{width:100%;min-height:120px;resize:vertical;padding:10px;border-radius:10px;border:1px solid var(--rule);background:var(--base);color:var(--ink);font:13px/1.4 var(--mono);word-break:break-all}
 /* Cloud backup (0.1.70.0, app/cloud.js): the status line, the cloud code with Copy, and the code box on Restore from cloud */
-.clst{margin:0 0 4px}.clst b{font-family:var(--mono);font-weight:500;color:var(--clay-t)}
+.clst{margin:0 0 4px}.clst b{font-family:var(--mono);font-weight:500;color:var(--acc-t)}
 .clcode{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;padding:10px 12px;border-radius:10px;border:1px solid var(--rule);background:var(--base)}
 .clcode .lb{flex:1 0 100%;font-size:12px;color:var(--dim)}
 .clcode code{flex:1 1 auto;font:500 17px/1.3 var(--mono);letter-spacing:.06em;color:var(--ink);user-select:all;-webkit-user-select:all}
@@ -247,62 +252,74 @@ textarea.code{width:100%;min-height:120px;resize:vertical;padding:10px;border-ra
 #sheet header{display:flex;align-items:center;gap:10px;padding:10px 10px 6px 16px;border-bottom:1px solid var(--rule)}
 #sheet header h2{flex:1;font-size:18px}
 #sheet .body{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 18px}
-#toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:70;width:max-content;max-width:calc(100% - 32px);padding:10px 14px;border-radius:10px;background:#F2EFE8;color:#141413;font-size:14px;font-weight:600;box-shadow:var(--lift);opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .2s,transform .2s}
+#toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:70;width:max-content;max-width:calc(100% - 32px);padding:10px 14px;border-radius:10px;background:#ECEFF1;color:#121518;font-size:14px;font-weight:600;box-shadow:var(--lift);opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-:root[data-theme=light] #toast{background:#1C1B19;color:#F2EFE8}
+:root[data-theme=light] #toast{background:#181C20;color:#ECEFF1}
 
-#intro{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 80% at 50% 20%,#262522 0%,#0E0E0D 75%);color:var(--ink)}
+#intro{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 80% at 50% 20%,#22282d 0%,#0C0F11 75%);color:var(--ink)}
 #intro .box{width:min(420px,100%)}
-#intro h1{margin:0 0 6px;font-size:40px;line-height:1}
-#intro .sub{margin:0 0 18px;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--clay-t)}
-#intro p{margin:0 0 20px;color:var(--muted)}
+/* the title (0.1.76.0, "arena steel"): heavy capitals over a short strip of hazard tape, the setting in arc-blue type */
+#intro h1{margin:0 0 8px;font-size:44px;line-height:.95;font-weight:900;letter-spacing:.01em;text-transform:uppercase}
+#intro h1::after{content:"";display:block;width:132px;height:7px;margin-top:9px;background:repeating-linear-gradient(-45deg,var(--acc) 0 9px,#0C0F11 9px 18px)}
+#intro .sub{margin:0 0 16px;font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--read)}
+#intro p{margin:0 0 18px;color:var(--muted)}
 #intro .btn{width:100%}
 /* the home screen (0.1.18.0): the workshop and your bot show through the top (the 3D view's share of the screen); the
    mode cards sit below. The hud's buttons hide while it's up. */
-html.home #intro{align-items:flex-end;overflow-y:auto;background:linear-gradient(180deg,#0E0E0D00 0%,#0E0E0D00 20%,#0E0E0Dcc 31%,#0E0E0D 37%)}
+html.home #intro{align-items:flex-end;overflow-y:auto;background:linear-gradient(180deg,#0C0F1100 0%,#0C0F1100 24%,#0C0F11cc 34%,#0C0F11 40%)}
 html.home #hud,html.home #tag,html.home #panel,html.home #tabs{visibility:hidden}
 html.home #intro .box{margin:auto 0 0}
-.modebox{display:grid;gap:10px;margin:0 0 4px}
-.modebox button{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
-.modebox button b{display:block;font-size:18px;margin-bottom:3px}
+/* the cards are cut steel plate: square corners, a lit top edge, two rivets */
+.modebox{display:grid;gap:8px;margin:0 0 4px}
+.modebox button,.hmore button{position:relative;display:block;width:100%;text-align:left;border-radius:3px;border:1px solid #3A4249;color:var(--ink);font:inherit;cursor:pointer;min-height:44px;
+  background:radial-gradient(circle at 9px 9px,#59636c 1.6px,transparent 2.4px),radial-gradient(circle at calc(100% - 9px) 9px,#59636c 1.6px,transparent 2.4px),linear-gradient(180deg,#232a30,#1A1F24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 rgba(0,0,0,.35)}
+.modebox button{padding:14px 18px}
+.modebox button b{display:block;font-size:19px;font-weight:700;margin-bottom:2px}
 .modebox button small{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
-.modebox button[data-mode=career]{border-color:var(--clay);box-shadow:inset 3px 0 0 var(--clay)}
-.modebox button:hover,.modebox button:focus-visible{border-color:var(--clay);outline:none}
-.modebox button:focus-visible{box-shadow:0 0 0 3px #D9775766}
-#intro .credit{margin-top:10px;font-size:12px;color:var(--dim)}
-/* the start screen's shared layout (0.1.73.0): Continue as the clay button, the extras two to a row, then Saves · Settings · Help
-   (the same order and icons in every Longlight game, icon over label, 56 px), the Supporter line and the version */
+.modebox button[data-mode=career]{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc),0 2px 0 rgba(0,0,0,.35)}
+.modebox button:hover,.modebox button:focus-visible,.hmore button:hover,.hmore button:focus-visible{border-color:var(--acc);outline:none}
+.modebox button:focus-visible{box-shadow:0 0 0 3px #FFC21A66}
+#intro .credit{margin-top:6px;font-size:12px;color:var(--dim)}
+/* the start screen's shared layout (0.1.73.0): Continue as the big button, the extras two to a row, then Saves · Settings · Help
+   (the same order and icons in every Longlight game, icon over label, 56 px), the Supporter line and the version.
+   0.1.76.0: Continue is a signal-yellow plate edged with hazard tape, the shared row one steel control strip */
 #intro.seen .pitch{display:none}
-#intro .modebox{margin:0 0 10px}
-#intro .modebox .hcont{background:var(--clay);border-color:var(--clay);color:var(--on-clay);box-shadow:none;min-height:60px}
-#intro .modebox .hcont small{color:var(--on-clay);opacity:.8}
-.hmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin:0 0 10px}
-.hmore button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
-.hmore button b{display:block;font-size:16px;margin-bottom:2px}
+#intro .modebox{margin:0 0 8px}
+#intro .modebox .hcont{min-height:64px;padding-left:34px;border:0;color:var(--on-acc);
+  background:repeating-linear-gradient(-45deg,#0C0F11 0 6px,var(--acc) 6px 12px) left/16px 100% no-repeat,linear-gradient(180deg,#FFD24D,var(--acc));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 rgba(0,0,0,.45)}
+#intro .modebox .hcont b{font-size:22px;font-weight:900;text-transform:uppercase;letter-spacing:.03em}
+#intro .modebox .hcont small{color:var(--on-acc);opacity:.82;font-weight:600}
+.hmore{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.hmore button{padding:12px 12px 10px}
+.hmore button b{display:block;font-size:16px;font-weight:700;margin-bottom:2px}
 .hmore button small{display:block;font-size:12px;line-height:1.3;color:var(--muted)}
-.hmore button:hover,.hmore button:focus-visible{border-color:var(--clay);outline:none}
-#intro .hint{margin:0 0 12px;font-size:13px}
-.hshared{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 6px}
-.hshared button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:6px 4px;border-radius:12px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.hshared button:hover,.hshared button:focus-visible{border-color:var(--clay);outline:none}
-.hshared svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-/* Saves' safety dot: lilac when the game is in two places or more, clay when only on this phone (the button's name says it in words) */
-.hdot{position:absolute;top:7px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--clay);box-shadow:0 0 0 2px #0E0E0D}
-.hdot.ok{background:var(--lilac)}
+#intro .hint{margin:0 0 10px;font-size:13px}
+.hshared{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:4px 0 4px;border:1px solid #3A4249;border-radius:3px;background:#14181C;overflow:hidden}
+.hshared button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:6px 4px;border:0;border-radius:0;background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.hshared button+button{border-left:1px solid #3A4249}
+.hshared button:hover,.hshared button:focus-visible{background:#1F252A;outline:none;box-shadow:inset 0 -3px 0 var(--acc)}
+.hshared svg{width:20px;height:20px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Saves' safety dot: arc blue when the game is in two places or more, orange when only on this phone (the button's name says it in words) */
+.hdot{position:absolute;top:7px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px #14181C}
+.hdot.ok{background:var(--read)}
+#intro .llsup a{display:none}   /* the sign-in link lives in Settings; the start screen keeps only a Supporter's badge */
+#intro .llsup:empty,#intro .llsup:not(:has(.llbadge)){display:none}
 /* Settings, Saves and Help open over the start screen */
 html.home #scrim{z-index:85}html.home #sheet{z-index:90}html.home #toast{z-index:95}
 
-#pwaBar,#bkBar{position:absolute;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:60;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:#1F1E1B;color:#F2EFE8;border:1px solid var(--clay);box-shadow:var(--lift);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .25s,transform .25s}
+#pwaBar,#bkBar{position:absolute;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:60;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:#1D2226;color:#ECEFF1;border:1px solid var(--acc);box-shadow:var(--lift);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .25s,transform .25s}
 #pwaBar.on,#bkBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 /* the backup reminder sits under the header, not over the pinned bars and their totals (playtest, 0.1.54.1) */
 #bkBar{bottom:auto;top:calc(58px + env(safe-area-inset-top,0px));transform:translate(-50%,-16px)}
 html.infight #pwaBar,html.infight #bkBar{display:none}   /* never over a fight: they come back after it */
 #pwaBar .btn,#bkBar .btn{flex:0 0 auto}
-.pwalater{min-width:44px;min-height:44px;padding:0 10px;border-radius:8px;color:#ABA79E;font-weight:500}
+.pwalater{min-width:44px;min-height:44px;padding:0 10px;border-radius:8px;color:#A2AAB1;font-weight:500}
 
 @media (min-width:700px){#app{border-inline:1px solid var(--rule)}#view{flex-basis:42%}}
 /* a phone on its side (PR 9): the 3D view on the left, the tab and the tab bar on the right, so neither is a sliver */
-@media (max-height:560px) and (orientation:landscape){html.home #intro{align-items:flex-start;justify-content:flex-end;background:linear-gradient(90deg,#0E0E0D00 0%,#0E0E0D00 30%,#0E0E0Dd9 42%,#0E0E0D 48%)}html.home #intro .box{width:min(400px,52%);margin:auto 0}html.home #intro .box>p:not(.sub):not(.hint){display:none}
+@media (max-height:560px) and (orientation:landscape){html.home #intro{align-items:flex-start;justify-content:flex-end;background:linear-gradient(90deg,#0C0F1100 0%,#0C0F1100 30%,#0C0F11d9 42%,#0C0F11 48%)}html.home #intro .box{width:min(400px,52%);margin:auto 0}html.home #intro .box>p:not(.sub):not(.hint){display:none}
   #app{max-width:none;flex-direction:row;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
   #view{flex:0 0 44%;min-height:0;height:100%}#panel{height:100%}#tabs{left:calc(env(safe-area-inset-left,0px) + (100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))*.44);right:env(safe-area-inset-right,0px)}#tabs button{font-size:11px}}
 
@@ -320,14 +337,14 @@ canvas.plot{display:block;width:100%;height:120px;margin:8px 0 6px}
 .bnk li{padding:3px 0}
 .bnk small{color:var(--dim);font-size:13px}
 .bnk b{color:var(--ink);font-weight:600}
-.bnk b.readout{color:var(--lilac)}
+.bnk b.readout{color:var(--read)}
 .bnk b.broke{color:var(--crit-t)}
-.bntag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;border:1px solid currentColor;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--lilac);vertical-align:1px}
-.lnk{color:var(--clay-t);text-decoration:underline;font:inherit;padding:0;min-height:0}
+.bntag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;border:1px solid currentColor;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--read);vertical-align:1px}
+.lnk{color:var(--acc-t);text-decoration:underline;font:inherit;padding:0;min-height:0}
 /* ---- Fight tab (app/fight.js, app/debugview.js): the debug view is dark in both themes, like the 3D view ---- */
 .ftopp{display:flex;flex-wrap:wrap;gap:6px}
 .ftopp button{min-height:40px;padding:4px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--card2);font-size:14px;color:var(--muted)}
-.ftopp button.on{color:var(--ink);box-shadow:inset 0 0 0 1px var(--clay);background:var(--card)}
+.ftopp button.on{color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc-line);background:var(--card)}
 .ftres{margin:0 0 8px;min-height:1.4em;font-weight:700;font-size:16px}
 /* the driving school's medals (0.1.47): a dot in the medal's colour beside its name in the ordinary text colour, so the
    name reads on both themes; the dot has a rule round it for the light theme's white cards */
@@ -340,13 +357,13 @@ canvas.plot{display:block;width:100%;height:120px;margin:8px 0 6px}
 .ftbot small{color:var(--dim);margin-left:4px}
 .ftrow{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px;color:var(--muted);font-size:13px}
 .ftbar{display:inline-block;width:46px;height:6px;border-radius:3px;background:var(--card2);vertical-align:1px;overflow:hidden;margin:0 2px}
-.ftbar i{display:block;height:100%;background:var(--lilac)}
+.ftbar i{display:block;height:100%;background:var(--read)}
 .ftbar i.lo{background:var(--warn)}
 .ftlog{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font-size:13px;line-height:1.4;overscroll-behavior:contain}
 .ftlog li{padding:3px 0;border-bottom:1px solid var(--rule);color:var(--muted)}
 .ftlog li:last-child{border-bottom:0}
 .ftlog .ftt{display:inline-block;min-width:3.4em;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--dim)}
-.ftlog .readout{color:var(--lilac)}
+.ftlog .readout{color:var(--read)}
 .ftopp+.ftopp{margin-top:6px}
 .ftopp button small{color:var(--dim)}
 .ftjudge{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:14px}
@@ -355,23 +372,23 @@ canvas.plot{display:block;width:100%;height:120px;margin:8px 0 6px}
 .ftjudge th[scope=row]{text-align:left;font-weight:500;color:var(--muted)}
 .ftjudge th small{color:var(--dim)}
 .ftjudge tr:last-child th,.ftjudge tr:last-child td{border-bottom:0;font-weight:700}
-.ftjudge td.readout{color:var(--lilac);font-family:var(--mono);font-variant-numeric:tabular-nums}
+.ftjudge td.readout{color:var(--read);font-family:var(--mono);font-variant-numeric:tabular-nums}
 /* the post-mortem (app/report.js) */
 .tl svg{display:block;width:100%;height:64px;border-radius:8px;background:var(--card2)}
 .tl .tlmid{stroke:var(--rule);stroke-width:1}
-.tl rect.tlby{fill:var(--lilac)} .tl rect.tlon{fill:var(--warn)} .tl rect.tlon.hurt{fill:var(--crit)} .tl .tlfail{fill:var(--crit)}
+.tl rect.tlby{fill:var(--read)} .tl rect.tlon{fill:var(--warn)} .tl rect.tlon.hurt{fill:var(--crit)} .tl .tlfail{fill:var(--crit)}
 .tlkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 10px;font-size:12px;color:var(--muted)}
 .tlkey i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
-.tlkey i.tlby{background:var(--lilac)} .tlkey i.tlon{background:var(--warn)}
-.tlkey .readout{color:var(--lilac);font-family:var(--mono)}
+.tlkey i.tlby{background:var(--read)} .tlkey i.tlon{background:var(--warn)}
+.tlkey .readout{color:var(--read);font-family:var(--mono)}
 .rprev h4{margin:0 0 4px;font-size:14px}
-.rpdl .readout{color:var(--lilac);font-family:var(--mono)}
+.rpdl .readout{color:var(--read);font-family:var(--mono)}
 .rpkey{margin:4px 0 0;font-size:13px;color:var(--dim)}
 .rpbill{width:100%;border-collapse:collapse;font-size:14px}
 .rpbill th,.rpbill td{padding:5px 4px;border-bottom:1px solid var(--rule);text-align:right}
 .rpbill th[scope=row]{text-align:left;font-weight:500}
 .rpbill th small{margin-left:4px}
-.rpbill td.readout{color:var(--lilac);font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rpbill td.readout{color:var(--read);font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rpbill tfoot th,.rpbill tfoot td{font-weight:700;border-bottom:0}
 .rprev+.rprev{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
 .rpdl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0 0 8px;font-size:13px}
@@ -383,37 +400,37 @@ canvas.plot{display:block;width:100%;height:120px;margin:8px 0 6px}
 .crdl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:4px 0 10px}
 .crdl div{min-width:0}.crdl dt{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
 .crdl dd{margin:0;font-size:16px;color:var(--ink)}.crdl dd small{display:block;font-size:13px;color:var(--muted)}
-.crdl dd.readout{color:var(--lilac);font-family:var(--mono);font-variant-numeric:tabular-nums}
+.crdl dd.readout{color:var(--read);font-family:var(--mono);font-variant-numeric:tabular-nums}
 .card h3 small{font-weight:500;font-size:13px;color:var(--muted);margin-left:4px}
-.card h4{font-size:14px;margin:10px 0 4px}.card h4 small{margin-left:6px;color:var(--lilac);font-family:var(--mono);font-weight:500}
+.card h4{font-size:14px;margin:10px 0 4px}.card h4 small{margin-left:6px;color:var(--read);font-family:var(--mono);font-weight:500}
 .crnext{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
 .crtalk{font-style:italic;color:var(--ink)!important}.crtalk small{font-style:normal;color:var(--muted);margin-left:4px}
-.crgrudge{border-left:3px solid var(--clay);padding:4px 0 4px 8px;margin:6px 0;font-size:14px;color:var(--ink)}.crgrudge b{color:var(--clay-t)}.crgrudge .readout{color:var(--lilac);font-family:var(--mono)}   /* a grudge match (0.1.67) */
+.crgrudge{border-left:3px solid var(--acc);padding:4px 0 4px 8px;margin:6px 0;font-size:14px;color:var(--ink)}.crgrudge b{color:var(--acc-t)}.crgrudge .readout{color:var(--read);font-family:var(--mono)}   /* a grudge match (0.1.67) */
 .crmsg{list-style:none;margin:6px 0 0;padding:0 0 0 10px;border-left:2px solid var(--rule);font-size:13px}.crmsg li{padding:2px 0;border:0!important;font-style:italic}.crmsg small{font-style:normal;margin-right:6px}
 .crwinter{list-style:none;margin:6px 0 0;padding:0;font-size:14px}.crwinter li{padding:3px 0}
 .crfights,.crres,.crriv,.crcal,.crrep,.shlist{list-style:none;margin:0 0 8px;padding:0;font-size:14px}
 .crfights li,.crres li{padding:4px 0;color:var(--muted)}
-.crhall{margin:0 0 8px;padding:0 0 0 22px;font-size:14px}.crhall li{padding:5px 0;color:var(--muted)}.crhall b{color:var(--ink)}.crhall li.now{color:var(--ink)}.crhall .readout{color:var(--lilac);font-family:var(--mono)}
+.crhall{margin:0 0 8px;padding:0 0 0 22px;font-size:14px}.crhall li{padding:5px 0;color:var(--muted)}.crhall b{color:var(--ink)}.crhall li.now{color:var(--ink)}.crhall .readout{color:var(--read);font-family:var(--mono)}
 .crfights li>span:first-child{display:inline-block;min-width:52px;font-weight:600}
 .crriv li{padding:8px 0;border-top:1px solid var(--rule);color:var(--muted)}.crriv li:first-child{border-top:0}
-.crriv b{color:var(--ink)}.crriv .readout,.crres .readout,.crcal .readout{color:var(--lilac);font-family:var(--mono)}
+.crriv b{color:var(--ink)}.crriv .readout,.crres .readout,.crcal .readout{color:var(--read);font-family:var(--mono)}
 .crcal li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--rule)}.crcal li:first-child{border-top:0}
 .crcal li.now .nm{font-weight:700}.crcal .wk{flex:0 0 48px;font-size:13px}
 .crcal .nm,.shlist .nm{flex:1;min-width:0;color:var(--ink)}.crcal .nm small,.shlist .nm small{display:block;font-weight:400;font-size:12.5px;color:var(--muted);margin-top:2px}
 .crrep li,.shlist li{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--rule)}.crrep li:first-child,.shlist li:first-child{border-top:0}
-.crrep li>span:first-child{flex:1;min-width:0}.crrep .readout{color:var(--lilac);font-family:var(--mono);font-size:13px;white-space:nowrap}
-.shlist li.on .nm b{color:var(--clay-t)}
+.crrep li>span:first-child{flex:1;min-width:0}.crrep .readout{color:var(--read);font-family:var(--mono);font-size:13px;white-space:nowrap}
+.shlist li.on .nm b{color:var(--acc-t)}
 .tag.lock,.opt .tag.lock{color:var(--warn);text-transform:none;letter-spacing:0;font-weight:500}
-.shlist .tag{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--clay-t);white-space:nowrap}
+.shlist .tag{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--acc-t);white-space:nowrap}
 /* the bracket screen (0.1.26): columns of matches joined by lines; the winner is bold, the loser struck through and muted, your path has a clay edge */
 .bracket{display:flex;gap:16px;margin:4px 0 8px}
 .brcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
 .brh{margin:0 0 6px;font-size:12px;font-weight:600;letter-spacing:.03em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brh.now{color:var(--clay-t)}
+.brh.now{color:var(--acc-t)}
 .brcells{flex:1;display:flex;flex-direction:column}
 .brcell{flex:1;display:flex;align-items:center;position:relative;padding:3px 0}
 .brm{position:relative;width:100%;border:1px solid var(--rule);border-radius:8px;background:var(--card2);overflow:visible}
-.brm.me{border-color:var(--clay)}
+.brm.me{border-color:var(--acc-line)}
 .brcell::after{content:"";position:absolute;right:-8px;top:50%;width:8px;border-top:1px solid var(--rule)}
 .brcell:nth-child(odd)::before{content:"";position:absolute;right:-8px;top:50%;height:100%;border-right:1px solid var(--rule)}
 .brcol:last-child .brcell::after,.brcol:last-child .brcell::before{display:none}
@@ -426,19 +443,19 @@ canvas.plot{display:block;width:100%;height:120px;margin:8px 0 6px}
 .brs.l .brn{color:var(--muted);text-decoration:line-through}
 .brs.l .brc{opacity:.5}
 .brs.tbd .brn{color:var(--dim);font-style:italic}.brs.tbd .brc{background:transparent;box-shadow:inset 0 0 0 1px var(--dim)}
-.brr{padding:2px 5px 3px;border-top:1px solid var(--rule);font:12px var(--mono);color:var(--lilac)}
+.brr{padding:2px 5px 3px;border-top:1px solid var(--rule);font:12px var(--mono);color:var(--read)}
 .brchamp{margin:0 0 8px;font-size:15px}.brchamp b{color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){.brs{transition:background-color .2s}}
 .crtab,.shkits,.shbooks{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 8px}
 .crtab th,.crtab td,.shkits th,.shkits td,.shbooks td{padding:5px 4px;border-bottom:1px solid var(--rule);text-align:right}
 .crtab th[scope=row],.crtab thead th:first-child,.shkits th[scope=row],.shbooks td:nth-child(2){text-align:left;font-weight:500}
 .shkits th small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
-.crtab td.readout,.shkits td.readout,.shbooks td.readout{color:var(--lilac);font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.crtab td.readout,.shkits td.readout,.shbooks td.readout{color:var(--read);font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .shbooks td.readout.ok{color:var(--good)}.shbooks td:first-child{width:56px;text-align:left;color:var(--dim)}
 /* R&D, team, sponsors, kit line (app/team.js, PR 8) */
 .shlist h4,.card h4+.shlist{margin-top:4px}
-.tmcur{padding:4px 0 10px;border-bottom:1px solid var(--rule);margin-bottom:6px}.tmcur .readout{color:var(--lilac);font-family:var(--mono);font-size:13px}
-.tmbar{height:8px;border-radius:999px;background:var(--card2);overflow:hidden;margin:6px 0 8px}.tmbar i{display:block;height:100%;background:var(--clay)}
+.tmcur{padding:4px 0 10px;border-bottom:1px solid var(--rule);margin-bottom:6px}.tmcur .readout{color:var(--read);font-family:var(--mono);font-size:13px}
+.tmbar{height:8px;border-radius:999px;background:var(--card2);overflow:hidden;margin:6px 0 8px}.tmbar i{display:block;height:100%;background:var(--acc)}
 .tmsp{list-style:none;margin:0 0 8px;padding:0;font-size:14px}
 .tmsp li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}.tmsp li:first-child{border-top:0}
 .tmsp .nm{flex:1;min-width:0;color:var(--ink)}.tmsp small{color:var(--muted);font-size:12.5px}
@@ -474,7 +491,7 @@ canvas.plot{display:block;width:100%;height:120px;margin:8px 0 6px}
 /* ---- 4. accessibility preferences ---- */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important;scroll-behavior:auto!important}}
 html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!important;animation-duration:0s!important}
-@media (prefers-reduced-transparency:reduce){#hud{background:#0A0A09eb}.hudbtn{background:#1F1E1B}#scrim{background:rgba(6,6,5,.85)}}
+@media (prefers-reduced-transparency:reduce){#hud{background:#090B0Deb}.hudbtn{background:#1D2226}#scrim{background:rgba(4,6,8,.85)}}
 
 /* ---- fight mode (app/fight.js): the 3D view fills the screen, the overlay #fov carries the HUD and the controls.
    It sits inside #view, so it is dark in both themes. ---- */
@@ -482,11 +499,11 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 #app.fighting #view{flex:1 1 auto}
 .fov{position:absolute;inset:0;z-index:3;color:var(--ink);font-size:13px;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none}
 .fov button,.fov .ctl{pointer-events:auto}
-.fovtop{position:absolute;z-index:2;inset:0 0 auto 0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#0A0A09cc,#0A0A0900)}
-.fclock{font:700 20px var(--mono);font-variant-numeric:tabular-nums;color:var(--lilac);min-width:3.2em}
+.fovtop{position:absolute;z-index:2;inset:0 0 auto 0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#090B0Dcc,#090B0D00)}
+.fclock{font:700 20px var(--mono);font-variant-numeric:tabular-nums;color:var(--read);min-width:3.2em}
 .fnote{flex:1;font-size:13px;color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fbtn{min-height:40px;min-width:48px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:#1F1E1Bd9;color:var(--ink);font-size:14px;font-weight:600}
-.fbtn[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--clay)}
+.fbtn{min-height:40px;min-width:48px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:#1D2226d9;color:var(--ink);font-size:14px;font-weight:600}
+.fbtn[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--acc)}
 @media (max-width:520px){   /* 0.1.51: while the clock is held (the intro, the first-fight tip) the note gets a line of its own, so it is never cut off */
   .fov.hold:not(.pitting) .fovtop{flex-wrap:wrap}.fov.hold:not(.pitting) .fclock{margin-right:auto}
   .fov.hold:not(.pitting) .fnote{order:9;flex:0 0 100%;white-space:normal;line-height:1.25}
@@ -494,13 +511,13 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 .fbots{position:absolute;z-index:2;top:56px;left:8px;right:8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
 /* a bot card (0.1.15.4): the bot map, then the name in its team colour, three labelled bars, the worst part and its state.
    The second card in a row mirrors (map on the right), so a duel reads you on the left, them on the right */
-.fbot{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:12px;background:#141413c7;border-top:3px solid var(--tc,var(--rule));width:calc(50% - 3px);max-width:300px;min-width:0;box-sizing:border-box}
+.fbot{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:12px;background:#121518c7;border-top:3px solid var(--tc,var(--rule));width:calc(50% - 3px);max-width:300px;min-width:0;box-sizing:border-box}
 .fbot.r{flex-direction:row-reverse;padding:6px 6px 6px 10px}
 .fbot.out{opacity:.55}
 .fsil{width:44px;height:44px;flex:0 0 auto}
 .fmap{width:62px;height:62px;flex:0 0 auto}
 .fbinfo{flex:1;display:grid;grid-template-columns:auto 1fr;gap:3px 6px;align-items:center;min-width:0}
-.fbinfo b{grid-column:1/-1;font-size:14px;color:#F2EFE8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* light on the always-dark battle screen: a team colour can be anything (0.1.24) */
+.fbinfo b{grid-column:1/-1;font-size:14px;color:#ECEFF1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* light on the always-dark battle screen: a team colour can be anything (0.1.24) */
 /* team badges and the Team sheet (0.1.24, app/livery.js) */
 .lvb{display:inline-block;vertical-align:middle;flex:none}
 .lvb.in{margin:-3px 5px -2px 0}
@@ -514,19 +531,19 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 .field>.lbl small{font-weight:400;letter-spacing:0;color:var(--dim)}
 .lvsw{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .lvsw button{aspect-ratio:1;min-height:36px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px #0006,0 0 0 1px var(--rule)}
-.lvsw button.on{box-shadow:inset 0 0 0 2px #0008,0 0 0 2px var(--base),0 0 0 4px var(--clay)}
+.lvsw button.on{box-shadow:inset 0 0 0 2px #0008,0 0 0 2px var(--base),0 0 0 4px var(--acc-line)}
 .lvpk{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
 .lvpk button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:6px 2px;border-radius:10px;background:var(--card2);border:1px solid var(--rule);color:var(--muted)}
 .lvpk button small{font-size:11px}
-.lvpk button.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--clay)}
+.lvpk button.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc-line)}
 .fbl{font-size:11px;line-height:1;color:var(--muted)}
 .fbinfo small{grid-column:1/-1;font-size:11.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fbots:not(.many) .fbinfo small[data-b=worst]{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}   /* 0.1.51: a long damage line wraps to a second line instead of being cut off */
 .fbinfo small.none{color:var(--muted)}
 .fbinfo small.worn{color:var(--warn)}
 .fbinfo small.broke{color:var(--crit-t)}
-.fbinfo small.fbst{color:var(--lilac);min-height:1.2em}
-.fbar{display:block;height:7px;border-radius:4px;background:#34322D;overflow:hidden;min-width:28px}
+.fbinfo small.fbst{color:var(--read);min-height:1.2em}
+.fbar{display:block;height:7px;border-radius:4px;background:#343B42;overflow:hidden;min-width:28px}
 .fbar i{display:block;height:100%;width:0;background:var(--good);transition:width .15s linear}
 .fbar i.worn{background:var(--warn)}
 .fbar i.broke{background:var(--crit)}
@@ -539,38 +556,38 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 .fbots.many .fbinfo b{font-size:13px}
 .fbots.many .fbar{height:5px}
 .fbots.many .fbst{display:none}
-.fbinfo small.stw{color:var(--lilac)}
+.fbinfo small.stw{color:var(--read)}
 /* a phone on its side: short cards so the arena keeps its height */
 @media (max-height:560px) and (orientation:landscape){.fbots{top:52px}.fmap{width:52px;height:52px}.fbots.many .fmap{width:40px;height:40px}.fbinfo small.fbst{display:none}.fbar{height:5px}}
-.fcv{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,calc(100% - 150px));aspect-ratio:1/1;max-height:calc(100% - 150px);border-radius:10px;background:#1A1917}
-.fpause,.fend{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 32px));padding:18px;border-radius:14px;background:#1F1E1Bf2;border:1px solid var(--rule);text-align:center;pointer-events:auto}
+.fcv{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,calc(100% - 150px));aspect-ratio:1/1;max-height:calc(100% - 150px);border-radius:10px;background:#161A1D}
+.fpause,.fend{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 32px));padding:18px;border-radius:14px;background:#1D2226f2;border:1px solid var(--rule);text-align:center;pointer-events:auto}
 .fpause p{margin:0 0 12px;font-size:18px;font-weight:700}
 /* the Support Longlight link under the buttons on the Paused and end-of-round cards: lilac on the card's own dark (6.6:1), a full-height tap target */
 .fsup{display:flex;align-items:center;justify-content:center;min-height:44px;margin:8px 0 -10px;font-size:13px;color:#B48CE8;text-decoration:underline}
 /* the first-fight tip (0.1.49, app/fight.js ftTipHtml): a card in the middle that holds the clock, or docked small under the top bar when only the map is news */
-.ftip{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 32px));padding:16px;border-radius:14px;background:#1F1E1Bf2;border:1px solid var(--rule);color:#F2EFE8;text-align:left;pointer-events:auto}
+.ftip{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 32px));padding:16px;border-radius:14px;background:#1D2226f2;border:1px solid var(--rule);color:#ECEFF1;text-align:left;pointer-events:auto}
 .ftip>b{display:block;margin:0 0 8px;font-size:17px}
 .ftip p{margin:0 0 10px;font-size:15px;line-height:1.4}
 .ftip .btn{width:100%;margin-top:2px}
 .ftip.dock{top:calc(176px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:12px;width:min(300px,calc(100% - 32px))}
 .ftip.dock p{font-size:14px}
-.fbtn.nudge{box-shadow:0 0 0 2px var(--clay);animation:fNudge 1.6s ease-in-out infinite}
-@keyframes fNudge{50%{box-shadow:0 0 0 5px #D9775755}}
+.fbtn.nudge{box-shadow:0 0 0 2px var(--acc);animation:fNudge 1.6s ease-in-out infinite}
+@keyframes fNudge{50%{box-shadow:0 0 0 5px #FFC21A55}}
 html.reduce .fbtn.nudge{animation:none}
 @media (prefers-reduced-motion:reduce){.fbtn.nudge{animation:none}}
-@media (prefers-reduced-transparency:reduce){.ftip{background:#1F1E1B}}
+@media (prefers-reduced-transparency:reduce){.ftip{background:#1D2226}}
 .fend b{display:block;font-size:22px;margin-bottom:4px}
 .fend p{margin:0 0 14px;color:var(--muted)}
 /* the pit window (app/pit.js) over the arena, and the replay bar */
-.fpit{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;padding:14px;border-radius:14px;background:#1F1E1Bf5;border:1px solid var(--clay);pointer-events:auto}
+.fpit{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;overscroll-behavior:contain;padding:14px;border-radius:14px;background:#1D2226f5;border:1px solid var(--acc);pointer-events:auto}
 .fov.pitting .fclock,.fov.pitting .fnote,.fov.pitting [data-fv=pause]{visibility:hidden}   /* the pit has its own clock */
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}   /* read out, not shown */
 .fpithd{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .fpithd b{font-size:18px}
-.fpitclock{font-family:var(--mono);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--lilac)}
+.fpitclock{font-family:var(--mono);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--read)}
 .fpitclock.lo{color:var(--crit-t)}
 .fpitkit{margin:2px 0 8px;font-size:13px;color:var(--muted)}
-.fpittop{position:sticky;top:-14px;z-index:1;margin:-14px -14px 8px;padding:14px 14px 8px;background:#1F1E1B;border-radius:14px 14px 0 0;border-bottom:1px solid var(--rule)}   /* 0.1.51: the clock and the job stay put while the list scrolls */
+.fpittop{position:sticky;top:-14px;z-index:1;margin:-14px -14px 8px;padding:14px 14px 8px;background:#1D2226;border-radius:14px 14px 0 0;border-bottom:1px solid var(--rule)}   /* 0.1.51: the clock and the job stay put while the list scrolls */
 .fpitjob{display:flex;align-items:center;gap:8px;margin:6px 0 0;min-height:22px;font-size:14px;font-weight:600}
 .fpitjob.idle{font-weight:500;color:var(--muted)}
 .fpithelp{margin-top:-4px}
@@ -586,22 +603,22 @@ html.reduce .fbtn.nudge{animation:none}
 .fpitopts .btn small{font-weight:500;opacity:.85}
 .fpitopts .btn.off{opacity:.5}
 .fpitfront{margin:0 0 10px;padding-top:8px;border-top:1px solid var(--rule);font-size:14px}   /* 0.1.32: the front swap row */
-.fpitfront .btn.on{border-color:var(--clay);opacity:1}
+.fpitfront .btn.on{border-color:var(--acc-line);opacity:1}
 /* 0.1.33: the dials in the pit, a name, the setting and a step down and up each */
 .fpittune #fPitTune{display:grid;grid-template-columns:1fr auto auto;gap:6px 8px;align-items:center;margin-top:6px} .fpitdial{display:contents}
 .fpitdial .btn{min-width:52px;font-size:17px} .fpittune small{grid-column:1/-1;color:var(--dim)}
-.frp{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:6px;border-radius:12px;background:#0A0A09cc;pointer-events:auto}
-.frp input{flex:1;min-width:0;accent-color:var(--clay)}
+.frp{position:absolute;z-index:2;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:6px;border-radius:12px;background:#090B0Dcc;pointer-events:auto}
+.frp input{flex:1;min-width:0;accent-color:var(--acc)}
 .frp input[hidden]+.readout{margin-left:auto}   /* a watched sim: no scrub bar, the clock to the right */
 /* slow-motion replays (0.1.25): the readout and the Slow-mo button light up while the replay is in a slow stretch */
-.frp.slow .readout{color:#F2EFE8}.frp.slow [data-fv=rpslow]{background:var(--clay);color:#0A0A09;border-color:var(--clay)}
+.frp.slow .readout{color:#ECEFF1}.frp.slow [data-fv=rpslow]{background:var(--acc);color:#090B0D;border-color:var(--acc)}
 /* captions (0.1.16, app/fight.js): the announcer's and commentator's calls as text when sound or voices are off; the
    fight view is dark in both themes. Taps go through to the controls. */
-.fcap{position:absolute;z-index:2;left:50%;bottom:calc(136px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100% - 32px));margin:0;padding:6px 12px;border-radius:10px;background:#0A0A09d9;color:#F2EFE8;font-size:14px;line-height:1.35;text-align:center;pointer-events:none;animation:fcapIn .18s ease-out}
-.fcap.fcom{color:#D9C6F5}
+.fcap{position:absolute;z-index:2;left:50%;bottom:calc(136px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100% - 32px));margin:0;padding:6px 12px;border-radius:10px;background:#090B0Dd9;color:#ECEFF1;font-size:14px;line-height:1.35;text-align:center;pointer-events:none;animation:fcapIn .18s ease-out}
+.fcap.fcom{color:#BFE6FF}
 /* the highlight reel (0.1.27): the clip's line over the replay bar, and the Fight tab's Highlights card */
-.freel{position:absolute;z-index:2;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 32px));padding:6px 12px;border-radius:10px;background:#0A0A09d9;color:#F2EFE8;text-align:center;line-height:1.3;pointer-events:none}
-.freel b{display:block;font-size:14px}.freel small{display:block;font-size:12px;color:#C9C5BC}.freel .readout{color:#C8A8F0;font-family:var(--mono)}
+.freel{position:absolute;z-index:2;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100% - 32px));padding:6px 12px;border-radius:10px;background:#090B0Dd9;color:#ECEFF1;text-align:center;line-height:1.3;pointer-events:none}
+.freel b{display:block;font-size:14px}.freel small{display:block;font-size:12px;color:#BFC6CB}.freel .readout{color:#8FD3FF;font-family:var(--mono)}
 .rlhd{display:flex;align-items:center;justify-content:space-between;gap:8px}.rlhd h4{margin:10px 0 4px}
 .rllist{list-style:none;margin:0 0 6px;padding:0;font-size:14px}
 .rllist li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--rule)}.rllist li:first-child{border-top:0}
@@ -609,46 +626,46 @@ html.reduce .fbtn.nudge{animation:none}
 @keyframes fcapIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translateX(-50%)}}
 html.reduce .fcap{animation:none}
 @media (prefers-reduced-motion:reduce){.fcap{animation:none}}
-@media (prefers-reduced-transparency:reduce){.fcap{background:#0A0A09}}
-.frp .readout{min-width:3em;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--lilac);font-size:14px}
-@media (prefers-reduced-transparency:reduce){.fpit{background:#1F1E1B}.frp{background:#0A0A09}}
+@media (prefers-reduced-transparency:reduce){.fcap{background:#090B0D}}
+.frp .readout{min-width:3em;font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--read);font-size:14px}
+@media (prefers-reduced-transparency:reduce){.fpit{background:#1D2226}.frp{background:#090B0D}}
 /* direct controls: a floating stick on the left half, the weapon on the right (swapped when left-handed) */
 .ctl{position:absolute;z-index:1;inset:0;pointer-events:none}
 .ctlpad{position:absolute;left:0;bottom:0;width:55%;height:62%;pointer-events:auto;touch-action:none}
 .ctl.lefty .ctlpad{left:auto;right:0}
 .ctlbase,.ctlknob{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;opacity:.35;transition:opacity .15s}
-.ctlbase{width:112px;height:112px;margin:-56px 0 0 -56px;border:2px solid #F2EFE866;background:#14141333}
-.ctlknob{width:52px;height:52px;margin:-26px 0 0 -26px;background:var(--clay)}
+.ctlbase{width:112px;height:112px;margin:-56px 0 0 -56px;border:2px solid #ECEFF166;background:#12151833}
+.ctlknob{width:52px;height:52px;margin:-26px 0 0 -26px;background:var(--acc)}
 .ctlpad .ctlbase,.ctlpad .ctlknob{left:80px;top:calc(100% - 90px)}
 .ctl.lefty .ctlpad .ctlbase,.ctl.lefty .ctlpad .ctlknob{left:calc(100% - 80px)}
 .ctlhint{position:absolute;left:52px;bottom:24px;font-size:12px;color:var(--muted)}
 .ctl.lefty .ctlhint{left:auto;right:52px}
-.ctlbtn{position:absolute;right:22px;bottom:30px;width:92px;height:92px;border-radius:50%;border:2px solid var(--clay);background:#D977574d;color:var(--ink);font-weight:700;font-size:14px;touch-action:none;pointer-events:auto}
-.ctlbtn.down{background:var(--clay);color:var(--on-clay)}
+.ctlbtn{position:absolute;right:22px;bottom:30px;width:92px;height:92px;border-radius:50%;border:2px solid var(--acc);background:#FFC21A4d;color:var(--ink);font-weight:700;font-size:14px;touch-action:none;pointer-events:auto}
+.ctlbtn.down{background:var(--acc);color:var(--on-acc)}
 .ctl.lefty .ctlbtn{right:auto;left:22px}
-.ctlsr{bottom:136px;width:76px;height:76px;border-color:var(--warn);background:#E2A93B40;font-size:12px}
+.ctlsr{bottom:136px;width:76px;height:76px;border-color:var(--warn);background:#F2913D40;font-size:12px}
 .ctl.lefty .ctlsr{left:30px}
 .ctl:not(.lefty) .ctlsr{right:30px}
-.ctlsl{bottom:38px;width:76px;height:76px;border-color:var(--lilac);background:#B48CE840;font-size:12px}
+.ctlsl{bottom:38px;width:76px;height:76px;border-color:var(--read);background:#5CC1FF40;font-size:12px}
 .ctl:not(.lefty) .ctlsl{right:126px}
 .ctl.lefty .ctlsl{left:126px}
-.ctlsl.down{background:var(--lilac);color:#141413}
+.ctlsl.down{background:var(--read);color:#121518}
 .ctltap{position:absolute;inset:0;pointer-events:auto;touch-action:none}
-.ctlmark{position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid var(--lilac);pointer-events:none}
-.ctlmark.attack{border-color:var(--clay)} .ctlmark.back{border-color:var(--warn)}
+.ctlmark{position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid var(--read);pointer-events:none}
+.ctlmark.attack{border-color:var(--acc)} .ctlmark.back{border-color:var(--warn)}
 .ctlhint2{position:absolute;left:12px;right:12px;bottom:14px;margin:0;text-align:center;font-size:12px;color:var(--muted)}
-@media (prefers-reduced-transparency:reduce){.fbot{background:#141413}.fovtop{background:#0A0A09eb}.fpause,.fend{background:#1F1E1B}}
+@media (prefers-reduced-transparency:reduce){.fbot{background:#121518}.fovtop{background:#090B0Deb}.fpause,.fend{background:#1D2226}}
 /* the tutorial coach (app/help.js, PR 9): a spotlight on the real control and a card; taps go through to the page */
 #coach{position:fixed;inset:0;z-index:45;pointer-events:none}
-#coachSpot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(10,10,9,.6);border:2px solid var(--clay);transition:all .25s ease;pointer-events:none}
+#coachSpot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(8,10,12,.6);border:2px solid var(--acc);transition:all .25s ease;pointer-events:none}
 #coachBox{position:fixed;left:50%;transform:translateX(-50%);width:min(528px,calc(100vw - 24px));max-height:calc(100% - 16px);overflow-y:auto;background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:12px 14px;pointer-events:auto;box-shadow:var(--lift);transition:top .25s ease,bottom .25s ease}
-#coachBox .step{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--clay-t)}
+#coachBox .step{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc-t)}
 #coachBox h3{font-size:18px;margin:2px 0 4px}
 #coachBox p{margin:0 0 10px;font-size:15px;line-height:1.45}
 #coachBox .row{margin:0}#coachBox #coachNext{flex:1}
 html.infight #coach{display:none}
 html.reduce #coachSpot,html.reduce #coachBox{transition:none}
-@media (prefers-reduced-transparency:reduce){#coachSpot{box-shadow:0 0 0 9999px rgba(10,10,9,.85)}}
+@media (prefers-reduced-transparency:reduce){#coachSpot{box-shadow:0 0 0 9999px rgba(8,10,12,.85)}}
 /* the bot card and trophy card pictures in the sheet */
 .cardpic{display:grid;place-items:center;min-height:120px;margin-bottom:10px}
 .cardimg{display:block;width:100%;max-width:360px;height:auto;border-radius:10px;box-shadow:var(--lift)}
@@ -672,25 +689,25 @@ html.reduce #coachSpot,html.reduce #coachBox{transition:none}
 .bpage .seg{flex:1}
 .bnext{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin:-4px 0 18px;padding:6px 12px;border-radius:12px;background:var(--card);border:1px solid var(--rule);font-size:14px;color:var(--muted);text-align:left}
 .bnext[hidden]{display:none}
-.bnext b{color:var(--clay-t);font-weight:600;margin-right:6px}
+.bnext b{color:var(--acc-t);font-weight:600;margin-right:6px}
 .bnext .chev{flex:none;width:8px;height:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg)}
 .bnstrip{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .bnchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;padding:6px 12px;border-radius:12px;background:var(--card);border:1px solid var(--rule);font-size:13px;color:var(--muted);text-align:left}
 .bnchip b{font-weight:600;color:var(--ink);white-space:nowrap}
 .bnchip span{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.bnchip .readout{color:var(--lilac)}.bnchip .worn{color:var(--warn)}
+.bnchip .readout{color:var(--read)}.bnchip .worn{color:var(--warn)}
 .bnchip .shtick{color:var(--good);font-weight:700}
-.bnchip.on{border-color:var(--clay)}
+.bnchip.on{border-color:var(--acc-line)}
 .bnlead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:2px 0 10px!important}
 .bnlead b{font:600 28px/1.1 var(--mono);font-variant-numeric:tabular-nums}
-.bnlead b.readout{color:var(--lilac)}.bnlead b.worn{color:var(--warn)}
+.bnlead b.readout{color:var(--read)}.bnlead b.worn{color:var(--warn)}
 .bnlead.words b{font-size:19px;line-height:1.25}
 .bngo[hidden]{display:none}
 .bnlead span{font-size:14px;color:var(--muted)}
 .bnrows{list-style:none;margin:0;padding:0}
 .bnrow{display:flex;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--rule)}
 .bnrow label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer}
-.bnrow input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--clay)}
+.bnrow input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--acc)}
 .bnrow .nm{flex:1;min-width:0;font-size:15px;color:var(--ink)}
 .bnrow .nm small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
 .bnrow .cost{flex:none;font:12px var(--mono);color:var(--muted);white-space:nowrap}
@@ -704,7 +721,7 @@ html.reduce #coachSpot,html.reduce #coachBox{transition:none}
 .sheet tbody td{padding:6px;color:var(--ink);font-variant-numeric:tabular-nums;vertical-align:middle}
 .sheet tbody tr{border-top:1px solid var(--rule)}
 .sheet tbody tr>*{height:48px}
-.sheet .shb{color:var(--lilac)}
+.sheet .shb{color:var(--read)}
 .sheet .shb.off,.sheet .shb .worn{color:var(--warn)}
 .sheet .shb small{display:block;font-size:12px}
 .sheet .shdim{color:var(--dim);font-family:var(--font)}
@@ -714,15 +731,15 @@ html.reduce #coachSpot,html.reduce #coachBox{transition:none}
 /* release C (0.1.60): the post-mortem, drawn. The headline, the bot from above at the card's width (the canvas is dark in
    both themes, like the 3D view), the numbered notes, the under / pinned / held lane, bars in the judges' table */
 .rphead{margin:0 0 2px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.rphead .readout{font-family:var(--mono);color:var(--lilac);font-size:15px}
+.rphead .readout{font-family:var(--mono);color:var(--read);font-size:15px}
 .rpsub{margin:0 0 10px;font-size:14px;color:var(--muted)}
-.rpdraw canvas{display:block;width:100%;height:216px;border-radius:10px;background:#1A1917}
+.rpdraw canvas{display:block;width:100%;height:216px;border-radius:10px;background:#161A1D}
 .rpnotes{list-style:none;margin:10px 0 0;padding:0;font-size:14px;line-height:1.45;color:var(--muted)}
 .rpnotes li{display:grid;grid-template-columns:24px 1fr;gap:8px;margin-bottom:8px}
 .rpnotes b{color:var(--ink)}
-.rpnotes .readout,.rpclean .readout,.rplane .readout{color:var(--lilac);font-family:var(--mono)}
+.rpnotes .readout,.rpclean .readout,.rplane .readout{color:var(--read);font-family:var(--mono)}
 .rpn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:1.5px solid var(--dim);color:var(--muted)}
-.rpn.on{background:var(--clay);border-color:var(--clay);color:var(--on-clay)}
+.rpn.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .rpmore summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted);font-size:14px}
 .rpclean{margin:10px 0 0;font-size:14px;color:var(--muted)} .rpclean b{color:var(--ink)}
 #rpCard .tl{margin-top:12px}
@@ -741,7 +758,7 @@ html.reduce #coachSpot,html.reduce #coachBox{transition:none}
 .mc.r{align-items:flex-end;text-align:right}
 .mc b{font-size:16px;color:var(--ink);max-width:100%;overflow-wrap:anywhere;line-height:1.2;margin-top:4px}
 .mc small{font-size:13px;line-height:1.3}
-.mc .readout{font-family:var(--mono);color:var(--lilac);font-size:13px;margin-top:2px}
+.mc .readout{font-family:var(--mono);color:var(--read);font-size:13px;margin-top:2px}
 .mvs{align-self:center;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--dim)}
 .mmore{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .mtape{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0 0;font-size:14px}
@@ -751,7 +768,7 @@ html.reduce #coachSpot,html.reduce #coachBox{transition:none}
 .mtape td,.mtape tbody th{padding:7px 0;vertical-align:middle}
 .mtape td{width:29%;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
 .mtape td:last-child{text-align:right}
-.mtape td small{display:block;font-family:var(--font);font-size:11px;color:var(--lilac)}
+.mtape td small{display:block;font-family:var(--font);font-size:11px;color:var(--read)}
 .mtape tbody th{font-weight:500;font-size:13px;color:var(--muted);text-align:center;padding-left:6px;padding-right:6px}
 .mbar{display:flex;height:5px;margin-top:4px;border-radius:3px;background:var(--card2);position:relative}
 .mbar i{display:block;height:100%;position:absolute;top:0;min-width:0}
@@ -761,7 +778,7 @@ html.reduce #coachSpot,html.reduce #coachBox{transition:none}
 .mlast,.madv{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted)}
 .mlast p,.madv p{margin:0;flex:1;min-width:0;line-height:1.4}
 .mlast b,.madv b{color:var(--ink)}
-.mlast .readout{font-family:var(--mono);color:var(--lilac)}
+.mlast .readout{font-family:var(--mono);color:var(--read)}
 .mlast .btn,.madv .btn{flex:0 0 auto;white-space:nowrap}
 .madv{border-left:3px solid var(--warn);padding-left:10px;border-top:0;margin-top:12px;padding-top:0}
 .gobar .btn:not(.pri){min-width:0}
@@ -769,23 +786,23 @@ html.reduce #coachSpot,html.reduce #coachBox{transition:none}
 
 /* release E (0.1.62): the plan view on Build. A drawing from above laid over the 3D canvas (dark in both themes, like
    the rest of #view) and the 3D / Plan switch in the view's bottom corner */
-#bView{position:absolute;right:10px;bottom:8px;z-index:1;width:64px;grid-auto-flow:row;background:#1F1E1Bd9}
+#bView{position:absolute;right:10px;bottom:8px;z-index:1;width:64px;grid-auto-flow:row;background:#1D2226d9}
 #bPlan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:50px 12px 10px;background:var(--view-bg);animation:planIn .18s ease-out}
 #bPlan[hidden],#bView[hidden]{display:none}
 @keyframes planIn{from{opacity:0}to{opacity:1}}
 #bPlan svg{display:block;width:100%;height:100%;overflow:visible;font-family:var(--font)}
 #bPlan text{text-anchor:middle;dominant-baseline:central;fill:var(--ink);font-weight:600;pointer-events:none}
 #bPlan .pfront{font-size:8px;letter-spacing:.12em;fill:var(--muted)}
-#bPlan .pcell rect{fill:#2B2A26;stroke:#3D3B36;stroke-width:.6}
-#bPlan .pp rect{fill:#1A1917;stroke:var(--muted);stroke-width:1.2}
+#bPlan .pcell rect{fill:#283036;stroke:#3B4248;stroke-width:.6}
+#bPlan .pp rect{fill:#161A1D;stroke:var(--muted);stroke-width:1.2}
 #bPlan .pp.weapon rect{stroke-dasharray:4 3}
 #bPlan .pp,#bPlan .pf{cursor:pointer;outline:none}
-#bPlan .pp:focus-visible rect{stroke:var(--clay);stroke-width:2}
+#bPlan .pp:focus-visible rect{stroke:var(--acc);stroke-width:2}
 #bPlan .pf:focus-visible line{stroke-width:9}
-#bPlan .pcom circle{fill:#0E0E0D;stroke:var(--lilac);stroke-width:1.6}
-#bPlan .pcom .d{fill:var(--lilac);stroke:none}
+#bPlan .pcom circle{fill:#0C0F11;stroke:var(--read);stroke-width:1.6}
+#bPlan .pcom .d{fill:var(--read);stroke:none}
 #bPlan .pkey{position:absolute;left:12px;bottom:10px;margin:0;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;pointer-events:none}
-#bPlan .pkey i{width:9px;height:9px;border-radius:50%;border:2px solid var(--lilac);background:#0E0E0D}
+#bPlan .pkey i{width:9px;height:9px;border-radius:50%;border:2px solid var(--read);background:#0C0F11}
 #app.fighting #bView,#app.fighting #bPlan,html.home #bView,html.home #bPlan{display:none}
 html.bplan #tag{display:none}
 @media (orientation:portrait){html.bplan:not(.home) #app:not(.fighting) #view{flex-basis:46%}}
@@ -816,7 +833,7 @@ html[data-tab=build] #tag{right:84px;overflow:hidden;text-overflow:ellipsis;whit
 .mfold[open]>summary .mchev{transform:rotate(90deg)}
 .mfb{padding:4px 14px 6px}
 .mfoot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding:4px 0 6px}
-.mfoot a{min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--lilac)}
+.mfoot a{min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--read)}
 .mfoot .hint{margin:2px 0 0}
 .mprev{padding:0 10px 0 6px;gap:2px}
 .mprev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -889,7 +906,7 @@ a.why{text-decoration:none;text-align:center;line-height:1.4}a.why u{text-decora
     <!-- SHOP: tools, workshop, pit kits, saves -->
     <section class="tabpage" id="tab-shop" aria-labelledby="h-shop">
       <h2 id="h-shop">Shop</h2>
-      <p class="lede" id="shLede">Tools, the workshop, pit kits and the books.</p>
+      <p class="lede" id="shLede">Where the prize money goes, once there is some.</p>
       <div id="shBody"></div>
       <div class="card" id="savesCard"><h3>Backup code</h3><p>One code holds your whole game. Keep it in your notes and paste it into Restore on any phone.</p>
         <div class="row"><button class="btn pri" data-bu="backup">Back up</button><button class="btn pri" data-bu="restore">Restore</button></div>
@@ -924,11 +941,11 @@ a.why{text-decoration:none;text-align:center;line-height:1.4}a.why u{text-decora
          row every game shares, Saves · Settings · Help, in that order, and the studio foot. app/boot.js fills #introMain and #introMore. -->
     <div class="box">
       <h1>Scrapline</h1>
-      <p class="sub">Combat robot builder · The Haldis, Velmark</p>
-      <p class="pitch">Design a fighting robot under a weight limit, prove it on the bench and drive it in the arena. Patch it in the pit, read the post-mortem, and build better. From a plywood box in a rented corner of a machine shop to the Scrapline Open.</p>
+      <p class="sub">Robot combat · The Haldis, Velmark</p>
+      <p class="pitch">Build a fighting robot under the weight limit, then put it in the arena. When it comes back in pieces, find out why.</p>
       <div class="modebox" id="introMain" role="group" aria-label="Start"></div>
       <div class="hmore" id="introMore"></div>
-      <p class="hint" id="introHint">Each has its own garage; saved designs are shared. Switch any time in Settings.</p>
+      <p class="hint" id="introHint">Each has its own garage. Saved designs go in both.</p>
       <nav class="hshared" aria-label="Saves, Settings and Help">
         <button type="button" data-h="saves" id="introSaves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4z"/><path d="M5 8l2-3h10l2 3"/><path d="M10 12h4"/></svg><span>Saves</span><i class="hdot" hidden></i></button>
         <button type="button" data-h="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button>
@@ -4316,7 +4333,7 @@ function makeMats(tier){
     alu:bot("alu",0xd0d4d8,.45,1),
     ply:bot("ply",0xb08a5a,.85),
     hdpe:bot("hdpe",0x2b2b2a,.7),
-    paint:bot("paint",0xd97757,.5),      // clay: the starter bot wears the studio accent
+    paint:bot("paint",0xffc21a,.5),      // signal yellow: the starter bot wears the game's accent
     rubber:bot("rubber",0x1a1a1a,.95),
     bench:matte(0x55493c,.8,LOOK.env.room),
     plate:metal(0x6d7177,.55),
@@ -4596,7 +4613,7 @@ function badgeDraw(x,L,cx,cy,r,halo){x.save();x.translate(cx,cy);x.scale(r,r);x.
     x.restore();}
   if(txt){const big=!em,fs=big?(txt.length>2?0.62:txt.length>1?0.78:1.0):0.34;
     x.save();x.translate(0,big?0.04:0.5);x.scale(1/r,1/r);   /* text in real pixels: canvases round tiny font sizes */
-    x.font=`700 ${Math.max(4,fs*r).toFixed(1)}px "Space Grotesk", sans-serif`;x.textAlign="center";x.textBaseline="middle";
+    x.font=`700 ${Math.max(4,fs*r).toFixed(1)}px "Titillium Web", sans-serif`;x.textAlign="center";x.textBaseline="middle";
     const w=x.measureText(txt).width/r,k=Math.min(1,(big?1.4:1.1)/Math.max(w,0.01));x.scale(k,1);
     x.lineWidth=0.08*r;x.strokeStyle="rgba(10,10,10,0.55)";x.strokeText(txt,0,0);x.fillStyle=L.accent;x.fillText(txt,0,0);x.restore();}
   x.restore();}
@@ -4624,9 +4641,9 @@ function badgeMat(L){const k=badgeKey(L);let m=V.badgeMats[k];if(m)return m;
    mesh (uvProject, one tile every SURF.tile metres), the wheels become a tyre with a tread round a brushed hub, and the
    Blender shells get their geometry copied per bot so they take the projection too. botDamage() greys out dented parts and hides destroyed ones, from SCRAP_SIM.partStates() (on Full and Ultra the grey is graded by hp lost, with scars and crooked plates: vis/wear.js). Meshes are cached
    by build hash (a few at a time) and their geometry and materials are disposed when they drop out of the cache. A team
-   colour paints the side panels: clay for you, lilac, green and blue for the others. Your bot (the workshop's, and bot 0
+   colour paints the side panels: signal yellow for you, teal, green and blue for the others. Your bot (the workshop's, and bot 0
    in a fight) also wears your sponsors' colours (SCRAP_VIS.setPaint, PR 8): a panel on each side, a patch on the top. ---- */
-const BOT_TEAM=[0xd97757,0xb48ce8,0x4cc38a,0x7fb3e6];
+const BOT_TEAM=[0xffc21a,0x3fb8af,0x4cc38a,0x7fb3e6];
 const BOT_CACHE=new Map();   // hash -> group; kept to BOT_CACHE_MAX, oldest first out
 const BOT_CACHE_MAX=6;
 function botHash(b,team,paint,liv){return JSON.stringify(b.cfg)+"|"+(team||0)+"|"+V.tier+shellsReady()+"|"+(paint?(paint.side||"")+(paint.top||""):"")+"|"+badgeKey(liv);}
@@ -5553,7 +5570,7 @@ function crowdTex(){const c=document.createElement("canvas");c.width=512;c.heigh
    (vis/props.js kitBuild, the piece "board"); the faces are one-sided, so a board never hides the floor from behind */
 const BOARD={y:0.62,h:0.42,out:0.05,panel:1.68};
 function boardTex(F,lite){const c=document.createElement("canvas"),k=lite?.5:1;c.width=2048*k;c.height=128*k;const g=c.getContext("2d"),LK=arenaLook(F);g.scale(k,k);
-  const name=String((F.arena.def&&F.arena.def.name)||"Scrapline").toUpperCase(),font=px=>`700 ${px}px "Space Grotesk",system-ui,sans-serif`;
+  const name=String((F.arena.def&&F.arena.def.name)||"Scrapline").toUpperCase(),font=px=>`700 ${px}px "Titillium Web",system-ui,sans-serif`;
   const put=(t,cx,w,px,col)=>{g.font=font(px);const m=g.measureText(t).width;if(m>w)g.font=font(Math.floor(px*w/m));g.fillStyle=col;g.textAlign="center";g.textBaseline="middle";g.fillText(t,cx,68);};
   g.fillStyle="#131217";g.fillRect(0,0,2048,128);
   for(const x of [0,1536]){
@@ -5745,8 +5762,8 @@ function arenaPaint(g,lk,A,S,k,px,py,u,lite){const lw=Math.max(1,S/512),m=0.3*4*
 function drillRings(g,F,X,Z,U,lite){const D=F.drill;if(!D)return null;const out=[],C=x=>new THREE.Color(x).convertSRGBToLinear();
   const mk=(x,y,r,col)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r*U*0.8,r*U,lite?20:40),new THREE.MeshBasicMaterial({color:C(col),transparent:true,opacity:0.9,depthWrite:false,fog:false}));
     m.userData.own=true;m.rotation.x=-Math.PI/2;m.position.set(X(x),0.022,Z(y));m.renderOrder=2;g.add(m);return m;};
-  D.steps.forEach((s,i)=>{if(s.go)out.push({i,m:mk(s.go[0],s.go[1],s.r,0xD97757),st:-1});});
-  if(D.zone)out.push({zone:true,m:mk(D.zone[0],D.zone[1],D.zone[2],0xB48CE8)});
+  D.steps.forEach((s,i)=>{if(s.go)out.push({i,m:mk(s.go[0],s.go[1],s.r,0xFFC21A),st:-1});});
+  if(D.zone)out.push({zone:true,m:mk(D.zone[0],D.zone[1],D.zone[2],0x5CC1FF)});
   return out;}
 function drillRingsTick(F){const D=F.drill;if(!D||!AR.rings)return;
   for(const q of AR.rings){if(q.zone)continue;const st=q.i<D.k?0:q.i===D.k?2:1;if(q.st===st)continue;q.st=st;q.m.visible=st>0;q.m.material.opacity=st===2?0.95:0.28;}}
@@ -6497,7 +6514,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.75.0";
+const VERSION="0.1.76.0";
 const SIM=SCRAP_SIM;
 /* nothing from a save may reach the page as markup (0.1.68.3, after PEW 1.76.142.1). A save, a save slot or a backup code can
    come from anyone, and the screens write many of a save's values straight into the page. cleanStr(s) swaps < and > in a
@@ -6808,7 +6825,7 @@ const KIT_LINE={act:3,base:400,repRef:200,seeds:1,skill:0.6};   // one seed a te
 /* ---- state: the scr-save shape (plan section 15). settings belong to this phone and survive loading a slot. ---- */
 const SAVE_V=21;
 function freshSettings(){return{seen:false,theme:"dark",gfx:null,gfxAuto:true,reduce:null,sound:true,tab:"build",buildCls:"beetle",controls:"direct",stick:"point",map2d:false,leftHanded:false,assists:true,effects:"full",tutDone:false,voice:true,comm:true,captions:"muted",dev:false,tips:{},buildView:"3d"};}   // effects, tutDone: PR 9; voice, comm (commentary), captions ("muted": only when sound or voices are off, or "off"): 0.1.16; dev (Dev mode, Settings): 0.1.30; tips ({drive, map}: the first-fight tips already read, app/fight.js ftTips): 0.1.49; buildView ("3d" or "plan": what the view shows on the Build tab, app/build.js bViewSync; a save without it reads as 3d, so no SAVE_V bump): 0.1.62
-function freshTeam(){return{name:"Eckwerkstatt",main:"#D97757",accent:"#2B2B2A",shape:"shield",emblem:"bolt",text:""};}   // the same as LIVERY.team
+function freshTeam(){return{name:"Eckwerkstatt",main:"#FFC21A",accent:"#2B2B2A",shape:"shield",emblem:"bolt",text:""};}   // the same as LIVERY.team
 function freshState(){return{v:SAVE_V,settings:freshSettings(),
   mode:"sandbox",                  // "career" or "sandbox" (0.1.18.0): which garage S.bots is; picked on the home screen and in Settings (setMode, app/career.js)
   parked:{},                      // the other mode's garage, the same shape as bots, swapped in by setMode (0.1.18.0)
@@ -6903,7 +6920,7 @@ const mqLight=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null
 const mqReduce=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):null;
 function applyTheme(){const t=ST().theme||"dark",eff=t==="auto"?(mqLight&&mqLight.matches?"light":"dark"):t;
   document.documentElement.setAttribute("data-theme",eff);
-  const m=document.querySelector("meta[name=theme-color]");if(m)m.content=eff==="light"?"#FAF9F5":"#141413";
+  const m=document.querySelector("meta[name=theme-color]");if(m)m.content=eff==="light"?"#F3F4F2":"#121518";
   try{if(curTab==="bench")bnPlots();}catch(e){}}   // canvases read the palette when drawn (curTab and bnPlots: boot.js, bench.js)   // canvases read the palette when drawn
 function reduced(){const r=ST().reduce;return r==null?!!(mqReduce&&mqReduce.matches):!!r;}
 function applyReduce(){document.documentElement.classList.toggle("reduce",reduced());if(window.SCRAP_VIS)SCRAP_VIS.setRun({reduce:reduced(),fxLow:fxLow()});}
@@ -7397,9 +7414,9 @@ function supLineHtml(thanks){return(SUP_YES?`<span class="llbadge">Longlight Sup
    of the bare Support Longlight link (a Supporter sees that link, data-plain); win: the end-of-fight card after a fight or bout you
    win, at most once a visit (a flag, nothing stored). Fixed strings only: nothing from a save reaches them. */
 const WHY_URL="https://longlight.games/support.html",WHY={
-  title:["Longlight is one person on the prairies. ","Supporters keep the lights on",", and get 6 more games."],
-  menu:["Enjoying this? ","Supporters fund the next update",", plus a little extra in every game."],
-  win:["Nice run! If this game gave you a good break, you can ","back it here","."]};
+  title:["One person builds these out on the prairies. ","Supporters keep the shop open"," and get the games still on the bench."],
+  menu:["","Supporters pay for the next update"," and get a few extras in every game."],
+  win:["Clean win. If it made your break, you can ","chip in for the next one","."]};
 let WHY_WIN=false;
 function whyInner(where,plain){if(SUP_YES||!where)return plain||"";const w=WHY[where];return w?`<span>${w[0]}<u>${w[1]}</u>${w[2]}</span>`:"";}   // one span, so a flex link keeps the sentence in one piece
 function whyLink(where,cls,plain){const h=whyInner(where,plain);
@@ -7883,7 +7900,7 @@ function bArmourMap(){const r=bEval(),A=r.armourMapJ,sel=B.face;
   const w=f=>A[f].id==="none"?1:2+Math.min(8,A[f].prot*10),col=f=>A[f].id==="none"?"var(--crit)":A[f].prot>0.6?"var(--good)":A[f].prot>0.35?"var(--warn)":"var(--crit)";
   const ln=(f,x1,y1,x2,y2)=>`<g class="fc" data-face="${f}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="22"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col(f)}" stroke-width="${w(f)}" stroke-linecap="round"${A[f].id==="none"?' stroke-dasharray="4 4"':""}/>${f===sel?`<line class="sel" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="1.5" transform="${f==="front"?"translate(0,-8)":f==="back"?"translate(0,8)":f==="left"?"translate(-8,0)":"translate(8,0)"}"/>`:""}</g>`;
   return`<svg class="armap" viewBox="0 0 120 150" role="img" aria-label="Armour on each face">
-    <g class="fc" data-face="top"><rect x="22" y="22" width="76" height="106" rx="4" fill="${A.top.id==="none"?"transparent":"var(--card2)"}" stroke="${sel==="top"?"var(--clay)":"var(--rule)"}" stroke-width="${sel==="top"?2:1}"/></g>
+    <g class="fc" data-face="top"><rect x="22" y="22" width="76" height="106" rx="4" fill="${A.top.id==="none"?"transparent":"var(--card2)"}" stroke="${sel==="top"?"var(--acc)":"var(--rule)"}" stroke-width="${sel==="top"?2:1}"/></g>
     <text x="60" y="80" text-anchor="middle" font-size="10" fill="var(--dim)">top</text>
     ${ln("front",22,18,98,18)}${ln("back",22,132,98,132)}${ln("left",18,22,18,128)}${ln("right",102,22,102,128)}
     <text x="60" y="10" text-anchor="middle" font-size="9" fill="var(--dim)">FRONT</text></svg>`;}
@@ -7950,7 +7967,7 @@ function bLayout(){const r=bEval(),c=SIM.CLASSES[bCls()],cfg=draft(),fps=SIM.foo
   const hint=B.sel?`Now tap where the ${(L_LBL[B.sel.replace(/\d$/,"")]||B.sel).toLowerCase()} goes.`:"Tap a part, then tap where it goes (or drag it).";
   return`<div class="lwrap"><div class="lfront">▲ Front</div>
     <div class="lgrid" id="lGrid" style="grid-template-columns:repeat(${W},1fr)">${cells}${parts}<span class="lcom" style="left:${cx}%;top:${cy}%"></span></div>
-    <div class="lkey"><span><i style="background:rgba(226,169,59,.65)"></i>exposed</span><span><i style="background:rgba(226,169,59,.1)"></i>sheltered</span><span><i style="border-radius:50%;background:var(--lilac)"></i>centre of mass</span></div>
+    <div class="lkey"><span><i style="background:rgba(226,169,59,.65)"></i>exposed</span><span><i style="background:rgba(226,169,59,.1)"></i>sheltered</span><span><i style="border-radius:50%;background:var(--read)"></i>centre of mass</span></div>
     <p class="hint" id="lHint">${hint}</p>
     <div class="row" style="width:100%"><button type="button" class="btn sm" data-act="layout-reset">Put everything back</button></div></div>`;}
 /* place the selected part so the tapped cell sits at its middle; pods snap to their side, front weapons to the front row */
@@ -8247,9 +8264,9 @@ const BN_ARIA={dummy:r=>`Damage to each dummy in ${r.S} seconds: ${r.rows.map(q=
 
 /* ---- canvas readouts ---- */
 const BN_KEY={   // the key under a chart: [colour token, words]
-  dummy:r=>[["--lilac",`damage done in ${r.S} s`],["--good","disabled"]],
-  impact:()=>[["--lilac","the plate takes it"],["--warn","parts take damage"],["--crit-t","a part dies"]],
-  endurance:r=>[["--lilac","battery"],["--warn","drive heat"]].concat(r.hasWeapon?[["--crit-t","weapon heat"]]:[]),
+  dummy:r=>[["--read",`damage done in ${r.S} s`],["--good","disabled"]],
+  impact:()=>[["--read","the plate takes it"],["--warn","parts take damage"],["--crit-t","a part dies"]],
+  endurance:r=>[["--read","battery"],["--warn","drive heat"]].concat(r.hasWeapon?[["--crit-t","weapon heat"]]:[]),
   gauge:()=>[["--crit-t","gets under you"],["--good","you get under"],["--warn","too close"]]};
 const bnCol=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||"#888";
 function bnFrame(g,w,h,o){const L=14,R=10,T=10,B=20,X=x=>L+(w-L-R)*x/o.xmax,Y=y=>h-B-(h-T-B)*y/o.ymax;
@@ -8272,28 +8289,28 @@ function bnBars(g,w,h,p,rows,max){   // rows: [{label, parts:[{v, col}], mark, m
     if(r.mark!=null&&p>=1){g.fillStyle=r.markCol||bnCol("--crit-t");g.fillRect(L+(w-L-R)*Math.min(1,r.mark)-1.5,yc-bh/2-3,3,bh+6);}});}
 const BN_PLOT={
   dummy:(g,w,h,p,r)=>{const mx=Math.max(0.25,...r.rows.map(q=>q.share))*1.1,lab={ply:"Ply",alu:"Alu",steel:"Brick"};
-    bnBars(g,w,h,p,r.rows.map(q=>({label:lab[q.id]||q.id,parts:[{v:Math.max(q.share>0?0.01:0,q.share/mx),col:bnCol("--lilac")}],mark:q.outT!=null?q.share/mx:null,markCol:bnCol("--good")})),1);},
+    bnBars(g,w,h,p,r.rows.map(q=>({label:lab[q.id]||q.id,parts:[{v:Math.max(q.share>0?0.01:0,q.share/mx),col:bnCol("--read")}],mark:q.outT!=null?q.share/mx:null,markCol:bnCol("--good")})),1);},
   drive:(g,w,h,p,r)=>{const tr=r.trace,xm=tr.length?tr[tr.length-1][0]:1,ym=Math.max(r.predicted,r.topSpeed,0.1)*1.15,F=bnFrame(g,w,h,{xmax:xm||1,ymax:ym,ytop:bn1(ym)+" m/s",xr:bn1(xm)+" s"});
-    bnHline(g,F,r.predicted,bnCol("--dim"),"predicted",w);bnLine(g,F,tr.map(q=>[q[0],q[1]]),p,bnCol("--lilac"));},
+    bnHline(g,F,r.predicted,bnCol("--dim"),"predicted",w);bnLine(g,F,tr.map(q=>[q[0],q[1]]),p,bnCol("--read"));},
   weapon:(g,w,h,p,r)=>{
     if(r.kind==="spin"){const tr=r.trace,xm=tr[tr.length-1][0]||1,F=bnFrame(g,w,h,{xmax:xm,ymax:1.1,ytop:bn0(r.rpm*1.1/1000)+"k rpm",xr:bn1(xm)+" s"});
       bnHline(g,F,0.9,bnCol("--dim"),"90%",w);if(isFinite(r.predicted)&&r.predicted>0&&r.predicted<xm)bnVline(g,F,r.predicted,bnCol("--muted"),"calc",h);
-      bnLine(g,F,tr,p,bnCol("--lilac"));return;}
+      bnLine(g,F,tr,p,bnCol("--read"));return;}
     if(r.kind==="flip"&&r.trace.length){const tr=r.trace,xm=tr[tr.length-1][0]||1,ym=Math.max(...tr.map(q=>q[1]),0.05)*1.15,F=bnFrame(g,w,h,{xmax:xm,ymax:ym,ytop:bn1(ym)+" m",xr:bn1(xm)+" s",xl:`a ${bn1(r.rows[2].kg)} kg bot`});
-      bnLine(g,F,tr,p,bnCol("--lilac"));return;}
+      bnLine(g,F,tr,p,bnCol("--read"));return;}
     if(r.kind==="flip"||r.kind==="lift"){const mx=Math.max(...r.rows.map(q=>q.heightM),0.01);
-      bnBars(g,w,h,p,r.rows.map(q=>({label:bn1(q.kg)+" kg",parts:[{v:q.heightM/mx,col:bnCol("--lilac")}],mark:q.lifts?null:0.02})),1);return;}
+      bnBars(g,w,h,p,r.rows.map(q=>({label:bn1(q.kg)+" kg",parts:[{v:q.heightM/mx,col:bnCol("--read")}],mark:q.lifts?null:0.02})),1);return;}
     const M=SIM.classMult(bCls()),ref=SIM.BENCH.threatJ*M.mass,mx=Math.max(r.hitJ,ref)*1.2;
-    bnBars(g,w,h,p,[{label:"yours",parts:[{v:r.hitJ/mx,col:bnCol("--lilac")}]},{label:"spinner",parts:[{v:ref/mx,col:bnCol("--dim")}]}],1);},
+    bnBars(g,w,h,p,[{label:"yours",parts:[{v:r.hitJ/mx,col:bnCol("--read")}]},{label:"spinner",parts:[{v:ref/mx,col:bnCol("--dim")}]}],1);},
   impact:(g,w,h,p,r)=>{const M=SIM.classMult(bCls()),lo=SIM.BENCH.impactStartJ*M.mass,lg=v=>v<=0?0:Math.max(0,Math.log(v/lo)/Math.log(r.maxJ/lo));
     bnBars(g,w,h,p,["front","back","left","right","top"].map(f=>{const x=r.faces[f];
-      return{label:FACE_LBL[f],bold:f===r.weakest,parts:[{v:lg(x.plateJ||0),col:bnCol("--lilac")},{v:x.failJ!=null?lg(x.failJ):1,col:bnCol("--warn")}],mark:x.failJ!=null?lg(x.failJ):null};}),1);},
+      return{label:FACE_LBL[f],bold:f===r.weakest,parts:[{v:lg(x.plateJ||0),col:bnCol("--read")},{v:x.failJ!=null?lg(x.failJ):1,col:bnCol("--warn")}],mark:x.failJ!=null?lg(x.failJ):null};}),1);},
   gauge:(g,w,h,p,r)=>{const ym=Math.max(r.edgeMm,...r.rows.map(q=>q.mm))*1.25,F=bnFrame(g,w,h,{xmax:r.rows.length,ymax:ym,ytop:bn1(ym)+" mm",xr:"",xl:""}),bw=(F.X(1)-F.X(0))*0.55;
     r.rows.forEach((q,i)=>{const x=F.X(i+0.5),y0=F.Y(0),y1=F.Y(q.mm*p);g.fillStyle=q.under?bnCol("--crit-t"):q.youUnder?bnCol("--good"):bnCol("--warn");g.fillRect(x-bw/2,y1,bw,y0-y1);
       g.fillStyle=bnCol("--muted");g.textAlign="center";g.textBaseline="top";g.fillText(bn1(q.mm),x,h-F.B+4);});
     bnHline(g,F,r.edgeMm,bnCol("--ink"),"your edge",w,true);},
   endurance:(g,w,h,p,r)=>{const tr=r.trace,xm=r.ranS||1,F=bnFrame(g,w,h,{xmax:xm,ymax:1.15,ytop:"100%",xr:bn0(xm)+" s"});
-    bnHline(g,F,1,bnCol("--dim"),"derates",w);bnLine(g,F,tr.map(q=>[q[0],q[1]]),p,bnCol("--lilac"));bnLine(g,F,tr.map(q=>[q[0],Math.min(1.15,q[2])]),p,bnCol("--warn"),1.5);
+    bnHline(g,F,1,bnCol("--dim"),"derates",w);bnLine(g,F,tr.map(q=>[q[0],q[1]]),p,bnCol("--read"));bnLine(g,F,tr.map(q=>[q[0],Math.min(1.15,q[2])]),p,bnCol("--warn"),1.5);
     if(r.hasWeapon)bnLine(g,F,tr.map(q=>[q[0],Math.min(1.15,q[3])]),p,bnCol("--crit-t"),1.5);},
   drop:(g,w,h,p,r)=>{const worst=l=>l.reduce((a,q)=>Math.max(a,q.frac!=null?q.frac:q.destroyed?1:0),0),b=bnBuild(bBot().cfg).b;
     const invFrac=r.inverted.parts.length?Math.max(...r.inverted.parts.map(q=>{const pp=b.parts.find(x=>x.key===q.key);return pp?q.dmg/pp.hpJ:0;})):0;
@@ -8472,7 +8489,7 @@ function dvCol(o){const L=o.livery,hex=/^#[0-9a-f]{6}$/i;if(!L||!hex.test(L.main
   const v=parseInt(L.main.slice(1),16),y=(0.3*(v>>16)+0.59*(v>>8&255)+0.11*(v&255))/255;return y<0.28?L.accent:L.main;}
 const DV_COL={floor:"#1A1917",grid:"#262421",wall:"#6B665D",text:"#E8E5DE",dim:"#9B978E",zone:"#E2A93B",hit:"#FFE3A6",land:"#9B978E",
   haz:"#8A7A55",hazOn:"rgba(226,169,59,.55)",
-  bots:["#D97757","#B48CE8","#4CC38A","#7FB3E6"]};
+  bots:["#FFC21A","#5CC1FF","#4CC38A","#7FB3E6"]};
 const DEBUGVIEW={
   draw(cv,F,flashes,now){if(!cv||!F)return;const dpr=Math.min(window.devicePixelRatio||1,2),w=cv.clientWidth|0;if(!w)return;
     if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(w*dpr);}
@@ -8487,19 +8504,19 @@ const DEBUGVIEW={
       if(open){g.fillStyle="#050505";g.fillRect(x,y,pw,ph);}
       const pulse=open&&!red?0.5+0.5*Math.sin((now||0)/220):1;
       g.strokeStyle=open?`rgb(${226},${Math.round(169-110*pulse)},${Math.round(59-10*pulse)})`:DV_COL.haz;g.lineWidth=(open?3:1.5)*dpr;g.setLineDash(open?[]:[5*dpr,4*dpr]);g.strokeRect(x,y,pw,ph);g.setLineDash([]);
-      const fs=Math.max(9,Math.min(14,Math.min(pw,ph)/dpr*0.35));g.font=`700 ${fs*dpr}px "Space Grotesk",system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";
+      const fs=Math.max(9,Math.min(14,Math.min(pw,ph)/dpr*0.35));g.font=`700 ${fs*dpr}px "Titillium Web",system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";
       g.fillStyle=open?"#F2B46A":"rgba(226,169,59,.55)";g.fillText("PIT",x+pw/2,y+ph/2);g.textAlign="left";g.textBaseline="alphabetic";}
     F.arena.haz.forEach((h,i)=>{const on=F.hz&&F.t<F.hz[i].until;g.strokeStyle=DV_COL.haz;g.fillStyle=on?DV_COL.hazOn:"rgba(226,169,59,.12)";g.lineWidth=1.5*dpr;
       if(h.type==="spinner"){g.beginPath();g.arc(X(h.at[0]),Y(h.at[1]),h.rM*s,0,Math.PI*2);g.fill();g.stroke();}
       else{const r=h.rect;g.fillRect(X(r[0]),Y(r[3]),(r[2]-r[0])*s,(r[3]-r[1])*s);g.strokeRect(X(r[0]),Y(r[3]),(r[2]-r[0])*s,(r[3]-r[1])*s);}});
     /* a drill's rings (0.1.47): the one you're on in clay, the ones to come faint; a hold drill's ring in lilac */
-    if(F.drill){const D=F.drill;g.lineWidth=2.5*dpr;D.steps.forEach((q,i)=>{if(!q.go||i<D.k)return;g.globalAlpha=i===D.k?1:0.35;g.strokeStyle="#D97757";g.beginPath();g.arc(X(q.go[0]),Y(q.go[1]),q.r*s,0,Math.PI*2);g.stroke();});g.globalAlpha=1;
-      if(D.zone){g.strokeStyle="#B48CE8";g.beginPath();g.arc(X(D.zone[0]),Y(D.zone[1]),D.zone[2]*s,0,Math.PI*2);g.stroke();}}
+    if(F.drill){const D=F.drill;g.lineWidth=2.5*dpr;D.steps.forEach((q,i)=>{if(!q.go||i<D.k)return;g.globalAlpha=i===D.k?1:0.35;g.strokeStyle="#FFC21A";g.beginPath();g.arc(X(q.go[0]),Y(q.go[1]),q.r*s,0,Math.PI*2);g.stroke();});g.globalAlpha=1;
+      if(D.zone){g.strokeStyle="#5CC1FF";g.beginPath();g.arc(X(D.zone[0]),Y(D.zone[1]),D.zone[2]*s,0,Math.PI*2);g.stroke();}}
     g.strokeStyle=DV_COL.wall;g.lineWidth=3*dpr;g.strokeRect(X(-H),Y(H),2*H*s,2*H*s);
     const font=px=>`${px*dpr}px "JetBrains Mono",ui-monospace,monospace`;
     const placed=[];
     /* 0.1.55: a lilac ring round the bot you drive, so you find yourself at a glance */
-    {const me=F.bots[0];if(typeof FT!=="undefined"&&FT.you&&me&&!me.out){g.strokeStyle="#B48CE8";g.lineWidth=2.5*dpr;g.beginPath();g.arc(X(me.x),Y(me.y),Math.max(me.rad*1.35*s,9*dpr),0,Math.PI*2);g.stroke();}}
+    {const me=F.bots[0];if(typeof FT!=="undefined"&&FT.you&&me&&!me.out){g.strokeStyle="#5CC1FF";g.lineWidth=2.5*dpr;g.beginPath();g.arc(X(me.x),Y(me.y),Math.max(me.rad*1.35*s,9*dpr),0,Math.PI*2);g.stroke();}}
     for(const o of F.bots){if(o.out==="pit")continue;const col=dvCol(o),lift=o.z*s*0.6,grow=1+Math.min(o.z,1)*0.35;
       const at=(lx,ly)=>{const p=toW(o,lx*grow,ly*grow);return[X(p[0]),Y(p[1])-lift];};
       /* shadow in the air */
@@ -9144,8 +9161,8 @@ function ftMap(cv,o,states){if(!cv)return;const W=cv.width,g=cv.getContext("2d")
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     for(const q of p.cells){const a=X(cx(q[0])-cell/2)+gap,bb=Y(cy(q[1])+cell/2)+gap,sz=cell*s-2*gap;g.fillRect(a,bb,sz,sz);x0=Math.min(x0,a);y0=Math.min(y0,bb);x1=Math.max(x1,a+sz);y1=Math.max(y1,bb+sz);}
     g.globalAlpha=1;
-    if(st==="destroyed"){g.strokeStyle="#141413";g.lineWidth=Math.max(1.5,W/40);g.beginPath();g.moveTo(x0+2,y0+2);g.lineTo(x1-2,y1-2);g.moveTo(x1-2,y0+2);g.lineTo(x0+2,y1-2);g.stroke();}
-    const lab={weapon:"W",battery:"B",electronics:"E"}[p.slot];if(lab&&Math.min(x1-x0,y1-y0)>=W/9){g.fillStyle="#141413";g.font=`700 ${Math.round(Math.min(x1-x0,y1-y0)*0.6)}px ${FT.font||(FT.font=getComputedStyle(document.documentElement).getPropertyValue("--font")||"sans-serif")}`;g.textAlign="center";g.textBaseline="middle";g.fillText(lab,(x0+x1)/2,(y0+y1)/2+1);}}
+    if(st==="destroyed"){g.strokeStyle="#121518";g.lineWidth=Math.max(1.5,W/40);g.beginPath();g.moveTo(x0+2,y0+2);g.lineTo(x1-2,y1-2);g.moveTo(x1-2,y0+2);g.lineTo(x0+2,y1-2);g.stroke();}
+    const lab={weapon:"W",battery:"B",electronics:"E"}[p.slot];if(lab&&Math.min(x1-x0,y1-y0)>=W/9){g.fillStyle="#121518";g.font=`700 ${Math.round(Math.min(x1-x0,y1-y0)*0.6)}px ${FT.font||(FT.font=getComputedStyle(document.documentElement).getPropertyValue("--font")||"sans-serif")}`;g.textAlign="center";g.textBaseline="middle";g.fillText(lab,(x0+x1)/2,(y0+y1)/2+1);}}
   /* the armour, one stroke per edge of the outline, coloured by the face it belongs to */
   g.lineCap="round";g.lineWidth=lw;
   /* each edge's outward normal (away from the middle, whichever way the outline winds) picks its face */
@@ -9156,7 +9173,7 @@ function ftMap(cv,o,states){if(!cv)return;const W=cv.width,g=cv.getContext("2d")
   /* the wheels */
   const tw=cell*0.46,tl=cell*0.82;
   for(const p of b.parts){if(p.slot!=="wheels"||!p.pos)continue;const st=states[p.key]||"intact",x=X(p.pos[0]),y=Y(p.pos[1]);
-    g.fillStyle=FT_MC[st];g.strokeStyle="#141413";g.lineWidth=Math.max(1,W/100);g.beginPath();if(g.roundRect)g.roundRect(x-tw*s/2,y-tl*s/2,tw*s,tl*s,tw*s*0.35);else g.rect(x-tw*s/2,y-tl*s/2,tw*s,tl*s);g.fill();g.stroke();
+    g.fillStyle=FT_MC[st];g.strokeStyle="#121518";g.lineWidth=Math.max(1,W/100);g.beginPath();if(g.roundRect)g.roundRect(x-tw*s/2,y-tl*s/2,tw*s,tl*s,tw*s*0.35);else g.rect(x-tw*s/2,y-tl*s/2,tw*s,tl*s);g.fill();g.stroke();
     if(st==="destroyed"){g.beginPath();g.moveTo(x-tw*s/2,y-tl*s/2);g.lineTo(x+tw*s/2,y+tl*s/2);g.stroke();}}
 }
 function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reason!=="stopped")ftEndSfx(F);rlClipEnd();return;}ftEndSfx(F);CONTROLS.unmount();if(!FT.rp)buzz([20,40,20]);
@@ -9340,7 +9357,7 @@ function ftMatchHtml(cls){const bot=S.bots[cls];if(!bot||!bot.cfg)return"";
   const o=ftOpp(cls),mine=lvMine(),mb=bnBuild(bot.cfg).b,tb=SIM.evalBuild(o.cfg),met=metGet(cls,metOppId(o)),done=bnDone(bot);
   const wp=cfg=>SIM.part("weapon",cfg.weapon),g=b=>Math.round(b.totalG).toLocaleString("en-GB")+" g";
   const corner=(L,name,team,cfg,b,extra,r)=>`<div class="mc${r?" r":""}">${L?lvBadge(L,36,"in"):""}<b>${esc(name)}</b>${team?`<small>${esc(team)}</small>`:""}<small>${esc(wp(cfg).name)}${extra?" · "+extra:""}</small><span class="readout">${g(b)}</span></div>`;
-  const colA=mine.main||"var(--clay)",colB=o.livery&&o.livery.main?o.livery.main:"var(--dim)";
+  const colA=mine.main||"var(--acc)",colB=o.livery&&o.livery.main?o.livery.main:"var(--dim)";
   const rows=MATCH_ROWS.map(([id,label,get,fmt])=>{
     let a,at,tag=false;
     if(id==="hit"){a=get(mb);at=a==null?MATCH_NONE.hit(mb):fmt(a);}
@@ -9749,13 +9766,13 @@ function rpHtml(F){const me=F.bots[0],c=rpCauses(F),h=rpHint(F),N=rpNotes(F,c,h)
 function rpDraw(F){const cv=$("rpSil");if(!cv||!F)return;const me=F.bots[0],s=SIM.partStates(me.b,me.st);if(me.flags.bent&&s.weapon==="intact")s.weapon="damaged";
   const w=Math.max(160,cv.clientWidth||300),H=216,d=Math.min(2,window.devicePixelRatio||1),Wq=156,g=cv.getContext("2d");cv.width=Math.round(w*d);cv.height=H*d;g.setTransform(d,0,0,d,0,0);
   const q=ftSil(cv,me,s,Wq,(w-Wq)/2,(H-Wq)/2);
-  g.font="600 11px 'Space Grotesk',system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillStyle="#ABA79E";g.fillText("FRONT",w/2,10);g.fillText("BACK",w/2,H-9);
+  g.font="600 11px 'Titillium Web',system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillStyle="#A2AAB1";g.fillText("FRONT",w/2,10);g.fillText("BACK",w/2,H-9);
   const put=[];RP_MARKS.forEach((a,i)=>{if(!a)return;let x=q.cx,y=q.cy;
     if(a.face){const f=a.face,o=12;x+=f==="left"?-q.hw-o:f==="right"?q.hw+o:0;y+=f==="front"?-q.hl-o:f==="back"?q.hl+o:0;}   // just outside the face, so the plate's colour still shows
     else{const p=me.b.parts.find(z=>z.key===a.part);if(p&&p.pos){x+=p.pos[0]*q.s;y-=p.pos[1]*q.s;}}
     while(put.some(z=>Math.hypot(z[0]-x,z[1]-y)<22))x+=24;put.push([x,y]);
-    g.beginPath();g.arc(x,y,11,0,7);g.fillStyle="#D97757";g.fill();g.lineWidth=2;g.strokeStyle="#141413";g.stroke();
-    g.fillStyle="#141413";g.font="700 13px 'Space Grotesk',system-ui,sans-serif";g.fillText(String(i+1),x,y+0.5);});}
+    g.beginPath();g.arc(x,y,11,0,7);g.fillStyle="#FFC21A";g.fill();g.lineWidth=2;g.strokeStyle="#121518";g.stroke();
+    g.fillStyle="#121518";g.font="700 13px 'Titillium Web',system-ui,sans-serif";g.fillText(String(i+1),x,y+0.5);});}
 window.addEventListener("resize",()=>{if($("rpSil")&&typeof ftShown==="function"&&ftShown())rpDraw(ftShown());});
 /* ===================== app/daily.js: THE DAILY CHALLENGE and REPLAY CODES (0.1.20.0) =====================
    Daily challenge (Kelbo: bring your own bot). The date (the phone's own, local) picks a class, an opponent in it and an
@@ -10986,13 +11003,13 @@ function tmClick(e){const x=e.target.closest&&e.target.closest("[data-tm]");if(!
    Longlight Supporters (app/supporter.js) also get the Sun emblem and the Gold and Chrome colours: looks only.
    The team lives in S.team (inside scr-save, SAVE_V 11); the names never reach the sim's maths. ---- */
 const LIVERY={
-  cols:[["clay","#D97757","Clay"],["sand","#E8C547","Sand"],["rose","#E87FB4","Rose"],["wine","#8E3B5A","Wine"],["lilac","#B48CE8","Lilac"],["violet","#6A33AD","Violet"],["navy","#2F4A80","Navy"],
+  cols:[["signal","#FFC21A","Signal"],["clay","#D97757","Clay"],["sand","#E8C547","Sand"],["rose","#E87FB4","Rose"],["wine","#8E3B5A","Wine"],["lilac","#B48CE8","Lilac"],["violet","#6A33AD","Violet"],["navy","#2F4A80","Navy"],
     ["sky","#7FB3E6","Sky"],["teal","#3FB8AF","Teal"],["green","#4CC38A","Green"],["forest","#2E6B45","Forest"],["steel","#9AA3AD","Steel"],["bone","#EDEBE6","Bone"],["coal","#2B2B2A","Coal"],
     ["gold","#C9A44C","Gold",1],["chrome","#C3C9D1","Chrome",1]],   // 1: a Longlight Supporter colour, metallic on the bot (LV_METAL in vis/bot.js)
   shapes:{shield:"Shield",round:"Round",hex:"Hex",diamond:"Diamond",gear:"Gear",square:"Square"},
   emblems:{bolt:"Bolt",saw:"Saw",wrench:"Wrench",hammer:"Hammer",skull:"Skull",crown:"Crown",flame:"Flame",star:"Star",claw:"Claw",ibex:"Ibex",wolf:"Wolf",eagle:"Eagle",bull:"Bull",scorpion:"Scorpion",wasp:"Wasp",shark:"Shark",rhino:"Rhino",cobra:"Cobra",fist:"Fist",piston:"Piston",anvil:"Anvil",sun:"Sun",none:"None"},
   supporter:{sun:1},   // Longlight Supporter extras (8 December 2026): on offer only to Supporters; a team already wearing one keeps it
-  team:{name:"Eckwerkstatt",main:"#D97757",accent:"#2B2B2A",shape:"shield",emblem:"bolt",text:""},   // "corner workshop": where the career starts
+  team:{name:"Eckwerkstatt",main:"#FFC21A",accent:"#2B2B2A",shape:"shield",emblem:"bolt",text:""},   // "corner workshop": where the career starts
   names:{ant:"Tack",beetle:"Splinter",hobby:"Crowbar",feather:"Anvil",heavy:"Foundry"},
   maxName:24,maxText:3,
   near:70};   // two main colours closer than this (RGB distance) clash in a fight
@@ -11402,12 +11419,12 @@ async function phoSave(c,fn,title,share){
 const phoSlug=s=>String(s||"bot").toLowerCase().normalize("NFKD").replace(/[^\w]+/g,"-").replace(/^-+|-+$/g,"").slice(0,32)||"bot";
 
 /* ---- drawing the cards (always the dark palette: a picture has no theme) ---- */
-const CARD={W:1080,H:1350,pad:64,bg:"#141413",panel:"#1F1E1B",rule:"#34322D",ink:"#F2EFE8",muted:"#ABA79E",clay:"#D97757",lilac:"#B48CE8",
-  f:'"Space Grotesk",-apple-system,"Segoe UI",sans-serif',m:'"JetBrains Mono",ui-monospace,Menlo,monospace'};
+const CARD={W:1080,H:1350,pad:64,bg:"#121518",panel:"#1D2226",rule:"#343B42",ink:"#ECEFF1",muted:"#A2AAB1",acc:"#FFC21A",read:"#5CC1FF",
+  f:'"Titillium Web",-apple-system,"Segoe UI",sans-serif',m:'"JetBrains Mono",ui-monospace,Menlo,monospace'};
 async function cardFonts(){try{if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load(`700 64px ${CARD.f}`),document.fonts.load(`500 30px ${CARD.m}`)]);}catch(e){}}
 function cardBase(){const c=document.createElement("canvas");c.width=CARD.W;c.height=CARD.H;const g=c.getContext("2d");
-  g.fillStyle=CARD.bg;g.fillRect(0,0,CARD.W,CARD.H);g.strokeStyle=CARD.clay;g.lineWidth=4;g.strokeRect(18,18,CARD.W-36,CARD.H-36);
-  g.textBaseline="alphabetic";g.fillStyle=CARD.clay;g.font=`700 30px ${CARD.f}`;cardSpaced(g,"SCRAPLINE",CARD.pad,96,6);
+  g.fillStyle=CARD.bg;g.fillRect(0,0,CARD.W,CARD.H);g.strokeStyle=CARD.acc;g.lineWidth=4;g.strokeRect(18,18,CARD.W-36,CARD.H-36);
+  g.textBaseline="alphabetic";g.fillStyle=CARD.acc;g.font=`700 30px ${CARD.f}`;cardSpaced(g,"SCRAPLINE",CARD.pad,96,6);
   g.fillStyle=CARD.muted;g.font=`500 24px ${CARD.m}`;g.textAlign="center";g.fillText(`© ${new Date().getFullYear()} Kelbo / Longlight Interactive · scrapline.longlight.games`,CARD.W/2,CARD.H-52);g.textAlign="left";
   return{c,g};}
 function cardSpaced(g,s,x,y,sp){for(const ch of s){g.fillText(ch,x,y);x+=g.measureText(ch).width+sp;}}
@@ -11436,7 +11453,7 @@ async function bcDraw(name){await cardFonts();const cfg=bcCfg(),b=bEv(cfg),{c,g}
   /* the name and the weapon */
   const wp=SIM.part("weapon",cfg.weapon),wn=cfg.weapon==="none"?"No weapon":wp?wp.name:cfg.weapon;
   g.fillStyle=CARD.ink;cardFit(g,name,P,py+ph+96,CARD.W-2*P,72,700);
-  g.fillStyle=CARD.lilac;cardFit(g,wn+(cfg.disc&&cfg.disc.name?` · “${cfg.disc.name}” disc`:""),P,py+ph+146,CARD.W-2*P,34,500);
+  g.fillStyle=CARD.read;cardFit(g,wn+(cfg.disc&&cfg.disc.name?` · “${cfg.disc.name}” disc`:""),P,py+ph+146,CARD.W-2*P,34,500);
   /* the numbers, two columns of three */
   const cells=[["Weight",`${fmtG(b.totalG)} of ${fmtG(b.limitG)}`],["Top speed",`${b.driveSpeed.toFixed(1)} m/s`],["Weapon",b.weapon&&b.weapon.energyJ?`${Math.round(b.weapon.energyJ)} J`:"none"],
     ["Weakest side",FACE_LBL[b.weakestFace]||"—"],["Runs for",isFinite(b.runtimeS)?`${Math.floor(b.runtimeS/60)} min ${Math.round(b.runtimeS%60)} s`:"all fight"],["Record",bcRecord(cfg.cls)]];
@@ -11476,12 +11493,12 @@ async function tpDraw(t){await cardFonts();const{c,g}=cardBase(),P=CARD.pad,gold
   g.beginPath();g.arc(cx-190,top+120,70,Math.PI*0.5,Math.PI*1.5);g.stroke();g.beginPath();g.arc(cx+190,top+120,70,-Math.PI*0.5,Math.PI*0.5);g.stroke();
   g.beginPath();g.moveTo(cx-200,top);g.lineTo(cx+200,top);g.bezierCurveTo(cx+200,top+260,cx+90,top+330,cx+30,top+350);g.lineTo(cx-30,top+350);g.bezierCurveTo(cx-90,top+330,cx-200,top+260,cx-200,top);g.fill();
   g.fillRect(cx-26,top+340,52,110);g.fillRect(cx-110,top+440,220,34);
-  g.fillStyle="#2A2925";g.fillRect(cx-170,top+474,340,96);g.fillStyle=gr;g.fillRect(cx-120,top+500,240,44);
-  g.fillStyle="#141413";g.font=`700 26px ${CARD.m}`;g.fillText(String(t.y),cx,top+532);
+  g.fillStyle="#272D33";g.fillRect(cx-170,top+474,340,96);g.fillStyle=gr;g.fillRect(cx-120,top+500,240,44);
+  g.fillStyle="#121518";g.font=`700 26px ${CARD.m}`;g.fillText(String(t.y),cx,top+532);
   /* the words */
   g.fillStyle=CARD.ink;cardFit(g,t.name,cx,890,CARD.W-2*P,66,700);   // centred: textAlign is still "center"
   const ven=t.venue&&WORLD.venues[t.venue]?WORLD.venues[t.venue].name:null,act=TIME.acts[t.act]?TIME.acts[t.act].name:"";
-  g.fillStyle=CARD.lilac;cardFit(g,t.k==="promo"?`The end of the ${t.y} season`:`${ven?ven.replace(/^the /,"The ")+" · ":""}${t.y}, week ${t.w}`,cx,950,CARD.W-2*P,34,500);
+  g.fillStyle=CARD.read;cardFit(g,t.k==="promo"?`The end of the ${t.y} season`:`${ven?ven.replace(/^the /,"The ")+" · ":""}${t.y}, week ${t.w}`,cx,950,CARD.W-2*P,34,500);
   g.fillStyle=CARD.muted;
   cardFit(g,t.k==="promo"?`Into the ${act} act`:`${t.cls?SIM.CLASSES[t.cls].name:""}${t.wpn?" · with a "+t.wpn.toLowerCase():""}`,cx,1010,CARD.W-2*P,30,500);
   if(t.k!=="promo")cardFit(g,`${act} act · ${t.k==="title"?"champions":"winners"}`,cx,1060,CARD.W-2*P,30,500);

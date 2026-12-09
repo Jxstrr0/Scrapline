@@ -49,7 +49,7 @@ function badgeDraw(x,L,cx,cy,r,halo){x.save();x.translate(cx,cy);x.scale(r,r);x.
     x.restore();}
   if(txt){const big=!em,fs=big?(txt.length>2?0.62:txt.length>1?0.78:1.0):0.34;
     x.save();x.translate(0,big?0.04:0.5);x.scale(1/r,1/r);   /* text in real pixels: canvases round tiny font sizes */
-    x.font=`700 ${Math.max(4,fs*r).toFixed(1)}px "Space Grotesk", sans-serif`;x.textAlign="center";x.textBaseline="middle";
+    x.font=`700 ${Math.max(4,fs*r).toFixed(1)}px "Titillium Web", sans-serif`;x.textAlign="center";x.textBaseline="middle";
     const w=x.measureText(txt).width/r,k=Math.min(1,(big?1.4:1.1)/Math.max(w,0.01));x.scale(k,1);
     x.lineWidth=0.08*r;x.strokeStyle="rgba(10,10,10,0.55)";x.strokeText(txt,0,0);x.fillStyle=L.accent;x.fillText(txt,0,0);x.restore();}
   x.restore();}

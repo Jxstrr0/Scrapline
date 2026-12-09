@@ -2,12 +2,12 @@
 /* Scrapline: render the PWA icons into icons/ (192, 512, 512 maskable, 180 apple-touch).
  * Needs Playwright (preinstalled in Claude Code cloud sessions; elsewhere npm i -g playwright and
  * NODE_PATH=$(npm root -g) node tools/make-icons.js). Output is committed; re-run only to change the mark.
- * The mark: a horizontal spinner disc seen from above, two teeth on the rim, a hub and four bolt holes, clay on the
- * Longlight base (#D97757 on #141413). Placeholder art until Kelbo draws a real one. */
+ * The mark: a horizontal spinner disc seen from above, two teeth on the rim, a hub and four bolt holes, signal yellow on
+ * anthracite (#FFC21A on #121518, the game's own colours since 0.1.76.0). Placeholder art until Kelbo draws a real one. */
 "use strict";
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
 const OUT = path.join(__dirname, "..", "icons");
-const CLAY = "#D97757", BASE = "#141413";
+const CLAY = "#FFC21A", BASE = "#121518";   // CLAY: the mark colour (the name is older than the colour)
 /* 100x100 artboard. s = mark scale about the centre (the maskable icon keeps the mark inside the inner 80% safe zone) */
 function disc() {
   const R = 34, P = (r, a) => [50 + r * Math.cos(a), 50 + r * Math.sin(a)], f = q => q[0].toFixed(2) + " " + q[1].toFixed(2);

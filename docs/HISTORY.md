@@ -349,3 +349,12 @@ The play-tester sat through the intro thinking the fight had hung (the label was
 - **Bodge is explained**, in one line under the kit: "A swap makes the part new. A bodge is a quick patch to half strength." The kit line uses the same names as the buttons ("Wheel swap ×2 · Bodge ×2").
 - Every tier, both themes. No sim change, no save change.
 
+
+## 0.1.76.0: its own look and words (Kelbo, 9 December 2026)
+
+- **Arena steel.** The interface leaves the Longlight studio colours: anthracite steel, signal yellow from the arena's safety lines as the accent, arc-weld blue for readouts, orange for worn parts. Light theme: pale steel with dark ochre text and dark gold selection edges. Titillium Web replaces Space Grotesk.
+- **Studio colours on studio pieces only.** Clay and purple stay on the Supporter badge, the Passport button, the Support link and the Supporter arena board.
+- **The bot and the icon.** A new career's team paints in signal yellow (old saves keep theirs; Clay is still in the colour list). The icons are yellow on anthracite.
+- **Start screen.** Same shared order. Heavy capitals over hazard tape, Continue a yellow plate edged with hazard tape, the extras riveted steel plates, Saves · Settings · Help one steel strip, and the sign-in link in Settings only.
+- **Words.** A shorter pitch and hint, the Shop's empty line, and the why-support lines in the shop's voice.
+- No sim change, no save change.
