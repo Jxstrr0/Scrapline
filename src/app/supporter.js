@@ -17,7 +17,8 @@
 const SUP_ME="https://account.longlight.games/api/me",SUP_SIGN="https://longlight.games/account.html",SUP_KEY="scr-supporter",
   SUP_KEEP=60*24*3600*1000,SUP_WAIT=6000,SUP_AGAIN=30000;   // a yes lasts 60 days signed out; a slow check gives up after 6 s; re-check at most every 30 s
 const SUP_SUBS=new Set();
-function supRead(){try{const v=JSON.parse(localStorage.getItem(SUP_KEY)||"null"),now=Date.now();
+function supRead(){if(ON_ITCH)return false;   // the check never runs on itch, so a stored yes there was put in by something else
+  try{const v=JSON.parse(localStorage.getItem(SUP_KEY)||"null"),now=Date.now();
   return!!v&&v.yes===true&&typeof v.at==="number"&&now-v.at<SUP_KEEP&&v.at<=now+60000;}catch(e){return false;}}
 let SUP_YES=supRead(),SUP_LAST=0;
 function supSet(now){try{if(now)localStorage.setItem(SUP_KEY,JSON.stringify({yes:true,at:Date.now()}));else localStorage.removeItem(SUP_KEY);}catch(e){}   // storage full or blocked: this visit only
