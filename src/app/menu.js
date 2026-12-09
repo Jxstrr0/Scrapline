@@ -22,7 +22,7 @@ function mSavesCard(){const c=clState();
   return`<div class="card msaves"><div class="mhd"><h3>Saves</h3>${mBadge()}</div>
 <button type="button" class="mrow" data-msv="phone"><span><b>On this phone</b><small>${esc(mPhoneNote())}</small></span>${mChev}</button>
 <button type="button" class="mrow" data-msv="code"><span><b>Backup code</b><small>${mCodeNote()}</small></span>${mChev}</button>
-<button type="button" class="mrow" data-msv="cloud"><span><b>Cloud backup</b><small class="${c.on?"ok":"worn"}">${c.on?esc(clStatus()):"Off · keeps a free copy online"}</small></span>${mChev}</button></div>`;}
+<button type="button" class="mrow" data-msv="cloud"><span><b>Cloud backup</b>${CL_ITCH?"<small>Restore only on itch.io</small>":`<small class="${c.on?"ok":"worn"}">${c.on?esc(clStatus()):"Off · keeps a free copy online"}</small>`}</span>${mChev}</button></div>`;}
 /* one fold of Settings: a <details> whose summary says what is set */
 function mFold(id,name,body){return`<details class="mfold" data-mf="${id}"${MENU.open===id?" open":""}><summary><span><b>${name}</b><small data-mfs="${id}">${mFoldSum(id)}</small></span>${mChev}</summary><div class="mfb">${body}</div></details>`;}
 function mFoldSum(id){const s=ST(),on=v=>v===false?"off":"on";

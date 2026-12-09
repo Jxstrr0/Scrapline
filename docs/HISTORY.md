@@ -369,3 +369,10 @@ The play-tester sat through the intro thinking the fight had hung (the label was
 
 - itch plays an uploaded game from `html-classic.itch.zone` inside a frame. `ON_ITCH` (`src/app/state.js`) steps aside the Supporter check, the sign-in link, the why-support lines, the Support links and the service worker there, and the voice clips come from the zip instead of the asset host. Shop › Saves says the itch copy's saves are kept apart; a backup code or cloud backup moves them (the saves Worker accepts itch's address, Kelbo.Website #517).
 - `tools/itch-zip.js` packs the upload; `docs/ITCH.md` has the settings.
+
+## 0.1.76.3: the itch.io copy keeps no cloud code (red-team round, 9 December 2026)
+
+- itch.io is not on the browsers' list of sites whose sub-addresses have different owners, and every itch game runs from one address, so all itch games share one storage area. Another itch game could read `scr-cloud` and fetch or overwrite the cloud copy, or plant a code of its own so this game sent the save to a copy it could read.
+- In the itch copy (`CL_ITCH`, `src/app/cloud.js`) the cloud key is never read or written and nothing is sent. The Cloud backup block there is Restore from cloud only: the typed code fetches the copy for the Restore sheet and is then forgotten. The Saves card says "Restore only on itch.io" and cloud never counts toward "Safe in N places".
+- A Supporter answer found in storage is ignored there (`supRead`): the check never runs on itch.
+- scrapline.longlight.games is unchanged. `check-savecode.js` has a 25th check for the rule. No sim change, no save change.

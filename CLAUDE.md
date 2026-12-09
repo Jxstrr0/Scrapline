@@ -17,7 +17,7 @@ Sister project: Prairie Engine Works (`Jxstrr0/350Chev`, PEW). The stack, build 
 ```
 node build.js            # rebuild index.html and sw.js from src/
 node build.js --check    # exit 1 if either is stale, a script block does not compile, or a function is declared twice
-node check-savecode.js   # 24 save-code checks: round trip, empty save, damaged and cut-off codes, other games, storage full, backup files, hidden markup, stray fields, impossible years, cloud codes, the cloud key and the Supporter key
+node check-savecode.js   # 25 save-code checks: round trip, empty save, damaged and cut-off codes, other games, storage full, backup files, hidden markup, stray fields, impossible years, cloud codes, the cloud key, the itch copy's cloud rule and the Supporter key
 ```
 
 Run all three before every commit, plus `node tools/sim-test.js`, `node tools/voice-test.js` (the voice director: two replays say the same lines; every cue the app asks for has a line; with sound on, on a fake clock, no two clips overlap and no intro runs long), `node tools/make-voicelines.js --check` (the voice lines match the sheet and `sounds/voice/`; run it without `--check` after changing the sheet) and `node tools/fight-test.js` (about 40 seconds for beetle; `-q` for a quick pass that prints the balance without enforcing it, `all` for every class in about 3.5 minutes, `-m` for the matchup matrix). From PR 1, `node tools/sim-test.js` runs the build maths on `DEFAULT_CFG` and the `TEST_BUILDS` and fails if `src/sim/` uses a banned call; from PR 4a, `node tools/fight-test.js` is the balance harness. To play a local copy: `python3 -m http.server` in the repo root and open it. The service worker only registers on a real host (or with `?sw=1`), so local testing is never cached. `?fps=1` shows the frame rate and tier in the corner of the 3D view; `?sim=1` opens the raw `evalBuild()` result on the Build tab.
@@ -84,7 +84,7 @@ From PR 1, `tools/sim-test.js` does this. When physics or parts change, put the 
 - Real design decisions get asked, not guessed: stop and ask with a recommended default and two alternatives, then add the answer to the plan's section 1. Pitch fixes and ask these as question popups in the chat (Kelbo, 11 November), not as a list at the end of a message.
 - The site and the game use the name Kelbo only, never a real name. Studio name: Longlight Interactive. Credit line: "© year Kelbo / Longlight Interactive".
 
-## Current status (0.1.76.0)
+## Current status (0.1.76.3)
 
 The full log from PR 0 to 0.1.68.5 (what each version added, the tables and
 save fields it brought) is `docs/HISTORY.md`. Read the matching entry before
@@ -116,6 +116,7 @@ section.
 - Then 0.1.76.0 (Kelbo, 9 December 2026: its own look and words, after comparing the games with the top itch.io ones, as On the Record and PEW did): the interface left the studio colours for "arena steel" (see Code conventions), Titillium Web replaced Space Grotesk, the starter team paints in signal yellow (`freshTeam`, `LIVERY.team`; old saves keep their colours), the icons are yellow on anthracite (`tools/make-icons.js`), and the start screen keeps the shared order but is arena kit: heavy capitals over hazard tape, Continue a yellow plate edged with hazard tape, the extras riveted steel plates, Saves · Settings · Help one steel control strip, and the sign-in link in Settings only. Shorter pitch, why-support lines in the shop's voice. Player text has no em-dashes; write new text without them, plainly.
 - Then 0.1.76.1 (Kelbo, 9 December 2026: no AI-made pictures, so the itch.io listing can leave "Graphics" unticked): the six sponsor logos and twelve team emblems are drawn in code by `tools/draw-marks.js` (then `node tools/make-marks.js`), the same ideas as the AI-generated ones of 0.1.54; ids, colours and saves are unchanged.
 - Then 0.1.76.2 (Kelbo, 9 December 2026: ready for itch.io): `ON_ITCH` in `src/app/state.js` steps the studio sign-in, support links, service worker and asset-host voices aside in the itch copy; `node tools/itch-zip.js` makes the upload (`docs/ITCH.md`).
+- Then 0.1.76.3 (red-team round, 9 December 2026): the itch.io copy keeps no cloud code. Every itch game shares one storage area, so there (`CL_ITCH`, `src/app/cloud.js`) `scr-cloud` is never read or written, nothing is sent, and Cloud backup is Restore from cloud only (the typed code is used once and forgotten); a stored Supporter answer is ignored there too (`docs/ITCH.md`).
 - Next: 0.1.77, Kelbo's polish list (Kelbo picked it by popup, 12 November): Kelbo plays the live game and sends the list; build only what is on it. UI round two is done (`docs/SCRAPLINE-UI-PLAN.md`); Kelbo to run its section 9 phone test. Also (Kelbo, plan section 1): Kelbo to try the medal scores on a phone (`medals` in `DRILLS`), and to try the tooth counts (`DISC_PROFILES.teeth`).
   Merged branches delete themselves on GitHub.
 - What to test on a phone after any change: the loading bar finishes and the
