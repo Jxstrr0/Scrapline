@@ -370,6 +370,12 @@ The play-tester sat through the intro thinking the fight had hung (the label was
 - itch plays an uploaded game from `html-classic.itch.zone` inside a frame. `ON_ITCH` (`src/app/state.js`) steps aside the Supporter check, the sign-in link, the why-support lines, the Support links and the service worker there, and the voice clips come from the zip instead of the asset host. Shop › Saves says the itch copy's saves are kept apart; a backup code or cloud backup moves them (the saves Worker accepts itch's address, Kelbo.Website #517).
 - `tools/itch-zip.js` packs the upload; `docs/ITCH.md` has the settings.
 
+## 0.1.76.4: real numbers on slot rows, no Passport button on itch (red-team round, 10 December 2026)
+
+- A doctored save slot printed "€NaN" (and a text year or week) on Shop › Saves and in the Restore question: `buWhat` (`src/app/savecode.js`) prints only real numbers (`svNum`).
+- The itch copy no longer shows Add to Longlight Passport (`ppSupported`, `src/app/passport.js`): the zip has no bridge page, so no stamp could arrive.
+- `tools/itch-zip.js` no longer says the itch copy's storage is its own: it is shared with every itch game (`docs/ITCH.md`). No sim change, no save change.
+
 ## 0.1.76.3: the itch.io copy keeps no cloud code (red-team round, 9 December 2026)
 
 - itch.io is not on the browsers' list of sites whose sub-addresses have different owners, and every itch game runs from one address, so all itch games share one storage area. Another itch game could read `scr-cloud` and fetch or overwrite the cloud copy, or plant a code of its own so this game sent the save to a copy it could read.

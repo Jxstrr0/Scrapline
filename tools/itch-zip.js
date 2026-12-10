@@ -3,7 +3,7 @@
    Adapted from 350Chev tools/itch-zip.js (2026-12-09).
    Itch takes an HTML game as one .zip with index.html at the top (at most 1,000 files, 500 MB unpacked, 200 MB a file,
    no paths that start with "/"). This writes itch/scrapline-<version>.zip from the built page and the media folders. sw.js is left out (the page never registers it on itch, see ON_ITCH in
-   src/app/state.js) and so is the Passport bridge page (the itch copy's storage is its own, so the bridge would find nothing).
+   src/app/state.js) and so is the Passport bridge page (the itch copy has no Passport button and the studio's Passport could not reach it there; its storage is shared with every other itch game, see docs/ITCH.md).
      node build.js && node tools/itch-zip.js
    Then upload the zip on the game's itch.io edit page under Uploads, tick "This file will be played in the browser", and set
    the embed options listed in docs/ITCH.md. Plain node, no packages: the zip is written by hand below (deflate from zlib). */
