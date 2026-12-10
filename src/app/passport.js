@@ -41,7 +41,7 @@ function ppMake(){
 /* called by save(): keep the stamp for the bridge page, writing only when it changed */
 function ppSync(){try{const s=ppMake();if(!s)return;const j=JSON.stringify(s);if(j===ppLast)return;if(LonglightPassport.save(PP_KEY,s))ppLast=j;}catch(e){}}
 /* the Settings field: hidden on a browser the kit can't open the Passport from */
-const ppSupported=()=>typeof LonglightPassport!=="undefined"&&LonglightPassport.supported();
+const ppSupported=()=>!ON_ITCH&&typeof LonglightPassport!=="undefined"&&LonglightPassport.supported();   // not on itch: no bridge page there, so no stamp could arrive (red-team round, 9 Dec 2026)
 /* the button: open the Passport with the stamp, straight from the tap (the browser only allows a new tab from one) */
 function ppOpen(){const s=ppMake();if(!s){toast("Fight an event or earn a school gold first");return;}ppSync();
   LonglightPassport.open(s).catch(()=>toast("Couldn't open the Passport"));}

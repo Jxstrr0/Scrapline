@@ -162,7 +162,7 @@ function buRestoreOpen(){
   ta.addEventListener("input",()=>{err.textContent="";});
   $("doImport").addEventListener("click",()=>buRestore(ta.value,err));
   if(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches)ta.focus({preventScroll:true});}   // no surprise keyboard on phones
-function buWhat(o){const c=o.career;return c?`Career, ${c.year||WORLD.startYear} week ${c.week||1}, ${fmt$(c.money||0)}`:"No career started yet";}
+function buWhat(o){const c=o.career;return c?`Career, ${Math.round(svNum(c.year))||WORLD.startYear} week ${Math.round(svNum(c.week))||1}, ${fmt$(svNum(c.money))}`:"No career started yet";}   // real numbers only: a doctored slot read "€NaN" (red-team round, 9 Dec 2026)
 function buAsk(d){const when=buNum(d.at)?new Date(d.at).toLocaleString("en-GB",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}):"";
   const n=d.slots.filter(Boolean).length;
   return `Restore this backup?\n\n${when?"Made "+when+"\n":""}${buWhat(d.save)}\n${n} of ${SLOTS} save slots used\n\nIt replaces your current game and all ${SLOTS} save slots on this device.`;}

@@ -6514,7 +6514,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.76.3";
+const VERSION="0.1.76.4";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
@@ -7165,7 +7165,7 @@ function buRestoreOpen(){
   ta.addEventListener("input",()=>{err.textContent="";});
   $("doImport").addEventListener("click",()=>buRestore(ta.value,err));
   if(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches)ta.focus({preventScroll:true});}   // no surprise keyboard on phones
-function buWhat(o){const c=o.career;return c?`Career, ${c.year||WORLD.startYear} week ${c.week||1}, ${fmt$(c.money||0)}`:"No career started yet";}
+function buWhat(o){const c=o.career;return c?`Career, ${Math.round(svNum(c.year))||WORLD.startYear} week ${Math.round(svNum(c.week))||1}, ${fmt$(svNum(c.money))}`:"No career started yet";}   // real numbers only: a doctored slot read "€NaN" (red-team round, 9 Dec 2026)
 function buAsk(d){const when=buNum(d.at)?new Date(d.at).toLocaleString("en-GB",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"}):"";
   const n=d.slots.filter(Boolean).length;
   return `Restore this backup?\n\n${when?"Made "+when+"\n":""}${buWhat(d.save)}\n${n} of ${SLOTS} save slots used\n\nIt replaces your current game and all ${SLOTS} save slots on this device.`;}
@@ -11407,7 +11407,7 @@ function ppMake(){
 /* called by save(): keep the stamp for the bridge page, writing only when it changed */
 function ppSync(){try{const s=ppMake();if(!s)return;const j=JSON.stringify(s);if(j===ppLast)return;if(LonglightPassport.save(PP_KEY,s))ppLast=j;}catch(e){}}
 /* the Settings field: hidden on a browser the kit can't open the Passport from */
-const ppSupported=()=>typeof LonglightPassport!=="undefined"&&LonglightPassport.supported();
+const ppSupported=()=>!ON_ITCH&&typeof LonglightPassport!=="undefined"&&LonglightPassport.supported();   // not on itch: no bridge page there, so no stamp could arrive (red-team round, 9 Dec 2026)
 /* the button: open the Passport with the stamp, straight from the tap (the browser only allows a new tab from one) */
 function ppOpen(){const s=ppMake();if(!s){toast("Fight an event or earn a school gold first");return;}ppSync();
   LonglightPassport.open(s).catch(()=>toast("Couldn't open the Passport"));}
