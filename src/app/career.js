@@ -445,7 +445,7 @@ function crClose(force){const c=S.career;if(!crOn())return;
 /* one week closed: rent and wages out, the next week's hours in. False when the bank stepped in (a sheet is up) */
 function crCloseWeek(){const c=S.career,st=crStage();crPay(st.rent,`Rent: ${st.name.toLowerCase()}`);tmWages();CR.end=null;c.last=null;
   const broke=c.money<0;if(broke&&crBroke())return false;
-  c.week++;if(c.week>TIME.weeks){crSeasonEnd();}
+  c.week++;anTrack("week_closed",{week:c.week-1});if(c.week>TIME.weeks){crSeasonEnd();}   // one anonymous note (app/analytics.js)
   c.hours=crR1(Math.min(st.hours*TIME.bankWeeks,c.hours+st.hours));return!broke;}
 /* ---- skip ahead (0.1.29): close the weeks out to the next event this season in a class you have a bot fitted for ---- */
 function crSkipTarget(){const c=S.career;if(!c||c.day||c.over)return null;

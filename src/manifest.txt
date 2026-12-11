@@ -36,6 +36,7 @@ app/perf.js
 app/savecode.js
 app/cloud.js
 app/supporter.js
+app/analytics.js
 app/pwa.js
 app/menu.js
 app/boot.js

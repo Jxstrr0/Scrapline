@@ -77,6 +77,8 @@ ${mFold("game","Game",`<div class="field"><span class="lbl">Mode</span>${segHtml
 <p class="hint">For testing a career. +${fmt$(DEV_CASH)} goes straight into the tin; Unlock all gives every tool, every R&amp;D project and the team HQ (its rent is ${fmt$(WORKSHOP_STAGES[WORKSHOP_STAGES.length-1].rent)} a week). Your act stays where it is, and custom work still needs a fabricator. Win the Open puts you in the Legacy act as last season's champion (tap again for another title in a row).</p></div></div>`)}
 ${mFold("help","Help and about",`<div class="field"><span class="lbl">Tutorial</span><div class="row"><button class="btn" id="tutAgain"${TUT_ON?" disabled":""}>Run the tutorial</button></div><p class="hint">A coached first fight on a loaner bot. Your workshop is put back as it was at the end.</p></div>
 ${ap||tip?`<div class="field"><span class="lbl">App</span>${ap?`<div class="row"><button class="btn" id="pwaInstall">Install app</button></div><p class="hint">Adds Scrapline to your home screen. It works offline once installed.</p>`:`<p class="hint" style="margin-top:0">On iPhone or iPad: tap Share, then <b>Add to Home Screen</b>. It works offline once installed.</p>`}</div>`:""}
+${ON_ITCH?"":`<div class="field" id="anBlock"><span class="lbl">Play counts</span>${segHtml("anSeg","an",[["1","On","anonymous, no cookies"],["0","Off"]],anPref()==="off"?"0":"1")}
+<p class="hint">Counts which parts of the game get played, so the next update fixes the right thing. No cookies, nothing that says who you are, and never your save, your codes or anything you type. <a href="https://longlight.games/privacy.html" target="_blank" rel="noopener">Privacy</a></p></div>`}
 ${ppSupported()?`<div class="field"><span class="lbl">Longlight Passport</span><div class="row"><button class="btn" id="ppAdd" style="border-color:#D97757">Add to Longlight Passport</button></div><p class="hint">Puts your best numbers (events won, Open titles, school golds) on the Longlight Passport with the studio's other games. Opens longlight.games in a new tab.</p></div>`:""}`)}</div>
 ${mFoot()}`);
   MENU.view="settings";
@@ -97,6 +99,7 @@ ${mFoot()}`);
   pick("comSeg","com",v=>{ST().comm=v==="1";applyVoice();});
   pick("capSeg","capt",v=>{ST().captions=v==="off"?"off":"muted";applyVoice();});
   pick("devSeg","dev",v=>{ST().dev=v==="1";$("devBox").hidden=!ST().dev;});
+  if($("anSeg"))pick("anSeg","an",v=>anSet(v==="1"));   // Play counts (app/analytics.js): not a setting in the save, this phone's own choice
   $("devCash").addEventListener("click",devCash);$("devAll").addEventListener("click",devUnlockAll);$("devOpen").addEventListener("click",devOpen);
   buStoreLine();
   $("tutAgain").addEventListener("click",()=>{closeSheet();tutStart();});
@@ -151,12 +154,12 @@ $("intro").addEventListener("click",e=>{
   const h=e.target.closest("[data-h]");
   if(h){const a=h.dataset.h;if(a==="saves")mSaves("phone");else if(a==="set"){MENU.open=null;openSettings();}else{MENU.open="help";openSettings();}return;}
   const g=e.target.closest("[data-go]");
-  if(g){introClose();if(g.dataset.go==="daily"){FT.sub="daily";FT.open=null;showTab("fight");}else showTab(ST().tab||"build");
+  if(g){introClose();anTrack("game_started",{how:g.dataset.go==="daily"?"daily":"continue",first:false});if(g.dataset.go==="daily"){FT.sub="daily";FT.open=null;showTab("fight");}else showTab(ST().tab||"build");
     $("tabs").querySelector("button.on").focus({preventScroll:true});return;}
   const b=e.target.closest("[data-mode]");if(!b)return;
   const first=!ST().seen;
   if(!first&&!setMode(b.dataset.mode))return;   // a career fight day in progress can block the switch (it says why)
-  ST().seen=true;introClose();
+  ST().seen=true;introClose();anTrack("game_started",{how:b.dataset.mode==="career"?"career":"sandbox",first});   // app/analytics.js
   if(first)setMode(b.dataset.mode,true);
   /* a first visit's Career starts the career in that one tap (0.1.76.6, Kelbo: "Make it one tap"); later, the Career tab's
      Start a career card still asks first. crStart: app/career.js */
@@ -173,5 +176,6 @@ function start(){
   $("intro").hidden=false;document.documentElement.classList.add("home");introPaint();   // the start screen, every launch
   showTab(ST().tab||"build");
   buStoreLine();
-  __ldDone();}
+  __ldDone();
+  anTrack("game_ready",{load_s:Math.round(performance.now()/100)/10});}   // the start screen is up (app/analytics.js)
 __ldGo(start);
