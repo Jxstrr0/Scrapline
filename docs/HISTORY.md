@@ -391,3 +391,7 @@ The play-tester sat through the intro thinking the fight had hung (the label was
 - In the itch copy (`CL_ITCH`, `src/app/cloud.js`) the cloud key is never read or written and nothing is sent. The Cloud backup block there is Restore from cloud only: the typed code fetches the copy for the Restore sheet and is then forgotten. The Saves card says "Restore only on itch.io" and cloud never counts toward "Safe in N places".
 - A Supporter answer found in storage is ignored there (`supRead`): the check never runs on itch.
 - scrapline.longlight.games is unchanged. `check-savecode.js` has a 25th check for the rule. No sim change, no save change.
+
+## 0.1.76.7: no update bar on a first visit (11 December 2026)
+
+- The "New version ready" bar now shows only when a newer worker is waiting behind the one running the page (`fresh(w)` in `src/app/pwa.js`). Before, a first visit could see it when the first worker's claim landed before its "installed" event. Same fix in PEW, Late Checkout and Burn Rate.
