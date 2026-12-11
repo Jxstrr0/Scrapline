@@ -376,6 +376,11 @@ The play-tester sat through the intro thinking the fight had hung (the label was
 - The itch copy no longer shows Add to Longlight Passport (`ppSupported`, `src/app/passport.js`): the zip has no bridge page, so no stamp could arrive.
 - `tools/itch-zip.js` no longer says the itch copy's storage is its own: it is shared with every itch game (`docs/ITCH.md`). No sim change, no save change.
 
+## 0.1.76.5: Career works where the browser has no 3D (fix, 11 December 2026)
+
+- On a browser with no WebGL, Career on the first start screen left you on the Sandbox's Build page, with no Career tab and no offer of the coached first fight. `SCRAP_VIS.init` (`src/vis/api.js`) marked itself started before making the renderer; the renderer threw (the app caught it and said "3D view unavailable"), and the next `setQuality`, from `setMode`'s `applyAll`, threw on the missing scene, so the tap stopped after switching the mode.
+- `started` now turns true only once the renderer exists, so with no WebGL every vis call skips the 3D work and the tap finishes: Career tab, then the tutorial offer. Phones with WebGL are unchanged. No sim change, no save change.
+
 ## 0.1.76.3: the itch.io copy keeps no cloud code (red-team round, 9 December 2026)
 
 - itch.io is not on the browsers' list of sites whose sub-addresses have different owners, and every itch game runs from one address, so all itch games share one storage area. Another itch game could read `scr-cloud` and fetch or overwrite the cloud copy, or plant a code of its own so this game sent the save to a copy it could read.
