@@ -1,7 +1,10 @@
 /* ---- vis/api.js: the SCRAP_VIS public object. The app calls these; the vis never reads game state. ---- */
 let started=false;
 return{
-  init(canvas){if(started)return;started=true;V.view="workshop";initRenderer(canvas);rebuild();bindOrbit(canvas);requestAnimationFrame(frame);},
+  /* started turns true only once the renderer exists (0.1.76.5): with no WebGL, initRenderer throws (the app catches it and
+     says so), and every call below then skips the 3D work instead of throwing. Before, started was set first, so the next
+     setQuality (Career on the start screen, through setMode's applyAll) threw and the tap stopped half done. */
+  init(canvas){if(started)return;V.view="workshop";initRenderer(canvas);started=true;rebuild();bindOrbit(canvas);requestAnimationFrame(frame);},
   setQuality(tier){tier=tier==="ultra"||tier==="full"?tier:"lite";if(tier===V.tier&&V.mats)return;V.tier=tier;if(started)rebuild();},
   /* the workshop's bot: an evalBuild() result (null: the placeholder). Cached by build hash; old meshes are disposed */
   setBot(b){const k=b?JSON.stringify(b.cfg):null;if(k===V.botK)return;V.botK=k;V.botB=b||null;if(started&&V.mats)placeBot();},
