@@ -394,6 +394,69 @@ check("a backup code never carries this phone's Longlight Supporter answer", () 
   const code = ctx.buCode(), back = ctx.buRead(code);
   assert(!JSON.stringify(back).includes("scr-supporter") && !JSON.stringify(back).includes("1765200000000"));
 });
+/* ---- anonymous play counts (src/app/analytics.js, 0.1.77.0): loaded on its own with a pretend page, on a given address ---- */
+function loadAnalytics(host, st) {
+  const sent = [], timers = [];
+  const ctx = {
+    localStorage: st || fakeStorage(), URL, Blob: class { constructor(p) { this.text = p.join(""); } }, Intl, JSON, Math, Date, Object, isFinite,
+    location: { hostname: host, host, pathname: "/", origin: "https://" + host },
+    navigator: { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1", language: "en-CA",
+      sendBeacon: (u, b) => { sent.push({ url: u, body: b.text, beacon: true }); return true; } },
+    document: { referrer: "https://longlight.games/games.html?x=1#y", visibilityState: "visible", addEventListener() {} },
+    window: { addEventListener() {}, matchMedia: () => ({ matches: false }) }, matchMedia: () => ({ matches: false }),
+    screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844,
+    fetch: (u, o) => { sent.push({ url: u, body: o.body, opts: o }); return Promise.resolve({ ok: true }); },
+    setTimeout: fn => { timers.push(fn); return timers.length; }, clearTimeout() {},
+    VERSION: "test", ON_ITCH: /(^|\.)(itch\.zone|itch\.io|hwcdn\.net)$/.test(host)
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "src", "app", "analytics.js"), "utf8") +
+    "\nthis.api={anTrack,anClean,anOn,anSet,anPref,anSend,AN_KEY,AN_Q};", ctx, { filename: "analytics.js" });
+  return Object.assign(ctx.api, { ctx, sent, flush: () => { while (timers.length) timers.shift()(); } });
+}
+check("play counts: only plain facts pass the filter, never a code, a name with odd characters or a typed text", () => {
+  const a = loadAnalytics("scrapline.longlight.games");
+  const out = JSON.parse(JSON.stringify(a.anClean({ won: true, week: 12, how: "ko", load_s: 1.4, bad_num: Infinity, nan: NaN,
+    code: "SCR1:abc/def==", name: "<b>x</b>", long: "x".repeat(41), BadKey: 1, "two-words": 1, obj: { a: 1 }, arr: [1], nul: null })));
+  assert.deepStrictEqual(out, { won: true, week: 12, how: "ko", load_s: 1.4 });
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(a.anClean(null))), {});
+  a.anTrack("Bad Name"); a.anTrack("x".repeat(33)); a.anTrack(42);
+  assert.strictEqual(a.AN_Q.length, 1, "only the page view is queued");   // the $pageview made at load
+});
+check("play counts: sent only from scrapline.longlight.games, never on itch, a local copy or a preview, and never once switched off", () => {
+  for (const host of ["localhost", "127.0.0.1", "html-classic.itch.zone", "kelbo.itch.io", "jxstrr0.github.io", "scrapline.longlight.games.evil.com", "preview.scrapline.longlight.games"]) {
+    const a = loadAnalytics(host); a.anTrack("game_ready", { load_s: 1 }); a.flush(); a.anSend(true);
+    assert.strictEqual(a.sent.length, 0, host); assert.strictEqual(a.anOn(), false, host);
+  }
+  const a = loadAnalytics("scrapline.longlight.games");
+  assert.strictEqual(a.anOn(), true); assert.strictEqual(a.ctx.localStorage.getItem(a.AN_KEY), null, "nothing stored while on");
+  a.anTrack("game_started", { how: "career", first: true }); a.flush();
+  assert.strictEqual(a.sent.length, 1);
+  const s = a.sent[0], body = JSON.parse(s.body);
+  assert.strictEqual(s.url, "https://us.i.posthog.com/i/v0/e/");
+  assert.strictEqual(s.opts.credentials, "omit"); assert.strictEqual(s.opts.keepalive, true); assert.strictEqual(s.opts.headers["Content-Type"], "text/plain");
+  assert.strictEqual(body.api_key, "phc_pu8YscfDveLzvjrL9YFFZUVsnMKpKj5unJZwBQKvpbAP");
+  assert.deepStrictEqual(body.batch.map(n => n.event), ["$pageview", "game_started"]);
+  const p = body.batch[1].properties;
+  assert.strictEqual(p.distinct_id, "$posthog_cookieless"); assert.strictEqual(p.$cookieless_mode, true); assert.strictEqual(p.$process_person_profile, false);
+  assert.strictEqual(p.site, "scrapline.longlight.games"); assert.strictEqual(p.version, "test"); assert.strictEqual(p.how, "career"); assert.strictEqual(p.first, true);
+  assert.strictEqual(p.$referrer, "https://longlight.games/games.html", "the referrer keeps no query or #"); assert(typeof p.played_s === "number");
+  a.anTrack("week_closed", { week: 3 });
+  a.anSet(false);
+  assert.strictEqual(a.ctx.localStorage.getItem(a.AN_KEY), "off"); assert.strictEqual(a.AN_Q.length, 0, "switching off drops what was waiting");
+  a.anTrack("week_closed", { week: 4 }); a.flush(); a.anSend(true);
+  assert.strictEqual(a.sent.length, 1, "a note went out after Off");
+  a.anSet(true); assert.strictEqual(a.ctx.localStorage.getItem(a.AN_KEY), null, "On removes the key"); assert.strictEqual(a.anOn(), true);
+  const st = fakeStorage(); st.setItem("scr-analytics", "off");
+  const b = loadAnalytics("scrapline.longlight.games", st); b.flush(); b.anSend(true);
+  assert.strictEqual(b.sent.length, 0, "a phone switched off sent its page view");
+});
+check("a backup code never carries this phone's Play counts choice", () => {
+  const ctx = load(); ctx.live = game(); ctx.S = ctx.live;
+  ctx.localStorage.setItem("scr-analytics", "off");
+  const code = ctx.buCode(), back = ctx.buRead(code);
+  assert(!JSON.stringify(back).includes("scr-analytics") && !JSON.stringify(plain(ctx.buMake())).includes("scr-analytics"));
+});
 
 let bad = 0;
 for (const [name, fn] of checks) {

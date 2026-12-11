@@ -395,3 +395,11 @@ The play-tester sat through the intro thinking the fight had hung (the label was
 ## 0.1.76.7: no update bar on a first visit (11 December 2026)
 
 - The "New version ready" bar now shows only when a newer worker is waiting behind the one running the page (`fresh(w)` in `src/app/pwa.js`). Before, a first visit could see it when the first worker's claim landed before its "installed" event. Same fix in PEW, Late Checkout and Burn Rate.
+
+## 0.1.77.0: anonymous play counts (Kelbo, 11 December 2026)
+
+For players: anonymous play counts, no cookies; switch them off in Settings › Help and about.
+
+- `src/app/analytics.js`, copied from Prairie Engine Works (1.76.171.0): short notes to PostHog in its cookieless mode, one POST per batch built by the file itself (no SDK, no script tag), 1.5 s after the first note, at most 400 a visit, dropped when offline. Notes: `$pageview`, `game_ready {load_s}`, `game_started {how, first}`, `fight_finished {won, how, kind}`, `week_closed {week}`, `support_tapped {from}`, `$pageleave`; each with the version, whether it runs installed, seconds played and the kind of device. `anClean` keeps numbers, true or false and short plain words only.
+- On only at scrapline.longlight.games: off on itch.io (`ON_ITCH`), on a local copy or a preview, and when Settings › Help and about › Play counts is Off. The choice is `scr-analytics` ("off", or nothing while on): not a save key, never in a backup code, a slot or the cloud copy.
+- `check-savecode.js` has three more checks (28): the filter, on and off by address, itch and the switch, and the key staying out of a backup code. No CSP to change; the service worker already lets every POST through. No sim change, no save change.

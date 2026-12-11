@@ -495,6 +495,8 @@ function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reas
       btns=`<button type="button" class="btn pri" data-fv="pit">${PIT_KITS[B.kit]?"To the pit crew":"Next round"}</button><button type="button" class="btn" data-fv="endbout">${B.ev?"Forfeit the bout":"Stop the bout"}</button>`;}}
   /* a fight or a whole bout you win (not a replay, a drill or a round mid-bout): the why-support line, once a visit (app/supporter.js) */
   const wl=!FT.rp&&!F.drill&&F.reason!=="stopped"&&r.cls==="ok"&&(!B||B.over)&&typeof whyWinTake==="function"&&whyWinTake();
+  /* a fight or a whole bout played to its end (not a replay, a drill or a round mid-bout): one anonymous note (app/analytics.js) */
+  if(!FT.rp&&!F.drill&&F.reason!=="stopped"&&(!B||B.over))anTrack("fight_finished",{won:r.cls==="ok",how:String(F.reason||""),kind:TUT_ON?"tutorial":FT.ext?String(FT.ext.kind):B&&B.ev?"event":"spar"});
   const show=(r,btns,win)=>{$("fEndT").textContent=r.t;$("fEndT").className=r.cls;$("fEndS").textContent=r.s;$("fEndBtns").innerHTML=btns;e.hidden=false;
     const a=e.querySelector(".fsup");if(a&&typeof whyOne==="function"){a.dataset.why=win?"win":"";whyOne(a);}
     const btn=e.querySelector(".btn.pri");if(btn)btn.focus({preventScroll:true});};

@@ -8,6 +8,7 @@ itch plays an uploaded web game from `https://html-classic.itch.zone`, inside a 
 
 - skips the Longlight Supporter check, the sign-in link and the why-support and Support Longlight links (no sign-in cookie reaches a frame on another site, and itch has its own Support button), and ignores a Supporter answer already in storage (0.1.76.3: the check never runs there, so only something else could have put it there);
 - never registers the service worker (itch replaces the files on every upload);
+- sends no play counts and hides the Play counts switch (0.1.77.0, `src/app/analytics.js`);
 - says on the Saves page that its saves are kept apart from scrapline.longlight.games, and a backup code moves one across;
 - keeps no cloud code (0.1.76.3, below).
 
