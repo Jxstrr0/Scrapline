@@ -84,7 +84,7 @@ From PR 1, `tools/sim-test.js` does this. When physics or parts change, put the 
 - Real design decisions get asked, not guessed: stop and ask with a recommended default and two alternatives, then add the answer to the plan's section 1. Pitch fixes and ask these as question popups in the chat (Kelbo, 11 November), not as a list at the end of a message.
 - The site and the game use the name Kelbo only, never a real name. Studio name: Longlight Interactive. Credit line: "© year Kelbo / Longlight Interactive".
 
-## Current status (0.1.76.5)
+## Current status (0.1.76.6)
 
 The full log from PR 0 to 0.1.68.5 (what each version added, the tables and
 save fields it brought) is `docs/HISTORY.md`. Read the matching entry before
@@ -119,6 +119,7 @@ section.
 - Then 0.1.76.3 (red-team round, 9 December 2026): the itch.io copy keeps no cloud code. Every itch game shares one storage area, so there (`CL_ITCH`, `src/app/cloud.js`) `scr-cloud` is never read or written, nothing is sent, and Cloud backup is Restore from cloud only (the typed code is used once and forgotten); a stored Supporter answer is ignored there too (`docs/ITCH.md`).
 - Then 0.1.76.4 (red-team round, 10 December 2026): slot rows print real numbers only (`buWhat`), and the itch copy has no Passport button (`ppSupported`).
 - Then 0.1.76.5 (fix, 11 December 2026): with no WebGL, Career on the start screen no longer stops on the Sandbox's Build page: `SCRAP_VIS.init` sets `started` only once the renderer exists, so later vis calls skip the 3D work instead of throwing.
+- Then 0.1.76.6 (Kelbo, 11 December 2026): a first visit's Career on the start screen starts the career in one tap (`crStart`), then offers the coached first fight.
 - Next: 0.1.77, Kelbo's polish list (Kelbo picked it by popup, 12 November): Kelbo plays the live game and sends the list; build only what is on it. UI round two is done (`docs/SCRAPLINE-UI-PLAN.md`); Kelbo to run its section 9 phone test. Also (Kelbo, plan section 1): Kelbo to try the medal scores on a phone (`medals` in `DRILLS`), and to try the tooth counts (`DISC_PROFILES.teeth`).
   Merged branches delete themselves on GitHub.
 - What to test on a phone after any change: the loading bar finishes and the

@@ -158,7 +158,9 @@ $("intro").addEventListener("click",e=>{
   if(!first&&!setMode(b.dataset.mode))return;   // a career fight day in progress can block the switch (it says why)
   ST().seen=true;introClose();
   if(first)setMode(b.dataset.mode,true);
-  if(b.dataset.mode==="career"&&!S.career)showTab("career");bViewSync();save();
+  /* a first visit's Career starts the career in that one tap (0.1.76.6, Kelbo: "Make it one tap"); later, the Career tab's
+     Start a career card still asks first. crStart: app/career.js */
+  if(b.dataset.mode==="career"&&!S.career){if(first)crStart();showTab("career");}bViewSync();save();
   $("tabs").querySelector("button.on").focus({preventScroll:true});if(first)setTimeout(tutOffer,250);});   // tutOffer: app/help.js
 
 /* ---- start-up ---- */

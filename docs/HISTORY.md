@@ -376,6 +376,10 @@ The play-tester sat through the intro thinking the fight had hung (the label was
 - The itch copy no longer shows Add to Longlight Passport (`ppSupported`, `src/app/passport.js`): the zip has no bridge page, so no stamp could arrive.
 - `tools/itch-zip.js` no longer says the itch copy's storage is its own: it is shared with every itch game (`docs/ITCH.md`). No sim change, no save change.
 
+## 0.1.76.6: Career starts the career in one tap (Kelbo, 11 December 2026)
+
+- On a first visit, Career on the start screen now starts the career straight away (`crStart`, from the start screen's click handler in `src/app/boot.js`): €2,500, the starter beetle draft, the Career tab, then the offer of the coached first fight. Before, it opened the Career tab's Start a career card, a second tap. Later visits, the other-mode button and the Career tab's own Start a career (which asks first, since it can replace a career) are unchanged. No sim change, no save change.
+
 ## 0.1.76.5: Career works where the browser has no 3D (fix, 11 December 2026)
 
 - On a browser with no WebGL, Career on the first start screen left you on the Sandbox's Build page, with no Career tab and no offer of the coached first fight. `SCRAP_VIS.init` (`src/vis/api.js`) marked itself started before making the renderer; the renderer threw (the app caught it and said "3D view unavailable"), and the next `setQuality`, from `setMode`'s `applyAll`, threw on the missing scene, so the tap stopped after switching the mode.
