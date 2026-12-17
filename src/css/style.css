@@ -262,6 +262,7 @@ html.home #intro .box{margin:auto 0 0}
 .modebox button:hover,.modebox button:focus-visible,.hmore button:hover,.hmore button:focus-visible{border-color:var(--acc);outline:none}
 .modebox button:focus-visible{box-shadow:0 0 0 3px #FFC21A66}
 #intro .credit{margin-top:6px;font-size:12px;color:var(--dim)}
+#intro .ll-leaf{width:1.05em;height:1.05em;fill:currentColor;stroke:none;vertical-align:-.16em;margin-left:.3em}
 /* the start screen's shared layout (0.1.73.0): Continue as the big button, the extras two to a row, then Saves · Settings · Help
    (the same order and icons in every Longlight game, icon over label, 56 px), the Supporter line and the version.
    0.1.76.0: Continue is a signal-yellow plate edged with hazard tape, the shared row one steel control strip */

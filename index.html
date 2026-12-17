@@ -281,6 +281,7 @@ html.home #intro .box{margin:auto 0 0}
 .modebox button:hover,.modebox button:focus-visible,.hmore button:hover,.hmore button:focus-visible{border-color:var(--acc);outline:none}
 .modebox button:focus-visible{box-shadow:0 0 0 3px #FFC21A66}
 #intro .credit{margin-top:6px;font-size:12px;color:var(--dim)}
+#intro .ll-leaf{width:1.05em;height:1.05em;fill:currentColor;stroke:none;vertical-align:-.16em;margin-left:.3em}
 /* the start screen's shared layout (0.1.73.0): Continue as the big button, the extras two to a row, then Saves · Settings · Help
    (the same order and icons in every Longlight game, icon over label, 56 px), the Supporter line and the version.
    0.1.76.0: Continue is a signal-yellow plate edged with hazard tape, the shared row one steel control strip */
@@ -953,7 +954,8 @@ a.why{text-decoration:none;text-align:center;line-height:1.4}a.why u{text-decora
       </nav>
       <a class="credit hwhy" href="https://longlight.games/support.html" target="_blank" rel="noopener" data-why="title" data-plain="" hidden></a>
       <p class="credit llsup" data-supline=""></p>
-      <div class="credit">A Longlight Interactive game · <span id="verLbl"></span></div>
+      <!-- Made in Canada (Kelbo, 17 Dec 2026): the same maple leaf as longlight.games, in the line's own colour. -->
+      <div class="credit">A Longlight Interactive game, made in Canada<svg class="ll-leaf" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m11.46 24 0.27-5.14a0.57 0.57 0 0 0-0.66-0.58l-5.12 0.9 0.69-1.91a0.39 0.39 0 0 0-0.12-0.43l-5.6-4.54 1.26-0.59a0.39 0.39 0 0 0 0.2-0.47l-1.11-3.41 3.23 0.68a0.39 0.39 0 0 0 0.43-0.23l0.63-1.47 2.52 2.7a0.39 0.39 0 0 0 0.66-0.34l-1.21-6.27 1.95 1.13a0.39 0.39 0 0 0 0.54-0.16l1.98-3.88 1.98 3.88a0.39 0.39 0 0 0 0.54 0.16l1.95-1.13-1.21 6.27a0.39 0.39 0 0 0 0.66 0.34l2.52-2.7 0.63 1.47a0.39 0.39 0 0 0 0.43 0.23l3.23-0.68-1.11 3.41a0.39 0.39 0 0 0 0.2 0.47l1.26 0.59-5.6 4.54a0.39 0.39 0 0 0-0.12 0.43l0.69 1.91-5.12-0.9a0.57 0.57 0 0 0-0.66 0.58l0.27 5.14z"/></svg> · <span id="verLbl"></span></div>
     </div>
   </div>
 </div>
@@ -6517,7 +6519,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.77.0";
+const VERSION="0.1.77.1";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
