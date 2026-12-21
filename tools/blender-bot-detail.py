@@ -9,18 +9,21 @@ On Full and Ultra, vis/bot.js dresses every bot with these (0.1.41; Lite keeps t
 one top-level object the game picks by name and stretches, so each is modelled in its own unit, given below as three.js
 axes (y up, the bot's front at -z). The game puts its own materials on, so the colours here are only for Blender.
  Wheels, the axle along x, x -0.5..0.5 the tyre's width, y and z the radius (1 at the tread):
-  dt_tyre_block   a rubber tyre: a rounded carcass with two rows of staggered lugs
+  dt_tyre_block   a rubber tyre: a rounded carcass with two rows of chevron lugs
   dt_tyre_foam    a foam tyre: smooth, with round shoulders
-  dt_tyre_pu      a polyurethane tyre: square shoulders and three grooves round it
+  dt_tyre_pu      a polyurethane tyre: square shoulders and two wide grooves round it
   dt_tyre_solid   the band of a solid wheel: thin, with a knurled tread
-  dt_hub_spoke    a five-spoke hub for the first three (their bore is at radius 0.6): rim lips, a recessed web, spokes, a
-                  boss and a nut, the same on both faces
-  dt_hub_disc     the solid wheel's disc (out to radius 0.88): dished, with six lightening holes and a bolt circle
+ Each of the first three is closed by a dark disc set back at x 0.1. The hubs are modelled on the outside face only (+x; the
+ game mirrors them for the left side), in one piece per material:
+  dt_hub_rim      the rim's lip, the wheel nut and five studs (aluminium)
+  dt_hub_star     the five-spoke centre and its boss (the team's colour)
+  dt_hub_disc     the solid wheel's disc (out to radius 0.88): dished, with six lightening holes (aluminium)
+  dt_hub_cap      its centre cap and nut (the team's colour)
  Tracks:
   dt_trk_link     one track link: x -0.5..0.5 the belt's width, z -0.5..0.5 one pitch along the belt, y 0 the belt's inner
-                  face and 1 the top of its grouser bar; a guide tooth hangs inside (y < 0) on the centre line
-  dt_trk_wheel    a sprocket / road wheel, the axle along x, radius 1 where the belt's inner face rides: two holed discs
-                  with a gap between them for the guide teeth, a hub and a nut
+                  face and 1 the top of its grouser bar
+  dt_trk_sprocket the wheel at each end of a track, radius 1 where the belt's inner face rides: six spokes, a rim and a nut
+  dt_trk_wheel    a road wheel between them, dished
  Fittings, standing on y 0, radius 1 (or a unit box where noted):
   dt_bolt         a button-head screw with a socket (height 0.6)
   dt_hex          a hex head on a washer (height 0.7)
@@ -64,8 +67,9 @@ def B(x, y, z):
     return (x, -z, y)
 
 
-def mesh_obj(name, verts, faces, m):
-    """an object from three.js-space vertices and faces"""
+def mesh_obj(name, verts, faces, m, closed=True):
+    """an object from three.js-space vertices and faces. closed=False: an open sheet already wound outward (its normals can't be worked
+    out from its inside, as fix does)"""
     me = bpy.data.meshes.new(name)
     me.from_pydata([B(*v) for v in verts], [], faces)
     me.validate()
@@ -73,7 +77,8 @@ def mesh_obj(name, verts, faces, m):
     o = bpy.data.objects.new(name, me)
     SC.collection.objects.link(o)
     o.data.materials.append(m)
-    fix(o)
+    if closed:
+        fix(o)
     return o
 
 
@@ -278,77 +283,95 @@ def polar(t, r, x):
 
 
 # ---- tyres ----
-# rubber: a rounded carcass and two rows of lugs, the rows half a pitch apart, each lug running down its shoulder
-car = ring_lathe("c", [(0.60, -0.46), (0.66, -0.5), (0.80, -0.5), (0.87, -0.45), (0.9, -0.36), (0.9, 0.36), (0.87, 0.45),
-                       (0.80, 0.5), (0.66, 0.5), (0.60, 0.46)], 40, RUB)
-smooth(car, 40)
-NL = 18
+# each is closed by a dark disc set back behind the hub, so the hub's spokes stand out against it
+def tyre(name, prof, n, extra=(), deg=40):
+    parts = [smooth(ring_lathe("c", prof, n, RUB), deg),
+             lathe("back", [(0, 0.1), (0.68, 0.1), (0.68, -0.4), (0, -0.4)], 20, RUB, "x")]
+    return join(name, parts + list(extra), RUB)
+
+
+# rubber: a rounded carcass and two rows of deep lugs, the rows half a pitch apart, each running down its shoulder
+NL = 13
 lugs = []
 for k in range(NL):
     for row in (-1, 1):
         t = 2 * math.pi * (k + (0.5 if row > 0 else 0.0)) / NL
-        w0, w1 = 0.092, 0.07                                    # half the lug's length round the wheel, bottom and top
-        xi, xo = row * 0.03, row * 0.5                           # from the centre line out to the shoulder
-        sk = 0.05 * row                                          # the lug leans back toward the shoulder
-        lugs.append(hexa([polar(t - w0, 0.89, xi), polar(t + w0, 0.89, xi), polar(t + w0 + sk, 0.82, xo), polar(t - w0 + sk, 0.82, xo),
-                          polar(t - w1, 1.0, xi), polar(t + w1, 1.0, xi), polar(t + w1 + sk, 0.93, xo * 0.94), polar(t - w1 + sk, 0.93, xo * 0.94)], RUB))
-join("dt_tyre_block", [car] + lugs, RUB)
+        w0, w1 = 0.15, 0.115                                    # half the lug's length round the wheel, bottom and top
+        xi, xo = -row * 0.04, row * 0.52                        # from just past the centre line out to the shoulder
+        sk = 0.1                                                # the lug leans back toward the shoulder: a chevron
+        lugs.append(hexa([polar(t - w0, 0.86, xi), polar(t + w0, 0.86, xi), polar(t + w0 + sk, 0.76, xo), polar(t - w0 + sk, 0.76, xo),
+                          polar(t - w1, 1.0, xi), polar(t + w1, 1.0, xi), polar(t + w1 + sk, 0.94, xo * 0.95), polar(t - w1 + sk, 0.94, xo * 0.95)], RUB))
+tyre("dt_tyre_block", [(0.64, -0.44), (0.70, -0.48), (0.82, -0.48), (0.89, -0.36), (0.89, 0.36), (0.82, 0.48), (0.70, 0.48), (0.64, 0.44)], 32, lugs)
 
-smooth(ring_lathe("dt_tyre_foam", [(0.60, -0.48), (0.88, -0.5), (0.95, -0.46), (0.99, -0.36), (1.0, -0.2), (1.0, 0.2), (0.99, 0.36),
-                                   (0.95, 0.46), (0.88, 0.5), (0.60, 0.48)], 48, RUB), 50)
+tyre("dt_tyre_foam", [(0.64, -0.46), (0.86, -0.5), (0.96, -0.42), (1.0, -0.24), (1.0, 0.24), (0.96, 0.42), (0.86, 0.5), (0.64, 0.46)], 36, deg=60)
 
-pu = [(0.60, -0.5), (0.94, -0.5), (1.0, -0.44)]
-for gx in (-0.24, 0.0, 0.24):                                    # three grooves
-    pu += [(1.0, gx - 0.05), (0.93, gx - 0.035), (0.93, gx + 0.035), (1.0, gx + 0.05)]
-pu += [(1.0, 0.44), (0.94, 0.5), (0.60, 0.5)]
-smooth(ring_lathe("dt_tyre_pu", pu, 48, RUB), 30)
+pu = [(0.64, -0.5), (0.93, -0.5), (1.0, -0.42)]
+for gx in (-0.16, 0.16):                                         # two wide grooves
+    pu += [(1.0, gx - 0.07), (0.91, gx - 0.05), (0.91, gx + 0.05), (1.0, gx + 0.07)]
+pu += [(1.0, 0.42), (0.93, 0.5), (0.72, 0.5), (0.70, 0.46), (0.64, 0.46)]
+tyre("dt_tyre_pu", pu, 32, deg=30)
 
-ring_lathe("dt_tyre_solid", [(0.86, -0.5), (0.97, -0.5), (1.0, -0.44), (1.0, 0.44), (0.97, 0.5), (0.86, 0.5)], 72, RUB,
-           rmod=lambda k, i, r: r - (0.035 if (i in (2, 3) and k % 2) else 0.0))
+ring_lathe("dt_tyre_solid", [(0.86, -0.5), (0.97, -0.5), (1.0, -0.42), (1.0, 0.42), (0.97, 0.5), (0.86, 0.5)], 56, RUB,
+           rmod=lambda k, i, r: r - (0.045 if (i in (2, 3) and k % 2) else 0.0))
 
-# ---- the five-spoke hub ----
-hb = [smooth(ring_lathe("rim", [(0.50, -0.5), (0.68, -0.52), (0.69, -0.47), (0.62, -0.43), (0.62, 0.43), (0.69, 0.47), (0.68, 0.52),
-                                (0.50, 0.5)], 32, ALU), 40),
-      smooth(lathe("web", [(0, 0.2), (0.52, 0.2), (0.52, -0.2), (0, -0.2)], 32, ALU, "x"), 40)]
-for sx in (-1, 1):
-    hb.append(smooth(lathe("boss", [(0, sx * 0.5), (0.11, sx * 0.5), (0.2, sx * 0.44), (0.22, sx * 0.2), (0, sx * 0.2)][::sx], 16, ALU, "x"), 40))
-    hb.append(lathe("nut", [(0, sx * 0.56), (0.085, sx * 0.56), (0.1, sx * 0.54), (0.1, sx * 0.5), (0, sx * 0.5)][::sx], 6, STEEL, "x"))
-    for k in range(5):
-        t = 2 * math.pi * k / 5
-        a0, a1 = 0.36, 0.09                                      # half the spoke's angle at the boss and at the rim
-        f0, f1, b = sx * 0.46, sx * 0.4, sx * 0.19
-        pts = [polar(t - a0, 0.17, b), polar(t + a0, 0.17, b), polar(t + a1, 0.56, b), polar(t - a1, 0.56, b),
-               polar(t - a0 * 0.8, 0.17, f0), polar(t + a0 * 0.8, 0.17, f0), polar(t + a1 * 0.8, 0.56, f1), polar(t - a1 * 0.8, 0.56, f1)]
-        hb.append(hexa(pts, ALU))
-join("dt_hub_spoke", hb, ALU)
 
-# ---- the solid wheel's disc ----
-disc = lathe("d", [(0, -0.46), (0.2, -0.46), (0.24, -0.4), (0.3, -0.32), (0.76, -0.32), (0.8, -0.5), (0.88, -0.5), (0.88, 0.5), (0.8, 0.5),
-                   (0.76, 0.32), (0.3, 0.32), (0.24, 0.4), (0.2, 0.46), (0, 0.46)], 36, ALU, "x")
-cut(disc, [cyl(0.115, 1.4, polar(2 * math.pi * (k + 0.5) / 6, 0.53, 0), "x", 14) for k in range(6)])
-dparts = [disc]
-for sx in (-1, 1):
-    for k in range(6):
-        dparts.append(cyl(0.04, 0.06, polar(2 * math.pi * k / 6, 0.2, sx * 0.47), "x", 6))
-smooth(join("dt_hub_disc", dparts, ALU), 35)
+# ---- hubs: modelled on the outside face (+x) only, the game mirrors them for the left side ----
+def bevel_plate(name, out, inn, x0, x1, x2, m):
+    """a plate across the axle: the outline out [(y, z)] from x0 to x1, then a chamfer in to the outline inn at x2; no back"""
+    n = len(out)
+    v = [(x0, *p) for p in out] + [(x1, *p) for p in out] + [(x2, *p) for p in inn] + [(x2, 0, 0)]
+    f = []
+    for i in range(n):
+        j = (i + 1) % n
+        f += [[i, j, n + j, n + i], [n + i, n + j, 2 * n + j, 2 * n + i], [2 * n + i, 2 * n + j, 3 * n]]
+    return mesh_obj(name, v, f, m, closed=False)
 
-# ---- a track link ----
-lk = [prism("pad", [(-0.44, 0), (0.44, 0), (0.47, 0.12), (0.47, 0.38), (0.4, 0.5), (-0.4, 0.5), (-0.47, 0.38), (-0.47, 0.12)], -0.5, 0.5, RUB, "x"),
-      prism("bar", [(-0.2, 0.5), (0.2, 0.5), (0.09, 1.0), (-0.09, 1.0)], -0.5, 0.5, RUB, "x"),
-      prism("tooth", [(-0.2, 0), (-0.07, -0.5), (0.07, -0.5), (0.2, 0)], -0.11, 0.11, RUB, "x")]
-for sx in (-0.3, 0.3):
-    lk.append(cyl(0.13, 0.26, (sx, 0.25, 0.47), "x", 8))        # the hinge knuckles at the link's back edge
+
+def star(ns, r0, r1, w1, inset=0.0):
+    """the outline of a spoked centre: ns spokes from a waist at r0 out to r1, w1 half their width at the rim"""
+    pts = []
+    for k in range(ns):
+        t = 2 * math.pi * k / ns
+        half = math.pi / ns
+        for a, r in ((t - half, r0 - inset), (t - half * 0.62, r0 + 0.05 - inset), (t - (w1 - inset) / r1, r1 - inset),
+                     (t + (w1 - inset) / r1, r1 - inset), (t + half * 0.62, r0 + 0.05 - inset)):
+            pts.append((math.cos(a) * r, math.sin(a) * r))
+    return pts
+
+
+# the rim, the wheel nut and five studs: bare aluminium
+rim = [smooth(ring_lathe("rim", [(0.60, 0.1), (0.60, 0.42), (0.63, 0.5), (0.70, 0.5), (0.73, 0.44), (0.70, 0.1)], 28, ALU), 40),
+       lathe("nut", [(0, 0.60), (0.09, 0.60), (0.12, 0.57), (0.12, 0.4), (0, 0.4)], 6, ALU, "x")]
+for k in range(5):
+    t = 2 * math.pi * (k + 0.5) / 5
+    rim.append(cyl(0.032, 0.08, polar(t, 0.19, 0.48), "x", 5))
+join("dt_hub_rim", rim, ALU)
+# the five-spoke centre, in the team's colour
+hc = [bevel_plate("star", star(5, 0.27, 0.61, 0.13), star(5, 0.27, 0.61, 0.13, 0.03), 0.1, 0.38, 0.42, ALU),
+      smooth(lathe("boss", [(0, 0.48), (0.24, 0.48), (0.28, 0.42), (0.28, 0.3), (0, 0.3)], 20, ALU, "x"), 40)]
+join("dt_hub_star", hc, ALU)
+
+# the solid wheel's disc, with six lightening holes, and its painted centre cap
+disc = lathe("d", [(0, -0.46), (0.88, -0.46), (0.88, 0.5), (0.80, 0.5), (0.75, 0.3), (0, 0.3)], 32, ALU, "x")
+cut(disc, [cyl(0.125, 1.4, polar(2 * math.pi * (k + 0.5) / 6, 0.54, 0), "x", 12) for k in range(6)])
+smooth(join("dt_hub_disc", [disc], ALU), 35)
+cp = [smooth(lathe("c", [(0, 0.5), (0.24, 0.5), (0.32, 0.42), (0.32, 0.25), (0, 0.25)], 20, ALU, "x"), 40),
+      lathe("nut", [(0, 0.58), (0.1, 0.58), (0.13, 0.55), (0.13, 0.45), (0, 0.45)], 6, ALU, "x")]
+join("dt_hub_cap", cp, ALU)
+
+# ---- a track link: a pad, its grouser, and the pin's ends ----
+lk = [prism("pad", [(-0.40, 0), (0.40, 0), (0.45, 0.42), (-0.45, 0.42)], -0.5, 0.5, RUB, "x"),
+      prism("bar", [(-0.24, 0.40), (0.24, 0.40), (0.12, 1.0), (-0.12, 1.0)], -0.5, 0.5, RUB, "x"),
+      prism("pin", [(0.36, 0.06), (0.64, 0.06), (0.64, 0.32), (0.36, 0.32)], -0.42, 0.42, RUB, "x")]
 join("dt_trk_link", lk, RUB)
 
-# ---- a sprocket / road wheel for tracks ----
-tw = []
-for sx in (-1, 1):
-    d = lathe("d", [(0, sx * 0.46), (0.94, sx * 0.46), (1.0, sx * 0.42), (1.0, sx * 0.3), (0.94, sx * 0.26), (0, sx * 0.26)][::sx], 24, ALU, "x")
-    cut(d, [cyl(0.2, 0.4, polar(2 * math.pi * k / 5, 0.6, sx * 0.36), "x", 12) for k in range(5)])
-    tw.append(d)
-    tw.append(lathe("nut", [(0, sx * 0.56), (0.13, sx * 0.56), (0.16, sx * 0.53), (0.16, sx * 0.46), (0, sx * 0.46)][::sx], 6, STEEL, "x"))
-tw.append(lathe("hub", [(0, 0.3), (0.3, 0.3), (0.3, -0.3), (0, -0.3)], 16, ALU, "x"))
-smooth(join("dt_trk_wheel", tw, ALU), 35)
+# ---- a track's drive sprocket and road wheel (outside face, as the hubs) ----
+sp = [bevel_plate("star", star(6, 0.40, 0.98, 0.17), star(6, 0.40, 0.98, 0.17, 0.04), -0.1, 0.42, 0.48, ALU),
+      smooth(ring_lathe("rim", [(0.80, -0.3), (0.80, 0.34), (0.86, 0.42), (0.98, 0.42), (0.98, -0.3)], 24, ALU), 40),
+      lathe("nut", [(0, 0.62), (0.16, 0.62), (0.2, 0.58), (0.2, 0.4), (0, 0.4)], 6, ALU, "x")]
+join("dt_trk_sprocket", sp, ALU)
+smooth(lathe("dt_trk_wheel", [(0, 0.52), (0.18, 0.52), (0.24, 0.46), (0.28, 0.34), (0.66, 0.34), (0.74, 0.46), (0.94, 0.46), (1.0, 0.38), (1.0, -0.4), (0, -0.4)],
+             20, ALU, "x"), 35)
 
 # ---- fittings ----
 smooth(lathe("dt_bolt", [(0, 0.34), (0.36, 0.34), (0.42, 0.6), (0.7, 0.56), (0.92, 0.38), (1.0, 0.14), (1.0, 0), (0, 0)], 10, STEEL), 40)
