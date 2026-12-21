@@ -4438,7 +4438,7 @@ function surfFields(n){
     set("rubber",F,4,i=>.95-Bk[i]*.09+(N[i]-.5)*.1,(i,c)=>{c[0]=c[1]=c[2]=.86+(1-Bk[i])*.08+(N[i]-.5)*.05;}); }
   /* paint: orange peel under a clearcoat (the materials add the coat) */
   { const P=fbm(n,64,64,2,R),F=new Float32Array(n*n);for(let i=0;i<F.length;i++)F[i]=P[i]*.03;
-    set("paint",F,4,i=>.6+(P[i]-.5)*.1,(i,c)=>{c[0]=c[1]=c[2]=.86+(P[i]-.5)*.02;}); }
+    set("paint",F,4,i=>.82+(P[i]-.5)*.1,(i,c)=>{c[0]=c[1]=c[2]=.86+(P[i]-.5)*.02;}); }
   return S;}
 /* the sets the materials are made from, one per key, empty until the fields land: surfStart runs surfFields in a worker
    (the main thread has the loading bar and the first frames to draw; a browser without blob workers does it in a
@@ -4472,8 +4472,8 @@ function surfLand(set,f){const n=SURF.n,an=Math.min(4,V.r.capabilities.getMaxAni
 /* a bot material from a set (its maps go on when they land): colour x albedo keeps the coded colour on average; paint
    gets a clearcoat */
 function surfMat(set,color,metal,paint){const o={color,roughness:1,metalness:metal,envMapIntensity:metal?LOOK.env.bot:paint?LOOK.env.paint:LOOK.env.soft};
-  const m=paint?new THREE.MeshPhysicalMaterial(Object.assign(o,{clearcoat:.12,clearcoatRoughness:.35})):new THREE.MeshStandardMaterial(o);
-  m.userData.surf=set.key;m.userData.col=[color.r,color.g,color.b];m.roughness=metal?.4:paint?.6:.7;   // flat values until the maps land
+  const m=paint?new THREE.MeshPhysicalMaterial(Object.assign(o,{clearcoat:.05,clearcoatRoughness:.5})):new THREE.MeshStandardMaterial(o);
+  m.userData.surf=set.key;m.userData.col=[color.r,color.g,color.b];m.roughness=metal?.4:paint?.8:.7;   // flat values until the maps land
   if(set.map)surfDress(m,set);return m;}
 function surfDress(m,set){m.map=set.map;m.normalMap=set.nor;m.normalScale=new THREE.Vector2(set.ns,set.ns);m.roughnessMap=set.rough;m.roughness=1;
   if(m.isMeshPhysicalMaterial){m.clearcoatNormalMap=set.nor;m.clearcoatNormalScale=new THREE.Vector2(set.ns*.5,set.ns*.5);}
@@ -4826,7 +4826,7 @@ function buildBot(b,team,sp,liv){
   /* on a plate already dyed in the main colour the stripe swaps to the accent, with dark lines beside it */
   const dyed=topMat===pal.dye;
   if(deco){decal(Wd*0.28,ys1-ys0,0,yc,dyed?pal.accent:pal.main,e);
-    if(liv){const am=dyed?pal.frame:pal.accent;for(const s of [-1,1])decal(Wd*0.035,ys1-ys0,s*Wd*0.18,yc,am,e);
+    if(liv){const am=dyed?spMat("#24272b"):pal.accent;for(const s of [-1,1])decal(Wd*0.035,ys1-ys0,s*Wd*0.18,yc,am,e);
       /* the badge: its halo covers the pinstripes and stops short of the lamp and the link beside it */
       const bs=Math.min(Wd*0.48,L*0.42,ys1-ys0),bm=badgeMat(liv);let bd;
       if(drape)bd=drape(bs,bs,0,yc,bm,e+0.0012*len,true);

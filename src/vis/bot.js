@@ -199,7 +199,7 @@ function buildBot(b,team,sp,liv){
   /* on a plate already dyed in the main colour the stripe swaps to the accent, with dark lines beside it */
   const dyed=topMat===pal.dye;
   if(deco){decal(Wd*0.28,ys1-ys0,0,yc,dyed?pal.accent:pal.main,e);
-    if(liv){const am=dyed?pal.frame:pal.accent;for(const s of [-1,1])decal(Wd*0.035,ys1-ys0,s*Wd*0.18,yc,am,e);
+    if(liv){const am=dyed?spMat("#24272b"):pal.accent;for(const s of [-1,1])decal(Wd*0.035,ys1-ys0,s*Wd*0.18,yc,am,e);
       /* the badge: its halo covers the pinstripes and stops short of the lamp and the link beside it */
       const bs=Math.min(Wd*0.48,L*0.42,ys1-ys0),bm=badgeMat(liv);let bd;
       if(drape)bd=drape(bs,bs,0,yc,bm,e+0.0012*len,true);
