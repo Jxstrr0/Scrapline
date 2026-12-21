@@ -23,6 +23,12 @@ vis/surface.js
 vis/marks.js
 vis/badge.js
 vis/bot.js
+vis/bot-body.js
+vis/bot-wheels.js
+vis/bot-deck.js
+vis/bot-spin.js
+vis/bot-arms.js
+vis/bot-attach.js
 vis/crowd.js
 vis/arena.js
 vis/fx.js
