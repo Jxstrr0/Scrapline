@@ -58,4 +58,4 @@ function badgeCanvas(L,px,halo){const c=document.createElement("canvas");c.width
 /* the badge as a decal material: cut out on its alpha, lit like the paint; one per livery and tier, cleared with the materials */
 function badgeMat(L){const k=badgeKey(L);let m=V.badgeMats[k];if(m)return m;
   const t=new THREE.CanvasTexture(badgeCanvas(L,V.tier==="lite"?64:128,true));t.encoding=THREE.sRGBEncoding;t.anisotropy=V.tier==="lite"?1:4;
-  m=V.badgeMats[k]=V.tier==="lite"?new THREE.MeshLambertMaterial({map:t,alphaTest:0.5}):new THREE.MeshStandardMaterial({map:t,alphaTest:0.5,roughness:0.45,metalness:0});return m;}
+  m=V.badgeMats[k]=V.tier==="lite"?new THREE.MeshLambertMaterial({map:t,alphaTest:0.5}):new THREE.MeshStandardMaterial({map:t,alphaTest:0.5,roughness:0.7,metalness:0});return m;}

@@ -4340,6 +4340,7 @@ function makeMats(tier){
     bench:matte(0x55493c,.8,LOOK.env.room),
     plate:metal(0x6d7177,.55),
     floor:matte(0x232322,1,LOOK.env.room),
+    frame:bot("steel",0x3d4248,.5,1),    // brackets, uprights and hinges: dark satin metal, so the bright steel is what hits (botPal, vis/bot.js)
     ti:bot("ti",0x9a9da3,.4,1),
     arenaFloor:matte(0x2e2d2a,.9,LOOK.env.floor),
     arenaOut:matte(0x141413,1,LOOK.env.floor*.4),         // the floor round the arena: darker, so the arena reads as the lit square
@@ -4358,6 +4359,7 @@ function makeMats(tier){
   /* sponsor colours (vis/bot.js), made when first asked for, kept per tier: paint, like the team stripe */
   const LV_METAL=new Set([0xC9A44C,0xC3C9D1]);   // the team colours Gold and Chrome (LIVERY.cols in app/livery.js, marked 1)
   if(V.spMats)for(const k in V.spMats)V.spMats[k].dispose();V.spMats={};if(V.badgeMats)for(const k in V.badgeMats){V.badgeMats[k].map.dispose();V.badgeMats[k].dispose();}V.badgeMats={};V.spMatte=lite?matte:(h)=>surfMat(S.paint,C(h),LV_METAL.has(h)?1:0,true);   // Gold and Chrome (Longlight Supporter colours) are metal on Full / Ultra
+  V.dye=h=>{const c=C(h).multiplyScalar(.8);return lite?new THREE.MeshLambertMaterial({color:c}):surfMat(S.hdpe,c,0);};   // HDPE in a team's colour (dyeMat, vis/bot.js), a shade under its paint
   V.mats.botPlate=lite?V.mats.plate.clone():bot("plate",0x6d7177,.55,1);   // the bot's AR500 and hardened plates: mill scale, not the bench plate's photo texture
   propDropTex();if(!lite)propDressMats(V.mats);   // photo textures on Full / Ultra (vis/props.js); old ones freed on every tier
   return V.mats;
@@ -4410,11 +4412,11 @@ function surfFields(n){
     for(let i=0;i<F.length;i++)F[i]=F[i]*.8+G[i]*.2;scratches(F,n,k,n*.5,alongU?0:Math.PI/2,.6,scratch,R);return F;};
   const set=(key,F,ns,rough,alb)=>{const a=rgbPix(n,alb);S[key]={alb:a,nor:normalPix(F,n,ns),rough:greyPix(n,rough),ns:1,avg:a.avg};};
   /* steel: brushed along u, scratched. Troughs and scratches are rougher, crests shinier */
-  { const F=brushed(true,18,.1);set("steel",F,1.2,i=>.32+(.5-F[i])*.15,(i,c)=>{c[0]=c[1]=c[2]=.86+(F[i]-.5)*.06;}); }
+  { const F=brushed(true,18,.1);set("steel",F,.45,i=>.38+(.5-F[i])*.07,(i,c)=>{c[0]=c[1]=c[2]=.86+(F[i]-.5)*.06;}); }
   /* aluminium: a finer brush the other way, brighter, few scratches */
-  { const F=brushed(false,6,.06);set("alu",F,1,i=>.45+(.5-F[i])*.12,(i,c)=>{c[0]=c[1]=c[2]=.88+(F[i]-.5)*.05;}); }
+  { const F=brushed(false,6,.06);set("alu",F,.4,i=>.48+(.5-F[i])*.06,(i,c)=>{c[0]=c[1]=c[2]=.88+(F[i]-.5)*.05;}); }
   /* titanium: brushed, with slow warm and blue heat-tint patches */
-  { const F=brushed(true,5,.06),T=fbm(n,3,3,2,R);set("ti",F,1,i=>.42+(.5-F[i])*.12,(i,c)=>{const g=.86+(F[i]-.5)*.1,t=T[i]-.5;c[0]=g*(1+t*.1);c[1]=g*(1+t*.03);c[2]=g*(1-t*.1);}); }
+  { const F=brushed(true,5,.06),T=fbm(n,3,3,2,R);set("ti",F,.45,i=>.44+(.5-F[i])*.06,(i,c)=>{const g=.86+(F[i]-.5)*.1,t=T[i]-.5;c[0]=g*(1+t*.1);c[1]=g*(1+t*.03);c[2]=g*(1-t*.1);}); }
   /* plate (AR500, hardened steel, the custom chassis): mill scale, dark blotches with flaking edges, pitted all over */
   { const B=fbm(n,5,5,5,R,.55),P=fbm(n,128,128,1,R),F=new Float32Array(n*n);for(let i=0;i<F.length;i++)F[i]=B[i]*.3+P[i]*.08+smooth(.54,.58,B[i])*.05;
     set("plate",F,4,i=>.45+(B[i]-.5)*.8+(P[i]-.5)*.2,(i,c)=>{c[0]=c[1]=c[2]=.84+(B[i]-.5)*.36+(P[i]-.5)*.06;}); }
@@ -4428,7 +4430,7 @@ function surfFields(n){
     set("ply",F,6,i=>.78+Rg[i]*.08+(Gr[i]-.5)*.2,(i,c)=>{const g=.9+(Gr[i]-.5)*.3-Rg[i]*.14;c[0]=g;c[1]=g*.97;c[2]=g*.92;}); }
   /* HDPE: orange peel, a faint speckle */
   { const P=fbm(n,48,48,3,R),F=new Float32Array(n*n);for(let i=0;i<F.length;i++)F[i]=P[i]*.06;
-    set("hdpe",F,3,i=>.58+(P[i]-.5)*.12,(i,c)=>{c[0]=c[1]=c[2]=.86+(P[i]-.5)*.03;}); }
+    set("hdpe",F,3,i=>.72+(P[i]-.5)*.12,(i,c)=>{c[0]=c[1]=c[2]=.86+(P[i]-.5)*.03;}); }
   /* rubber: a tread. Four blocks round the tile (u), a groove down the middle (v), soft edges, grooves a touch lighter and rougher */
   { const N=fbm(n,32,32,3,R),F=new Float32Array(n*n),Bk=new Float32Array(n*n);
     for(let i=0;i<F.length;i++){const u=(U(i)*4)%1,v=Vv(i),gu=Math.min(smooth(.05,.11,u),smooth(.05,.11,1-u)),gv=Math.min(smooth(.08,.14,v),smooth(.08,.14,1-v))*(1-(1-Math.min(smooth(.01,.07,Math.abs(v-.5)),1)));
@@ -4436,7 +4438,7 @@ function surfFields(n){
     set("rubber",F,4,i=>.95-Bk[i]*.09+(N[i]-.5)*.1,(i,c)=>{c[0]=c[1]=c[2]=.86+(1-Bk[i])*.08+(N[i]-.5)*.05;}); }
   /* paint: orange peel under a clearcoat (the materials add the coat) */
   { const P=fbm(n,64,64,2,R),F=new Float32Array(n*n);for(let i=0;i<F.length;i++)F[i]=P[i]*.03;
-    set("paint",F,4,i=>.38+(P[i]-.5)*.12,(i,c)=>{c[0]=c[1]=c[2]=.86+(P[i]-.5)*.02;}); }
+    set("paint",F,4,i=>.6+(P[i]-.5)*.1,(i,c)=>{c[0]=c[1]=c[2]=.86+(P[i]-.5)*.02;}); }
   return S;}
 /* the sets the materials are made from, one per key, empty until the fields land: surfStart runs surfFields in a worker
    (the main thread has the loading bar and the first frames to draw; a browser without blob workers does it in a
@@ -4470,8 +4472,8 @@ function surfLand(set,f){const n=SURF.n,an=Math.min(4,V.r.capabilities.getMaxAni
 /* a bot material from a set (its maps go on when they land): colour x albedo keeps the coded colour on average; paint
    gets a clearcoat */
 function surfMat(set,color,metal,paint){const o={color,roughness:1,metalness:metal,envMapIntensity:metal?LOOK.env.bot:paint?LOOK.env.paint:LOOK.env.soft};
-  const m=paint?new THREE.MeshPhysicalMaterial(Object.assign(o,{clearcoat:.8,clearcoatRoughness:.2})):new THREE.MeshStandardMaterial(o);
-  m.userData.surf=set.key;m.userData.col=[color.r,color.g,color.b];m.roughness=metal?.35:paint?.4:.7;   // flat values until the maps land
+  const m=paint?new THREE.MeshPhysicalMaterial(Object.assign(o,{clearcoat:.12,clearcoatRoughness:.35})):new THREE.MeshStandardMaterial(o);
+  m.userData.surf=set.key;m.userData.col=[color.r,color.g,color.b];m.roughness=metal?.4:paint?.6:.7;   // flat values until the maps land
   if(set.map)surfDress(m,set);return m;}
 function surfDress(m,set){m.map=set.map;m.normalMap=set.nor;m.normalScale=new THREE.Vector2(set.ns,set.ns);m.roughnessMap=set.rough;m.roughness=1;
   if(m.isMeshPhysicalMaterial){m.clearcoatNormalMap=set.nor;m.clearcoatNormalScale=new THREE.Vector2(set.ns*.5,set.ns*.5);}
@@ -4624,7 +4626,7 @@ function badgeCanvas(L,px,halo){const c=document.createElement("canvas");c.width
 /* the badge as a decal material: cut out on its alpha, lit like the paint; one per livery and tier, cleared with the materials */
 function badgeMat(L){const k=badgeKey(L);let m=V.badgeMats[k];if(m)return m;
   const t=new THREE.CanvasTexture(badgeCanvas(L,V.tier==="lite"?64:128,true));t.encoding=THREE.sRGBEncoding;t.anisotropy=V.tier==="lite"?1:4;
-  m=V.badgeMats[k]=V.tier==="lite"?new THREE.MeshLambertMaterial({map:t,alphaTest:0.5}):new THREE.MeshStandardMaterial({map:t,alphaTest:0.5,roughness:0.45,metalness:0});return m;}
+  m=V.badgeMats[k]=V.tier==="lite"?new THREE.MeshLambertMaterial({map:t,alphaTest:0.5}):new THREE.MeshStandardMaterial({map:t,alphaTest:0.5,roughness:0.7,metalness:0});return m;}
 /* ---- vis/bot.js: the robot mesh, made from the build (an evalBuild() result the app passes in; the vis only looks up the
    wheel size in SCRAP_SIM's parts table). Everything is code, on every tier:
      chassis   the build's polygon, extruded from the clearance to the chassis height, in the chassis material
@@ -4673,6 +4675,19 @@ function cloneBot(src){const g=src.clone(true);g.userData=Object.assign({},src.u
 function chassisMat(id){const M=V.mats;return id==="ply"?M.ply:id==="hdpe"?M.hdpe:id==="steel"?M.steel:id==="ti"?M.ti:id==="custom"?M.botPlate||M.plate:M.alu;}
 function armourMat(id){const M=V.mats;return/^hdpe/.test(id)?M.hdpe:id==="alu"?M.alu:id==="ti"?M.ti:id==="ar500"?M.botPlate||M.plate:M.steel;}
 
+/* the bot's colours (the 0.1.78 visual pass), one set every file of the bot draws from, so a team reads as one team:
+     main, accent   the livery's two colours as paint (no livery: the team colour and dark grey)
+     dye            main as coloured HDPE: a plastic plate is cut from sheet in the team's own colour, matte, where a metal
+                    plate stays metal. This is what tells two bots apart from the fight camera
+     trim           what goes on top of a dyed plate: the accent
+     frame          dark satin metal for brackets, uprights and hinges, so the bright steel is left for what hits
+     hub            the accent, for the small turning parts (a wheel's centre)
+   Weapon steel (M.disc, M.steel) is never painted: the part that hits is always bare metal */
+function botPal(team,liv){const hex=n=>"#"+n.toString(16).padStart(6,"0"),main=liv?liv.main:hex(BOT_TEAM[team%BOT_TEAM.length]),accent=liv?liv.accent:"#2b2b2a";
+  return{main:spMat(main),accent:spMat(accent),dye:dyeMat(main),trim:spMat(accent),frame:V.mats.frame,hub:spMat(accent)};}
+/* HDPE in a colour, kept with the sponsor paints (core.js makeMats clears them) */
+function dyeMat(hex){const k="dye"+hex;return V.spMats[k]||(V.spMats[k]=V.dye(parseInt(String(hex).slice(1),16)||0x888888));}
+
 function buildBot(b,team,sp,liv){
   const M=V.mats,g=new THREE.Group(),lite=V.tier==="lite",seg=lite?20:40,cfg=b.cfg,cx=b.com.x,cy=b.com.y;
   const L=b.lengthM,Wd=b.widthM,hw=Wd/2,hl=L/2,len=L/0.27;   // len: rough class scale from the length, for small fixed sizes
@@ -4701,7 +4716,7 @@ function buildBot(b,team,sp,liv){
   const span=!reg?null:bk==="slot"?(b.weapon.id==="saw"?[bh-Math.min(bh*0.8,wr0*0.5),bh]:[0,bh]):bk==="pocket"?[0,bh]:bk==="well"?[bh-dep,bh]:bk==="underwell"?[0,dep]:null;
   const ext=(outline,holes,y0,y1,mat,part)=>y1-y0>1e-5?add(shapeGeo(outline,holes,y1-y0,cx,cy,y0),mat,0,0,0,part):null;
   /* chassis: the polygon extruded (in layers round a bay), a little inset so the armour panels sit on it */
-  const pal=null,aMat=armourMat;
+  const pal=botPal(team||0,liv),aMat=id=>/^hdpe/.test(id)?pal.dye:armourMat(id);
   const cm=chassisMat(cfg.chassis),cut=span?polyMinus(b.polygon,reg):null;
   /* wheel wells (0.1.41, every tier: it is a few hundred triangles): the chassis side is notched at each wheel (one long notch for a track) and the side
      plate over it gets an arch, so the wheels show in the bot's side instead of hiding inside the box. Not under a slab's
@@ -4739,7 +4754,7 @@ function buildBot(b,team,sp,liv){
   /* a shell with a bay needs the slotted variant made for it; a bay the shells don't have (the weapon moved in the layout)
      falls back to the coded shapes, which cut any bay */
   const sv=S0&&SHELL_TOPS[body]?shellVariant(bay,b.weapon,body):null,S=S0&&(!SHELL_TOPS[body]||sv)?S0:null;
-  const sk={M,cx,cy,H,clr,bodyH,Wd,L,hw,hl,len,tt:th("top")?tt:0,topKey,topMat,sideMat,sideKey,sv:sv&&sv.top,svb:sv&&sv.bottom};
+  const sk={pal,M,cx,cy,H,clr,bodyH,Wd,L,hw,hl,len,tt:th("top")?tt:0,topKey,topMat,sideMat,sideKey,sv:sv&&sv.top,svb:sv&&sv.bottom};
   const topCut=!!reg&&(bk==="slot"||bk==="pocket"||bk==="well"),raisedCut=!!reg&&(topCut||bk==="deck");   /* a deck cuts only a raised top */
   if(body==="scrap"){const wt=b.weapon.type,wid=b.weapon.id,up=topCut||["hammer","crusher","flipper","grabber","saw"].indexOf(wt)>=0;   /* what the scrap frame has to clear (scrapFrame) */
     sk.fr={none:wid==="shell",noPosts:wid==="ring",gap:topCut?frontGap(bay,hw,hl):null,over:up&&!(bay&&bay.rect[1]<-0.3*L)?1:0,cross:0};}
@@ -4803,8 +4818,10 @@ function buildBot(b,team,sp,liv){
       const Q=ge.attributes.position;for(let i=0;i<Q.count;i++){const px=Q.getX(i)+x,py=y-Q.getZ(i);Q.setXYZ(i,px-cx,hAt(px,py)+up+0.0006*len,cy-py);}
       ge.computeVertexNormals();const m=new THREE.Mesh(ge,mat);g.add(m);return m;};}
   const decal=drape||slab,yc=(ys0+ys1)/2,e=0.0008*len;
-  if(deco){decal(Wd*0.28,ys1-ys0,0,yc,liv?spMat(liv.main):M.team[team%BOT_TEAM.length],e);
-    if(liv){const am=spMat(liv.accent);for(const s of [-1,1])decal(Wd*0.035,ys1-ys0,s*Wd*0.18,yc,am,e);
+  /* on a plate already dyed in the main colour the stripe swaps to the accent, with dark lines beside it */
+  const dyed=topMat===pal.dye;
+  if(deco){decal(Wd*0.28,ys1-ys0,0,yc,dyed?pal.accent:pal.main,e);
+    if(liv){const am=dyed?pal.frame:pal.accent;for(const s of [-1,1])decal(Wd*0.035,ys1-ys0,s*Wd*0.18,yc,am,e);
       /* the badge: its halo covers the pinstripes and stops short of the lamp and the link beside it */
       const bs=Math.min(Wd*0.48,L*0.42,ys1-ys0),bm=badgeMat(liv);let bd;
       if(drape)bd=drape(bs,bs,0,yc,bm,e+0.0012*len,true);
@@ -4835,10 +4852,10 @@ function buildBot(b,team,sp,liv){
   boltMeshes(g,D,bolts);
   /* the weapon */
   /* an arm or a flipper lies on its deck; otherwise over the dome's crown or halfway down the wedge's slope */
-  buildWeapon(g,b,{P,add,hw,hl,H,clr,bodyH,len,seg,front,th,bh,boxTop,crown:body==="dome"?H+bodyH*0.52:sau?H+bodyH*0.32:drum?H+bodyH*0.6:H+lid,wellD:bk==="well"||bk==="underwell"?dep:0,
+  buildWeapon(g,b,{pal,P,add,hw,hl,H,clr,bodyH,len,seg,front,th,bh,boxTop,crown:body==="dome"?H+bodyH*0.52:sau?H+bodyH*0.32:drum?H+bodyH*0.6:H+lid,wellD:bk==="well"||bk==="underwell"?dep:0,
     lift:deck?boxTop+tt-H:body==="dome"?bodyH*0.5:sau?bodyH*0.3:drum?bodyH*0.6:body==="wedge"?-drop/2:th("top")?tt:0});
-  buildAttach(g,b,{P,add,Wd,L,hw,hl,clr,bh,bodyH,boxTop,len,seg,front,back,lite});
-  if(!lite){g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;
+  buildAttach(g,b,{pal,P,add,Wd,L,hw,hl,clr,bh,bodyH,boxTop,len,seg,front,back,lite});
+  if(!lite){g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;const see=o.userData.role!=="blur"&&!o.material.transparent;o.castShadow=see;o.receiveShadow=true;   /* not the see-through ones: a still spinner's blur disc used to lay a dark circle on the floor */
     if(o.material!==M.disc&&o.userData.role!=="blur"&&o.userData.role!=="decal")uvProject(o.geometry,o.matrixWorld);});}   /* discs keep their cap UVs (turning marks round the hub); the tyres were done above */
   g.userData.H=H;g.userData.L=L;g.userData.W=Wd;g.userData.type=b.weapon.type;g.userData.wid=b.weapon.id;
   return g;}
@@ -6317,7 +6334,8 @@ const PROP_FILES={vice:"models/bench-vice.glb",toolbox:"models/toolbox.glb",ext:
   truck:"models/hand-truck.glb",gen:"models/generator.glb",barrel:"models/barrel.glb",desk:"models/office-desk.glb",
   meter:"models/multimeter.glb",tyre:"models/old-tyre.glb",box:"models/cardboard-box.glb",sign:"models/wet-floor-sign.glb",
   kit:"models/arena-kit.glb",shells:"models/bot-shells.glb",wpns:"models/bot-weapons.glb",dtl:"models/bot-detail.glb",
-  whls:"models/bot-wheels.glb",atch:"models/bot-attach.glb",odd:"models/bot-odd.glb"};
+  whls:"models/bot-wheels.glb",atch:"models/bot-attach.glb",odd:"models/bot-odd.glb",
+  arms:"models/bot-arms.glb",deck:"models/bot-deck.glb"};
 /* the workshop: scene units per metre. The coded bench is long and low for the bot on it (9 units by 1.25 high), so the room
    runs at about half real scale (2.4 units a metre: the bench reads as 3.75 m by 0.5 m) and the props stay readable. Per stage
    [key, x, y, z, turn] in scene units; y 0 is the bench top, -1.4 the floor. The camera starts at -x +z, so the room reads
@@ -6500,7 +6518,7 @@ function kitBuild(G,src){const K=AR.kit,H=K.H,M=V.mats;if(!kitPiece(src,"kerb"))
    models/bot-wheels.glb, "atch": models/bot-attach.glb, "odd": models/bot-odd.glb), or null
    (and the load starts): when it lands, the workshop's bot is drawn again with it (a bot already in a fight keeps its
    coded shape). Two tries a visit each, then the coded shapes */
-function shellsReady(){const r=k=>{const c=PROPS.models[k];return !!(c&&c.scene);};return V.tier!=="lite"?(r("shells")?"s":"")+(r("wpns")?"w":"")+(r("whls")?"h":"")+(r("atch")?"a":"")+(r("odd")?"o":"")+(r("dtl")?"d":""):"";}
+function shellsReady(){const r=k=>{const c=PROPS.models[k];return !!(c&&c.scene);};return V.tier!=="lite"?(r("shells")?"s":"")+(r("wpns")?"w":"")+(r("whls")?"h":"")+(r("atch")?"a":"")+(r("odd")?"o":"")+(r("dtl")?"d":"")+(r("arms")?"r":"")+(r("deck")?"k":""):"";}
 function botModel(key){if(V.tier==="lite")return null;const c=PROPS.models[key];if(c&&c.scene)return c.scene;
   const ask=PROPS.ask||(PROPS.ask={}),tries=PROPS.tries||(PROPS.tries={});if(c||ask[key]||(tries[key]||0)>=2)return null;
   const go=()=>{ask[key]=false;tries[key]=(tries[key]||0)+1;propModel(key,()=>{if(V.tier!=="lite"&&V.botB&&V.mats)placeBot();});};
@@ -6511,6 +6529,8 @@ function botWeapons(){return botModel("wpns");}
 function botWheels(){return botModel("whls");}
 function botAttach(){return botModel("atch");}
 function botOdd(){return botModel("odd");}
+function botArms(){return botModel("arms");}   // the lifting and striking weapons' own pieces (vis/bot-arms.js)
+function botDeck(){return botModel("deck");}   // what stands on the deck (vis/bot-deck.js)
 function botDetail(){return botModel("dtl");}   // 0.1.41: tyres, hubs, track links, bolts, the power light and the link (every bot on Full / Ultra)
 /* ---- vis/api.js: the SCRAP_VIS public object. The app calls these; the vis never reads game state. ---- */
 let started=false;

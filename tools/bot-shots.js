@@ -31,7 +31,7 @@ const srv = http.createServer((q, r) => {
   await p.waitForFunction(() => typeof SCRAP_VIS !== "undefined" && typeof lvOpp === "function" && SCRAP_VIS._state.mats, null, { timeout: 60000 });
   const list = await p.evaluate(([kind, only]) => {
     const S = SCRAP_SIM, L = [], base = c => S.normCfg(Object.assign({}, JSON.parse(JSON.stringify(S.DEFAULT_CFG)), c));
-    const each = (slot, more) => Object.keys(S.PARTS[slot]).forEach(id => L.push({ id, name: S.PARTS[slot][id].name || id, cfg: base(Object.assign({ [slot]: id }, more || {})) }));
+    const each = (slot, more) => S.PARTS[slot].forEach(q => L.push({ id: q.id, name: q.name, cfg: base(Object.assign({ [slot]: q.id }, more || {})) }));
     if (kind === "bodies") { each("body", { weapon: "none" }); each("body", { weapon: "vsp" }); }
     else if (kind === "weapons") each("weapon"); else if (kind === "wheels") { each("wheels", { weapon: "wedge" }); each("wheelbase", { weapon: "wedge" }); }
     else if (kind === "attach") { each("front", { weapon: "none" }); each("back", { weapon: "none" }); }

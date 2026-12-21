@@ -46,11 +46,11 @@ function surfFields(n){
     for(let i=0;i<F.length;i++)F[i]=F[i]*.8+G[i]*.2;scratches(F,n,k,n*.5,alongU?0:Math.PI/2,.6,scratch,R);return F;};
   const set=(key,F,ns,rough,alb)=>{const a=rgbPix(n,alb);S[key]={alb:a,nor:normalPix(F,n,ns),rough:greyPix(n,rough),ns:1,avg:a.avg};};
   /* steel: brushed along u, scratched. Troughs and scratches are rougher, crests shinier */
-  { const F=brushed(true,18,.1);set("steel",F,1.2,i=>.32+(.5-F[i])*.15,(i,c)=>{c[0]=c[1]=c[2]=.86+(F[i]-.5)*.06;}); }
+  { const F=brushed(true,18,.1);set("steel",F,.45,i=>.38+(.5-F[i])*.07,(i,c)=>{c[0]=c[1]=c[2]=.86+(F[i]-.5)*.06;}); }
   /* aluminium: a finer brush the other way, brighter, few scratches */
-  { const F=brushed(false,6,.06);set("alu",F,1,i=>.45+(.5-F[i])*.12,(i,c)=>{c[0]=c[1]=c[2]=.88+(F[i]-.5)*.05;}); }
+  { const F=brushed(false,6,.06);set("alu",F,.4,i=>.48+(.5-F[i])*.06,(i,c)=>{c[0]=c[1]=c[2]=.88+(F[i]-.5)*.05;}); }
   /* titanium: brushed, with slow warm and blue heat-tint patches */
-  { const F=brushed(true,5,.06),T=fbm(n,3,3,2,R);set("ti",F,1,i=>.42+(.5-F[i])*.12,(i,c)=>{const g=.86+(F[i]-.5)*.1,t=T[i]-.5;c[0]=g*(1+t*.1);c[1]=g*(1+t*.03);c[2]=g*(1-t*.1);}); }
+  { const F=brushed(true,5,.06),T=fbm(n,3,3,2,R);set("ti",F,.45,i=>.44+(.5-F[i])*.06,(i,c)=>{const g=.86+(F[i]-.5)*.1,t=T[i]-.5;c[0]=g*(1+t*.1);c[1]=g*(1+t*.03);c[2]=g*(1-t*.1);}); }
   /* plate (AR500, hardened steel, the custom chassis): mill scale, dark blotches with flaking edges, pitted all over */
   { const B=fbm(n,5,5,5,R,.55),P=fbm(n,128,128,1,R),F=new Float32Array(n*n);for(let i=0;i<F.length;i++)F[i]=B[i]*.3+P[i]*.08+smooth(.54,.58,B[i])*.05;
     set("plate",F,4,i=>.45+(B[i]-.5)*.8+(P[i]-.5)*.2,(i,c)=>{c[0]=c[1]=c[2]=.84+(B[i]-.5)*.36+(P[i]-.5)*.06;}); }
@@ -64,7 +64,7 @@ function surfFields(n){
     set("ply",F,6,i=>.78+Rg[i]*.08+(Gr[i]-.5)*.2,(i,c)=>{const g=.9+(Gr[i]-.5)*.3-Rg[i]*.14;c[0]=g;c[1]=g*.97;c[2]=g*.92;}); }
   /* HDPE: orange peel, a faint speckle */
   { const P=fbm(n,48,48,3,R),F=new Float32Array(n*n);for(let i=0;i<F.length;i++)F[i]=P[i]*.06;
-    set("hdpe",F,3,i=>.58+(P[i]-.5)*.12,(i,c)=>{c[0]=c[1]=c[2]=.86+(P[i]-.5)*.03;}); }
+    set("hdpe",F,3,i=>.72+(P[i]-.5)*.12,(i,c)=>{c[0]=c[1]=c[2]=.86+(P[i]-.5)*.03;}); }
   /* rubber: a tread. Four blocks round the tile (u), a groove down the middle (v), soft edges, grooves a touch lighter and rougher */
   { const N=fbm(n,32,32,3,R),F=new Float32Array(n*n),Bk=new Float32Array(n*n);
     for(let i=0;i<F.length;i++){const u=(U(i)*4)%1,v=Vv(i),gu=Math.min(smooth(.05,.11,u),smooth(.05,.11,1-u)),gv=Math.min(smooth(.08,.14,v),smooth(.08,.14,1-v))*(1-(1-Math.min(smooth(.01,.07,Math.abs(v-.5)),1)));
@@ -72,7 +72,7 @@ function surfFields(n){
     set("rubber",F,4,i=>.95-Bk[i]*.09+(N[i]-.5)*.1,(i,c)=>{c[0]=c[1]=c[2]=.86+(1-Bk[i])*.08+(N[i]-.5)*.05;}); }
   /* paint: orange peel under a clearcoat (the materials add the coat) */
   { const P=fbm(n,64,64,2,R),F=new Float32Array(n*n);for(let i=0;i<F.length;i++)F[i]=P[i]*.03;
-    set("paint",F,4,i=>.38+(P[i]-.5)*.12,(i,c)=>{c[0]=c[1]=c[2]=.86+(P[i]-.5)*.02;}); }
+    set("paint",F,4,i=>.6+(P[i]-.5)*.1,(i,c)=>{c[0]=c[1]=c[2]=.86+(P[i]-.5)*.02;}); }
   return S;}
 /* the sets the materials are made from, one per key, empty until the fields land: surfStart runs surfFields in a worker
    (the main thread has the loading bar and the first frames to draw; a browser without blob workers does it in a
@@ -106,8 +106,8 @@ function surfLand(set,f){const n=SURF.n,an=Math.min(4,V.r.capabilities.getMaxAni
 /* a bot material from a set (its maps go on when they land): colour x albedo keeps the coded colour on average; paint
    gets a clearcoat */
 function surfMat(set,color,metal,paint){const o={color,roughness:1,metalness:metal,envMapIntensity:metal?LOOK.env.bot:paint?LOOK.env.paint:LOOK.env.soft};
-  const m=paint?new THREE.MeshPhysicalMaterial(Object.assign(o,{clearcoat:.8,clearcoatRoughness:.2})):new THREE.MeshStandardMaterial(o);
-  m.userData.surf=set.key;m.userData.col=[color.r,color.g,color.b];m.roughness=metal?.35:paint?.4:.7;   // flat values until the maps land
+  const m=paint?new THREE.MeshPhysicalMaterial(Object.assign(o,{clearcoat:.12,clearcoatRoughness:.35})):new THREE.MeshStandardMaterial(o);
+  m.userData.surf=set.key;m.userData.col=[color.r,color.g,color.b];m.roughness=metal?.4:paint?.6:.7;   // flat values until the maps land
   if(set.map)surfDress(m,set);return m;}
 function surfDress(m,set){m.map=set.map;m.normalMap=set.nor;m.normalScale=new THREE.Vector2(set.ns,set.ns);m.roughnessMap=set.rough;m.roughness=1;
   if(m.isMeshPhysicalMaterial){m.clearcoatNormalMap=set.nor;m.clearcoatNormalScale=new THREE.Vector2(set.ns*.5,set.ns*.5);}

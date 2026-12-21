@@ -46,6 +46,19 @@ function cloneBot(src){const g=src.clone(true);g.userData=Object.assign({},src.u
 function chassisMat(id){const M=V.mats;return id==="ply"?M.ply:id==="hdpe"?M.hdpe:id==="steel"?M.steel:id==="ti"?M.ti:id==="custom"?M.botPlate||M.plate:M.alu;}
 function armourMat(id){const M=V.mats;return/^hdpe/.test(id)?M.hdpe:id==="alu"?M.alu:id==="ti"?M.ti:id==="ar500"?M.botPlate||M.plate:M.steel;}
 
+/* the bot's colours (the 0.1.78 visual pass), one set every file of the bot draws from, so a team reads as one team:
+     main, accent   the livery's two colours as paint (no livery: the team colour and dark grey)
+     dye            main as coloured HDPE: a plastic plate is cut from sheet in the team's own colour, matte, where a metal
+                    plate stays metal. This is what tells two bots apart from the fight camera
+     trim           what goes on top of a dyed plate: the accent
+     frame          dark satin metal for brackets, uprights and hinges, so the bright steel is left for what hits
+     hub            the accent, for the small turning parts (a wheel's centre)
+   Weapon steel (M.disc, M.steel) is never painted: the part that hits is always bare metal */
+function botPal(team,liv){const hex=n=>"#"+n.toString(16).padStart(6,"0"),main=liv?liv.main:hex(BOT_TEAM[team%BOT_TEAM.length]),accent=liv?liv.accent:"#2b2b2a";
+  return{main:spMat(main),accent:spMat(accent),dye:dyeMat(main),trim:spMat(accent),frame:V.mats.frame,hub:spMat(accent)};}
+/* HDPE in a colour, kept with the sponsor paints (core.js makeMats clears them) */
+function dyeMat(hex){const k="dye"+hex;return V.spMats[k]||(V.spMats[k]=V.dye(parseInt(String(hex).slice(1),16)||0x888888));}
+
 function buildBot(b,team,sp,liv){
   const M=V.mats,g=new THREE.Group(),lite=V.tier==="lite",seg=lite?20:40,cfg=b.cfg,cx=b.com.x,cy=b.com.y;
   const L=b.lengthM,Wd=b.widthM,hw=Wd/2,hl=L/2,len=L/0.27;   // len: rough class scale from the length, for small fixed sizes
@@ -74,7 +87,7 @@ function buildBot(b,team,sp,liv){
   const span=!reg?null:bk==="slot"?(b.weapon.id==="saw"?[bh-Math.min(bh*0.8,wr0*0.5),bh]:[0,bh]):bk==="pocket"?[0,bh]:bk==="well"?[bh-dep,bh]:bk==="underwell"?[0,dep]:null;
   const ext=(outline,holes,y0,y1,mat,part)=>y1-y0>1e-5?add(shapeGeo(outline,holes,y1-y0,cx,cy,y0),mat,0,0,0,part):null;
   /* chassis: the polygon extruded (in layers round a bay), a little inset so the armour panels sit on it */
-  const pal=null,aMat=armourMat;
+  const pal=botPal(team||0,liv),aMat=id=>/^hdpe/.test(id)?pal.dye:armourMat(id);
   const cm=chassisMat(cfg.chassis),cut=span?polyMinus(b.polygon,reg):null;
   /* wheel wells (0.1.41, every tier: it is a few hundred triangles): the chassis side is notched at each wheel (one long notch for a track) and the side
      plate over it gets an arch, so the wheels show in the bot's side instead of hiding inside the box. Not under a slab's
@@ -112,7 +125,7 @@ function buildBot(b,team,sp,liv){
   /* a shell with a bay needs the slotted variant made for it; a bay the shells don't have (the weapon moved in the layout)
      falls back to the coded shapes, which cut any bay */
   const sv=S0&&SHELL_TOPS[body]?shellVariant(bay,b.weapon,body):null,S=S0&&(!SHELL_TOPS[body]||sv)?S0:null;
-  const sk={M,cx,cy,H,clr,bodyH,Wd,L,hw,hl,len,tt:th("top")?tt:0,topKey,topMat,sideMat,sideKey,sv:sv&&sv.top,svb:sv&&sv.bottom};
+  const sk={pal,M,cx,cy,H,clr,bodyH,Wd,L,hw,hl,len,tt:th("top")?tt:0,topKey,topMat,sideMat,sideKey,sv:sv&&sv.top,svb:sv&&sv.bottom};
   const topCut=!!reg&&(bk==="slot"||bk==="pocket"||bk==="well"),raisedCut=!!reg&&(topCut||bk==="deck");   /* a deck cuts only a raised top */
   if(body==="scrap"){const wt=b.weapon.type,wid=b.weapon.id,up=topCut||["hammer","crusher","flipper","grabber","saw"].indexOf(wt)>=0;   /* what the scrap frame has to clear (scrapFrame) */
     sk.fr={none:wid==="shell",noPosts:wid==="ring",gap:topCut?frontGap(bay,hw,hl):null,over:up&&!(bay&&bay.rect[1]<-0.3*L)?1:0,cross:0};}
@@ -176,8 +189,10 @@ function buildBot(b,team,sp,liv){
       const Q=ge.attributes.position;for(let i=0;i<Q.count;i++){const px=Q.getX(i)+x,py=y-Q.getZ(i);Q.setXYZ(i,px-cx,hAt(px,py)+up+0.0006*len,cy-py);}
       ge.computeVertexNormals();const m=new THREE.Mesh(ge,mat);g.add(m);return m;};}
   const decal=drape||slab,yc=(ys0+ys1)/2,e=0.0008*len;
-  if(deco){decal(Wd*0.28,ys1-ys0,0,yc,liv?spMat(liv.main):M.team[team%BOT_TEAM.length],e);
-    if(liv){const am=spMat(liv.accent);for(const s of [-1,1])decal(Wd*0.035,ys1-ys0,s*Wd*0.18,yc,am,e);
+  /* on a plate already dyed in the main colour the stripe swaps to the accent, with dark lines beside it */
+  const dyed=topMat===pal.dye;
+  if(deco){decal(Wd*0.28,ys1-ys0,0,yc,dyed?pal.accent:pal.main,e);
+    if(liv){const am=dyed?pal.frame:pal.accent;for(const s of [-1,1])decal(Wd*0.035,ys1-ys0,s*Wd*0.18,yc,am,e);
       /* the badge: its halo covers the pinstripes and stops short of the lamp and the link beside it */
       const bs=Math.min(Wd*0.48,L*0.42,ys1-ys0),bm=badgeMat(liv);let bd;
       if(drape)bd=drape(bs,bs,0,yc,bm,e+0.0012*len,true);
@@ -208,10 +223,10 @@ function buildBot(b,team,sp,liv){
   boltMeshes(g,D,bolts);
   /* the weapon */
   /* an arm or a flipper lies on its deck; otherwise over the dome's crown or halfway down the wedge's slope */
-  buildWeapon(g,b,{P,add,hw,hl,H,clr,bodyH,len,seg,front,th,bh,boxTop,crown:body==="dome"?H+bodyH*0.52:sau?H+bodyH*0.32:drum?H+bodyH*0.6:H+lid,wellD:bk==="well"||bk==="underwell"?dep:0,
+  buildWeapon(g,b,{pal,P,add,hw,hl,H,clr,bodyH,len,seg,front,th,bh,boxTop,crown:body==="dome"?H+bodyH*0.52:sau?H+bodyH*0.32:drum?H+bodyH*0.6:H+lid,wellD:bk==="well"||bk==="underwell"?dep:0,
     lift:deck?boxTop+tt-H:body==="dome"?bodyH*0.5:sau?bodyH*0.3:drum?bodyH*0.6:body==="wedge"?-drop/2:th("top")?tt:0});
-  buildAttach(g,b,{P,add,Wd,L,hw,hl,clr,bh,bodyH,boxTop,len,seg,front,back,lite});
-  if(!lite){g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;
+  buildAttach(g,b,{pal,P,add,Wd,L,hw,hl,clr,bh,bodyH,boxTop,len,seg,front,back,lite});
+  if(!lite){g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;const see=o.userData.role!=="blur"&&!o.material.transparent;o.castShadow=see;o.receiveShadow=true;   /* not the see-through ones: a still spinner's blur disc used to lay a dark circle on the floor */
     if(o.material!==M.disc&&o.userData.role!=="blur"&&o.userData.role!=="decal")uvProject(o.geometry,o.matrixWorld);});}   /* discs keep their cap UVs (turning marks round the hub); the tyres were done above */
   g.userData.H=H;g.userData.L=L;g.userData.W=Wd;g.userData.type=b.weapon.type;g.userData.wid=b.weapon.id;
   return g;}

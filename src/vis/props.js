@@ -46,7 +46,8 @@ const PROP_FILES={vice:"models/bench-vice.glb",toolbox:"models/toolbox.glb",ext:
   truck:"models/hand-truck.glb",gen:"models/generator.glb",barrel:"models/barrel.glb",desk:"models/office-desk.glb",
   meter:"models/multimeter.glb",tyre:"models/old-tyre.glb",box:"models/cardboard-box.glb",sign:"models/wet-floor-sign.glb",
   kit:"models/arena-kit.glb",shells:"models/bot-shells.glb",wpns:"models/bot-weapons.glb",dtl:"models/bot-detail.glb",
-  whls:"models/bot-wheels.glb",atch:"models/bot-attach.glb",odd:"models/bot-odd.glb"};
+  whls:"models/bot-wheels.glb",atch:"models/bot-attach.glb",odd:"models/bot-odd.glb",
+  arms:"models/bot-arms.glb",deck:"models/bot-deck.glb"};
 /* the workshop: scene units per metre. The coded bench is long and low for the bot on it (9 units by 1.25 high), so the room
    runs at about half real scale (2.4 units a metre: the bench reads as 3.75 m by 0.5 m) and the props stay readable. Per stage
    [key, x, y, z, turn] in scene units; y 0 is the bench top, -1.4 the floor. The camera starts at -x +z, so the room reads
@@ -229,7 +230,7 @@ function kitBuild(G,src){const K=AR.kit,H=K.H,M=V.mats;if(!kitPiece(src,"kerb"))
    models/bot-wheels.glb, "atch": models/bot-attach.glb, "odd": models/bot-odd.glb), or null
    (and the load starts): when it lands, the workshop's bot is drawn again with it (a bot already in a fight keeps its
    coded shape). Two tries a visit each, then the coded shapes */
-function shellsReady(){const r=k=>{const c=PROPS.models[k];return !!(c&&c.scene);};return V.tier!=="lite"?(r("shells")?"s":"")+(r("wpns")?"w":"")+(r("whls")?"h":"")+(r("atch")?"a":"")+(r("odd")?"o":"")+(r("dtl")?"d":""):"";}
+function shellsReady(){const r=k=>{const c=PROPS.models[k];return !!(c&&c.scene);};return V.tier!=="lite"?(r("shells")?"s":"")+(r("wpns")?"w":"")+(r("whls")?"h":"")+(r("atch")?"a":"")+(r("odd")?"o":"")+(r("dtl")?"d":"")+(r("arms")?"r":"")+(r("deck")?"k":""):"";}
 function botModel(key){if(V.tier==="lite")return null;const c=PROPS.models[key];if(c&&c.scene)return c.scene;
   const ask=PROPS.ask||(PROPS.ask={}),tries=PROPS.tries||(PROPS.tries={});if(c||ask[key]||(tries[key]||0)>=2)return null;
   const go=()=>{ask[key]=false;tries[key]=(tries[key]||0)+1;propModel(key,()=>{if(V.tier!=="lite"&&V.botB&&V.mats)placeBot();});};
@@ -240,4 +241,6 @@ function botWeapons(){return botModel("wpns");}
 function botWheels(){return botModel("whls");}
 function botAttach(){return botModel("atch");}
 function botOdd(){return botModel("odd");}
+function botArms(){return botModel("arms");}   // the lifting and striking weapons' own pieces (vis/bot-arms.js)
+function botDeck(){return botModel("deck");}   // what stands on the deck (vis/bot-deck.js)
 function botDetail(){return botModel("dtl");}   // 0.1.41: tyres, hubs, track links, bolts, the power light and the link (every bot on Full / Ultra)
