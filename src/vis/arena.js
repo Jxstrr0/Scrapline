@@ -300,9 +300,9 @@ function arenaTick(dt,now){const F=AR.F;if(!F||!AR.g)return;const U=AR.U;crowdTi
     m.rotation.set(0,o.h-Math.PI/2+(u.melty?B.meltA||0:0),0);m.rotateZ(B.inv*Math.PI);
     if(B.blob){const bl=B.blob,up=(o.z||0)*U;bl.visible=m.visible;bl.position.x=m.position.x;bl.position.z=m.position.z;bl.rotation.y=o.h-Math.PI/2;bl.material.opacity=bl.userData.op/(1+up*2.5);}   // fainter the higher the bot is thrown
     if(o.held!=null)m.rotateX(0.35);else if(o.under)m.rotateX(0.12);
-    /* wheels turn with speed */
-    const sp=(Math.cos(o.h)*o.vx+Math.sin(o.h)*o.vy);B.wheelA-=sp*dt/(0.028*o.M.len);for(const w of u.wheels)if(w.geometry.type!=="BoxGeometry")w.rotation.x=B.wheelA;   // not tracks (a box); the Blender mecanum pieces turn too
-    /* tracks (0.1.41, Full / Ultra): the belt's sections move one link and snap back, the sprockets turn at the belt's speed */
+    /* the ground the bot has covered, for what rolls */
+    const sp=(Math.cos(o.h)*o.vx+Math.sin(o.h)*o.vy);B.wheelA-=sp*dt/(0.028*o.M.len);
+    /* everything that rolls, on every tier: a wheel or a sprocket turns at the bot's speed (kind "spr"), a belt's sections move one link and snap back */
     if(u.trk&&u.trk.length){const d=-B.wheelA*0.028*o.M.len;for(const G of u.trk){const t=G.userData.tk;
       if(t.kind==="spr"){G.rotation.x=-d/t.r;continue;}const pr=t.kind==="arc"?t.pr:t.p,f0=d/pr,f=f0-Math.floor(f0);
       if(t.kind==="arc")G.rotation.x=-f*t.p;else G.position.z=t.z0+(t.kind==="top"?-1:1)*f*t.p;}}

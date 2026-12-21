@@ -20,7 +20,7 @@ const TAU=Math.PI*2;
    strongly each kind of material reflects the room (vis/surface.js envApply), the shadow map sizes and Ultra's final
    grade. Lite has none of it: no tone mapping, no reflections, a painted blob for a shadow */
 const LOOK={exposure:1.05,env:{metal:0.85,bot:0.8,paint:0.4,matte:0.2,soft:0.2,prop:0.35,room:0.13,floor:0.1},shadow:{full:1536,ultra:2048},
-  blob:{lite:.5,full:.3,grow:1.9},bloom:[.34,.45,.82],vignette:.3,msaa:4};
+  blob:{lite:.5,full:.3,grow:1.9},bloom:[.3,.45,.94],vignette:.3,msaa:4};
 /* a contact shadow (0.1.40): a soft dark patch under a bot, on every tier. Lite's only shadow; on Full and Ultra it
    sits under the cast shadow and ties the bot to the floor. One small texture, drawn once */
 const BLOB={tex:null,geo:null};
@@ -84,6 +84,7 @@ function makeMats(tier){
     bench:matte(0x55493c,.8,LOOK.env.room),
     plate:metal(0x6d7177,.55),
     floor:matte(0x232322,1,LOOK.env.room),
+    frame:bot("steel",0x3d4248,.5,1),    // brackets, uprights and hinges: dark satin metal, so the bright steel is what hits (botPal, vis/bot.js)
     ti:bot("ti",0x9a9da3,.4,1),
     arenaFloor:matte(0x2e2d2a,.9,LOOK.env.floor),
     arenaOut:matte(0x141413,1,LOOK.env.floor*.4),         // the floor round the arena: darker, so the arena reads as the lit square
@@ -102,6 +103,7 @@ function makeMats(tier){
   /* sponsor colours (vis/bot.js), made when first asked for, kept per tier: paint, like the team stripe */
   const LV_METAL=new Set([0xC9A44C,0xC3C9D1]);   // the team colours Gold and Chrome (LIVERY.cols in app/livery.js, marked 1)
   if(V.spMats)for(const k in V.spMats)V.spMats[k].dispose();V.spMats={};if(V.badgeMats)for(const k in V.badgeMats){V.badgeMats[k].map.dispose();V.badgeMats[k].dispose();}V.badgeMats={};V.spMatte=lite?matte:(h)=>surfMat(S.paint,C(h),LV_METAL.has(h)?1:0,true);   // Gold and Chrome (Longlight Supporter colours) are metal on Full / Ultra
+  V.dye=h=>{const c=C(h).multiplyScalar(.8);return lite?new THREE.MeshLambertMaterial({color:c}):surfMat(S.hdpe,c,0);};   // HDPE in a team's colour (dyeMat, vis/bot.js), a shade under its paint
   V.mats.botPlate=lite?V.mats.plate.clone():bot("plate",0x6d7177,.55,1);   // the bot's AR500 and hardened plates: mill scale, not the bench plate's photo texture
   propDropTex();if(!lite)propDressMats(V.mats);   // photo textures on Full / Ultra (vis/props.js); old ones freed on every tier
   return V.mats;
