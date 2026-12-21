@@ -223,7 +223,7 @@ function buildBot(b,team,sp,liv){
   boltMeshes(g,D,bolts);
   /* the weapon */
   /* an arm or a flipper lies on its deck; otherwise over the dome's crown or halfway down the wedge's slope */
-  buildWeapon(g,b,{pal,P,add,hw,hl,H,clr,bodyH,len,seg,front,th,bh,boxTop,crown:body==="dome"?H+bodyH*0.52:sau?H+bodyH*0.32:drum?H+bodyH*0.6:H+lid,wellD:bk==="well"||bk==="underwell"?dep:0,
+  buildWeapon(g,b,{pal,liv,P,add,hw,hl,H,clr,bodyH,len,seg,front,th,bh,boxTop,crown:body==="dome"?H+bodyH*0.52:sau?H+bodyH*0.32:drum?H+bodyH*0.6:H+lid,wellD:bk==="well"||bk==="underwell"?dep:0,
     lift:deck?boxTop+tt-H:body==="dome"?bodyH*0.5:sau?bodyH*0.3:drum?bodyH*0.6:body==="wedge"?-drop/2:th("top")?tt:0});
   buildAttach(g,b,{pal,P,add,Wd,L,hw,hl,clr,bh,bodyH,boxTop,len,seg,front,back,lite});
   if(!lite){g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh)return;const see=o.userData.role!=="blur"&&!o.material.transparent;o.castShadow=see;o.receiveShadow=true;   /* not the see-through ones: a still spinner's blur disc used to lay a dark circle on the floor */
