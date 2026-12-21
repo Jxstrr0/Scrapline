@@ -199,7 +199,7 @@ function flameJet(g,x,y,z,reach,w,lite){const C=c=>new THREE.Color(c).convertSRG
   for(const [col,op,s] of lite?[[0xff7a1a,0.6,1]]:[[0xff5a10,0.4,1],[0xff9a2a,0.45,0.72],[0xffe08a,0.6,0.45]]){
     const m=new THREE.MeshBasicMaterial({color:C(col),transparent:true,opacity:op,depthWrite:false,fog:false}),kt=akKit(fj);if(!lite)m.blending=THREE.AdditiveBlending;
     for(const a of [-1,0,1]){const l=reach*(0.35+0.65*s)*(a?0.86:1),r=w*0.2*s;
-      kt.put(akTurn([[r*0.16,0],[r*0.6,l*0.22],[r,l*0.5],[r*0.72,l*0.74],[r*0.3,l*0.9],[0,l]],lite?5:10,"-z"),m,0,0,0,0,a*fan);}
+      kt.put(akTurn(lite?[[r*0.16,0],[r,l*0.5],[0,l]]:[[r*0.16,0],[r*0.6,l*0.22],[r,l*0.5],[r*0.72,l*0.74],[r*0.3,l*0.9],[0,l]],lite?5:10,"-z"),m,0,0,0,0,a*fan);}
     kt.done();}
   for(const c of fj.children)c.userData.own=true;
   fj.position.set(x,y,z);fj.visible=false;g.add(fj);return fj;}
