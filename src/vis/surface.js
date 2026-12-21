@@ -72,7 +72,7 @@ function surfFields(n){
     set("rubber",F,4,i=>.95-Bk[i]*.09+(N[i]-.5)*.1,(i,c)=>{c[0]=c[1]=c[2]=.86+(1-Bk[i])*.08+(N[i]-.5)*.05;}); }
   /* paint: orange peel under a clearcoat (the materials add the coat) */
   { const P=fbm(n,64,64,2,R),F=new Float32Array(n*n);for(let i=0;i<F.length;i++)F[i]=P[i]*.03;
-    set("paint",F,4,i=>.6+(P[i]-.5)*.1,(i,c)=>{c[0]=c[1]=c[2]=.86+(P[i]-.5)*.02;}); }
+    set("paint",F,4,i=>.82+(P[i]-.5)*.1,(i,c)=>{c[0]=c[1]=c[2]=.86+(P[i]-.5)*.02;}); }
   return S;}
 /* the sets the materials are made from, one per key, empty until the fields land: surfStart runs surfFields in a worker
    (the main thread has the loading bar and the first frames to draw; a browser without blob workers does it in a
@@ -106,8 +106,8 @@ function surfLand(set,f){const n=SURF.n,an=Math.min(4,V.r.capabilities.getMaxAni
 /* a bot material from a set (its maps go on when they land): colour x albedo keeps the coded colour on average; paint
    gets a clearcoat */
 function surfMat(set,color,metal,paint){const o={color,roughness:1,metalness:metal,envMapIntensity:metal?LOOK.env.bot:paint?LOOK.env.paint:LOOK.env.soft};
-  const m=paint?new THREE.MeshPhysicalMaterial(Object.assign(o,{clearcoat:.12,clearcoatRoughness:.35})):new THREE.MeshStandardMaterial(o);
-  m.userData.surf=set.key;m.userData.col=[color.r,color.g,color.b];m.roughness=metal?.4:paint?.6:.7;   // flat values until the maps land
+  const m=paint?new THREE.MeshPhysicalMaterial(Object.assign(o,{clearcoat:.05,clearcoatRoughness:.5})):new THREE.MeshStandardMaterial(o);
+  m.userData.surf=set.key;m.userData.col=[color.r,color.g,color.b];m.roughness=metal?.4:paint?.8:.7;   // flat values until the maps land
   if(set.map)surfDress(m,set);return m;}
 function surfDress(m,set){m.map=set.map;m.normalMap=set.nor;m.normalScale=new THREE.Vector2(set.ns,set.ns);m.roughnessMap=set.rough;m.roughness=1;
   if(m.isMeshPhysicalMaterial){m.clearcoatNormalMap=set.nor;m.clearcoatNormalScale=new THREE.Vector2(set.ns*.5,set.ns*.5);}
@@ -126,8 +126,6 @@ function uvProject(geo,m){const P=geo.attributes.position,N=geo.attributes.norma
     const ax=Math.abs(w.x),ay=Math.abs(w.y),az=Math.abs(w.z);
     if(ax>=ay&&ax>=az){uv[i*2]=v.z/tile;uv[i*2+1]=v.y/tile;}else if(ay>=az){uv[i*2]=v.x/tile;uv[i*2+1]=v.z/tile;}else{uv[i*2]=v.x/tile;uv[i*2+1]=v.y/tile;}}
   geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));}
-/* the cylinder's own UVs (u round, v along), repeated ru times round and rv along */
-function uvRepeat(geo,ru,rv){const A=geo.attributes.uv;if(!A)return;for(let i=0;i<A.count;i++)A.setXY(i,A.getX(i)*ru,A.getY(i)*rv);A.needsUpdate=true;geo.userData.uvp=1;}
 /* a small equirect "workshop" painted on a canvas, so the PBR metals have something to mirror (Full / Ultra): a dark room,
    a lighter band at the horizon that reads as walls in a reflection, cold strip lights with their glow on the ceiling and
    their pool on the floor, a high window and a warm lamp low on one side */

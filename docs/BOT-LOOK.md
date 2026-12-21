@@ -32,8 +32,7 @@ anything: those are damage.
 - **Part keys.** A mesh with `userData.part` greys, tilts and falls with that part. New pieces carry the key of what they are
   bolted to. Moving groups keep their `userData.role` and their origin at the hinge.
 - **Lite** (the phone default) draws everything in code, with no `.glb`, no maps and no shadows. It gets every big shape, cheaper.
-- **Budget** for a whole bot: Full about 28,000 triangles and 45 meshes, Lite about 1,500 and 30. (Before: 7,000 to 24,000
-  and 20 to 43 on Full.) Merge small copies with `detailMerge`.
+- **Budget** for a whole bot: Full about 28,000 triangles and 45 meshes, Lite about 1,500 and 30. (A few Lite bots go over on triangles; the draw calls matter more.) Merge small copies with `detailMerge`.
 - Geometry made once and shared needs `userData.keep`, or the cache disposes it.
 - three.js r128, colours as sRGB hex through `.convertSRGBToLinear()`. Pieces from Blender are built by a script in `tools/`
   in a unit box, as `tools/blender-bot-detail.py` explains.
@@ -49,20 +48,16 @@ node tools/bot-shots.js /tmp/x.jpg -t lite -v arena -k weapons              # se
 
 Look at front, back and arena, on Lite and Full, and at `-k bodies`, `weapons`, `attach` or `wheels` for parts no opponent uses.
 
-## Who works where (the December 2026 pass)
-
-The pass is split over threads, one per part of the bot, all starting from the branch `claude/project-thread-ss3rzf`. Edit only your
-own files, and open the pull request into that branch, not `main`. `index.html` and `sw.js` are generated: leave them out of
-your commits (build to test, then `git checkout index.html sw.js`); the lead builds once when the parts are merged. The lead also
-does the version number, `docs/HISTORY.md`, `CLAUDE.md` and the `CREDITS.md` lines, so put those facts in the pull request.
+## Where things are
 
 | part | files | models and their scripts |
 |---|---|---|
-| body and armour | `vis/bot.js`, `vis/bot-body.js` | `bot-shells.glb` |
-| wheels, tracks, legs | `vis/bot-wheels.js` | `bot-wheels.glb` (a new leg goes here), `bot-detail.glb` |
-| deck and fittings | `vis/bot-deck.js` | `bot-deck.glb` (new, `tools/blender-bot-deck.py`) |
-| spinning weapons | `vis/bot-spin.js` | `bot-weapons.glb`, `bot-odd.glb` |
-| other weapons, fronts, backs | `vis/bot-arms.js`, `vis/bot-attach.js` | `bot-arms.glb` (new, `tools/blender-bot-arms.py`), `bot-attach.glb` |
-| the lead | `vis/core.js`, `vis/surface.js`, `vis/props.js`, `vis/arena.js`, `vis/badge.js`, everything else | |
+| the build, the colours, paint and decals | `vis/bot.js` | |
+| hull, body styles, scrap frame, weapon bays | `vis/bot-body.js` | `bot-shells.glb` |
+| wheels, tracks, legs, mudguards | `vis/bot-wheels.js` | `bot-wheels.glb`, `bot-detail.glb` |
+| deck and fittings | `vis/bot-deck.js` | `bot-deck.glb`, `bot-detail.glb` |
+| spinning weapons | `vis/bot-spin.js` | none, all code |
+| other weapons, fronts, backs | `vis/bot-arms.js`, `vis/bot-attach.js` | none, all code |
 
-Need a change in someone else's file? Ask the lead; don't edit it.
+What lies on the deck without a weapon bay (a flipper, a spear's ram, a flamethrower's bottle) goes in `onTop` in `buildBot`, so
+the stripe, the badge and the deck's fittings keep clear of it.

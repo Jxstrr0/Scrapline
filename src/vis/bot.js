@@ -6,7 +6,6 @@
      wheels    one per wheel part, at its place in the layout; tracks as a belt
      weapon    by type: horizontal disc, vertical disc, drum, eggbeater, drisk, undercutter, saw on an arm, hammer arm, crusher jaw,
                flipper plate, lifter forks, a wedge's ramp (a pusher has a plain front)
-               (on Full and Ultra the Blender pieces from models/bot-weapons.glb, stretched to the same boxes: wpPiece)
      bay       the weapon bay (b.bay, 0.1.15.3): a slot, pocket or well cut out of the chassis, its front plate and the top
                (a notch or hole by polyMinus, the chassis in layers round it), a recess from below for an undercutter, a
                deck where a raised top is cut away for an arm or a flipper; walls under a raised top so it isn't hollow.
@@ -14,7 +13,7 @@
                don't have falls back to these coded shapes
    The mesh is in metres with its origin at the centre of mass (where the sim puts the bot), front along -z; the app's view
    scales it. On Full and Ultra the materials carry maps (vis/surface.js): buildBot ends by projecting UVs over the whole
-   mesh (uvProject, one tile every SURF.tile metres), the wheels become a tyre with a tread round a brushed hub, and the
+   mesh (uvProject, one tile every SURF.tile metres), the wheels are Blender tyres and hubs, and the
    Blender shells get their geometry copied per bot so they take the projection too. botDamage() greys out dented parts and hides destroyed ones, from SCRAP_SIM.partStates() (on Full and Ultra the grey is graded by hp lost, with scars and crooked plates: vis/wear.js). Meshes are cached
    by build hash (a few at a time) and their geometry and materials are disposed when they drop out of the cache. A team
    colour paints the side panels: signal yellow for you, teal, green and blue for the others. Your bot (the workshop's, and bot 0
@@ -36,12 +35,11 @@ function botMesh(b,team,paint,liv){const k=botHash(b,team,paint,liv);let g=BOT_C
   return cloneBot(g);}
 function botCacheClear(){for(const g of BOT_CACHE.values())disposeTree(g);BOT_CACHE.clear();}
 /* clone keeps geometry shared; part materials that get tinted by damage are cloned per instance (userData.own) */
-function cloneBot(src){const g=src.clone(true);g.userData=Object.assign({},src.userData,{parts:{},spin:null,arm:null,forks:null,flip:null,jaw:null,kick:null,wheels:[],legs:[],trk:[],lamp:null});
+function cloneBot(src){const g=src.clone(true);g.userData=Object.assign({},src.userData,{parts:{},spin:null,arm:null,forks:null,flip:null,jaw:null,kick:null,legs:[],trk:[],lamp:null});
   g.traverse(o=>{if(!o.isMesh)return;const u=o.userData;
     if(u.part){o.material=o.material.clone();o.userData={part:u.part,own:true,base:o.material.color.clone()};(g.userData.parts[u.part]||(g.userData.parts[u.part]=[])).push(o);}
     else if(u.role==="blur"){o.material=o.material.clone();o.userData={role:"blur",own:true};g.userData.blur=o;}
-    else if(u.role==="lamp"){o.material=o.material.clone();o.userData={role:"lamp",own:true};g.userData.lamp=o;}
-    if(u.wheel)g.userData.wheels.push(o);});
+    else if(u.role==="lamp"){o.material=o.material.clone();o.userData={role:"lamp",own:true};g.userData.lamp=o;}});
   g.traverse(o=>{const r=o.userData.role;if(r==="spin")g.userData.spin=o;else if(r==="arm")g.userData.arm=o;else if(r==="forks")g.userData.forks=o;else if(r==="flip")g.userData.flip=o;else if(r==="jaw")g.userData.jaw=o;else if(r==="kick")g.userData.kick=o;else if(r==="spear")g.userData.spear=o;else if(r==="flame")g.userData.flame=o;else if(r==="leg")g.userData.legs.push(o);else if(r==="trk")g.userData.trk.push(o);});
   return g;}
 function chassisMat(id){const M=V.mats;return id==="ply"?M.ply:id==="hdpe"?M.hdpe:id==="steel"?M.steel:id==="ti"?M.ti:id==="custom"?M.botPlate||M.plate:M.alu;}
@@ -201,7 +199,7 @@ function buildBot(b,team,sp,liv){
   /* on a plate already dyed in the main colour the stripe swaps to the accent, with dark lines beside it */
   const dyed=topMat===pal.dye;
   if(deco){decal(Wd*0.28,ys1-ys0,0,yc,dyed?pal.accent:pal.main,e);
-    if(liv){const am=dyed?pal.frame:pal.accent;for(const s of [-1,1])decal(Wd*0.035,ys1-ys0,s*Wd*0.18,yc,am,e);
+    if(liv){const am=dyed?spMat("#24272b"):pal.accent;for(const s of [-1,1])decal(Wd*0.035,ys1-ys0,s*Wd*0.18,yc,am,e);
       /* the badge: its halo covers the pinstripes and stops short of the lamp and the link beside it */
       const bs=Math.min(Wd*0.48,L*0.42,ys1-ys0),bm=badgeMat(liv);let bd;
       if(drape)bd=drape(bs,bs,0,yc,bm,e+0.0012*len,true);

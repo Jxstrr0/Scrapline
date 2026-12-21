@@ -940,3 +940,7 @@ Balance (`fight-test all`, test builds at 0.5 and 0.85) passes in every class. B
 **0.1.68.1, a small edge** (Kelbo, by popup): the named opponents, the rivals and the event fields came down 0.05 (opponents 0.45 to 0.95; rivals 0.65 to 0.75; events 0.65, 0.8, 0.75, 0.8, 0.9; `EVENT_SKILL_MAX` 0.92; the champion's Legacy cap stays 1). Every test build on auto against every named opponent in all five classes, 4 seeds: 44.1% → 46.2% at skill 0.85, 48.6% at 1. Staff, your quick sims and the spar's test-build opponent are unchanged.
 
 Replays, replay codes, highlights and the daily challenge re-run the sim, so a fight saved before 0.1.68 plays out differently now (as with earlier AI changes).
+
+## 0.1.78.0: how the bots are drawn now
+
+The bots' looks were redone in December 2026. The rules, the colours, the budget and the file map are in `docs/BOT-LOOK.md`, which wins over the older notes above on how a part is drawn: the Blender pieces named there from `bot-weapons.glb`, `bot-attach.glb` and `bot-odd.glb` no longer exist.
