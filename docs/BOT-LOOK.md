@@ -55,7 +55,7 @@ Look at front, back and arena, on Lite and Full, and at `-k bodies`, `weapons`, 
 | the build, the colours, paint and decals | `vis/bot.js` | |
 | hull, body styles, scrap frame, weapon bays | `vis/bot-body.js` | `bot-shells.glb` |
 | wheels, tracks, legs, mudguards | `vis/bot-wheels.js` | `bot-wheels.glb`, `bot-detail.glb` |
-| deck and fittings | `vis/bot-deck.js` | `bot-detail.glb` |
+| deck and fittings | `vis/bot-deck.js` | `bot-deck.glb`, `bot-detail.glb` |
 | spinning weapons | `vis/bot-spin.js` | none, all code |
 | other weapons, fronts, backs | `vis/bot-arms.js`, `vis/bot-attach.js` | none, all code |
 

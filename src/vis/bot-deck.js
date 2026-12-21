@@ -8,17 +8,16 @@
    Models: models/bot-detail.glb, and models/bot-deck.glb through botDeck() (vis/props.js). ---- */
 /* the free places on a deck, in build coords (m, +y forward). free: a box w wide and l long, its middle at (x, y), pad clear
    all round (metres), is on the deck, inside its row of edge bolts, and clear of the rest; take: the same, and claims it */
-function deckPlan(k){const {b,Wd,L,hl,len,body,bodyH,reg,raisedCut,guards,spOn,spz,spd,ys0,ys1}=k,used=[[-Wd*0.2,ys0,Wd*0.2,ys1]],wT=b.weapon.type,mx=b.weapon.mountM?b.weapon.mountM[0]:0;
+function deckPlan(k){const {b,Wd,L,hl,len,body,bodyH,reg,raisedCut,guards,spOn,spz,spd,ys0,ys1}=k,used=[[-Wd*0.2,ys0,Wd*0.2,ys1]],wT=b.weapon.type;
   if(spOn)used.push([-Wd*0.3,-(spz+spd/2)*L,Wd*0.3,-(spz-spd/2)*L]);
   for(const q of guards)used.push([q[0]-q[2],q[1]-q[3],q[0]+q[2],q[1]+q[3]]);
-  /* what buildWeapon lays on the deck afterwards (vis/bot-arms.js): the ram or the tank along it, and a clamp's hinge towers */
-  if(wT==="spear"||wT==="flame")used.push([mx-0.016*len,-0.08*L,mx+0.016*len,hl]);
   /* a swerve pod's gears stand up through the deck over each wheel (vis/bot-wheels.js). They
      hold its motor too, so such a bot often has no room or need for the others */
   if(b.wheelbase&&b.wheelbase.id==="swerve")for(const p of b.parts)if(/^wheel\d/.test(p.key)){const s=p.pos[0]<0?-1:1,r=0.024*len;used.push([Math.min(s*Wd*0.3,s*Wd*0.5),p.pos[1]-r,Math.max(s*Wd*0.3,s*Wd*0.5),p.pos[1]+r]);}
+  /* a clamp's hinge towers; what else lies along the deck comes in guards (onTop, vis/bot.js) */
   if(b.weapon.clamp)used.push([-Wd*0.5,hl-bodyH*0.3-0.018*len,Wd*0.5,hl]);
   /* a scrap frame's brace (scrapFrame, vis/bot-body.js): a bar across the back when something works above the deck, else an X */
-  if(body==="scrap"){if(raisedCut||/^(hammer|crusher|flipper|grabber|saw)$/.test(wT))used.push([-Wd*0.5,-0.36*L-0.006*len,Wd*0.5,-0.36*L+0.006*len]);
+  if(body==="scrap"){if(raisedCut||/^(hammer|crusher|flipper|lifter|grabber|saw|spear|flame)$/.test(wT))used.push([-Wd*0.5,-0.36*L-0.006*len,Wd*0.5,-0.36*L+0.006*len]);
     else for(let i=0;i<=24;i++)for(const s of [-1,1]){const t=i/12-1,r=0.007*len;used.push([s*t*Wd/2-r,t*L/2-r,s*t*Wd/2+r,t*L/2+r]);}}
   const ex=Wd*0.49-0.0108*len,ey=L*0.49-0.0108*len;
   const at=(x,y,w,l,pad)=>{const p=pad==null?0.002*len:pad;return[x-w/2-p,y-l/2-p,x+w/2+p,y+l/2+p];};

@@ -14,6 +14,7 @@ Kelbo's own Blender models go here too, credited as original work ("Kelbo / Long
 | bot-shells.glb | The body styles' shells: wedge lid and cheeks, dome, slab skirts and corner guards, pancake lid, invertible plates, scrap-frame tube and weld | Built in Blender 5.2 from code, `tools/blender-bot-shells.py`, packed with `tools/pack-model.py` | Scrapline's own |
 | bot-wheels.glb | The wheel layouts' parts: mecanum wheel plates and rollers, swerve pod, swivel caster, shuffler leg | Built in Blender 5.2 from code, `tools/blender-bot-wheels.py`, packed with `tools/pack-model.py` | Scrapline's own |
 | bot-detail.glb | The bots' detail parts: the tyres, spoked and solid hubs, a track link, sprocket and road wheel, a screw and a hex head, the power light and the removable link | Built in Blender 5.2 from code, `tools/blender-bot-detail.py`, packed with `tools/pack-model.py` | Scrapline's own |
+| bot-deck.glb | What stands on a bot's deck: motors, a gearbox, the battery hatch and pack, a vent, a fan and lifting handles | Built in Blender from code, `tools/blender-bot-deck.py`, packed with `tools/pack-model.py` | Scrapline's own |
 
 The Poly Haven props:
 
