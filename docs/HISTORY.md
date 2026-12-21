@@ -403,3 +403,15 @@ For players: anonymous play counts, no cookies; switch them off in Settings › 
 - `src/app/analytics.js`, copied from Prairie Engine Works (1.76.171.0): short notes to PostHog in its cookieless mode, one POST per batch built by the file itself (no SDK, no script tag), 1.5 s after the first note, at most 400 a visit, dropped when offline. Notes: `$pageview`, `game_ready {load_s}`, `game_started {how, first}`, `fight_finished {won, how, kind}`, `week_closed {week}`, `support_tapped {from}`, `$pageleave`; each with the version, whether it runs installed, seconds played and the kind of device. `anClean` keeps numbers, true or false and short plain words only.
 - On only at scrapline.longlight.games: off on itch.io (`ON_ITCH`), on a local copy or a preview, and when Settings › Help and about › Play counts is Off. The choice is `scr-analytics` ("off", or nothing while on): not a save key, never in a backup code, a slot or the cloud copy.
 - `check-savecode.js` has three more checks (28): the filter, on and off by address, itch and the switch, and the key staying out of a backup code. No CSP to change; the service worker already lets every POST through. No sim change, no save change.
+
+## 0.1.78.0: the bots, redrawn (Kelbo, 21 December 2026)
+
+For players: every robot has a new look, in its team's colours.
+
+- Looks only: `src/sim/` is untouched, so builds, reach, hits, replays and balance are the same. No save change.
+- **Colour.** 35 of the 38 opponents were the same dark flat box with a thin stripe. Plastic plates are now cut from sheet in the team's main colour, with the stripe in the accent; metal plates stay metal (`botPal`, `dyeMat`). Bare metal is calmer and no longer glares white on Ultra (`src/vis/surface.js`, the bloom in `LOOK`).
+- **Bodies.** Most bodies wear a shaped hull: cut corners, sloped edges, wheels open between shoulder pieces, corner posts and ribs on the big ones, by weight class and side material (`HULL`, `hullSpec`, `hullBody` in `src/vis/bot-body.js`).
+- **Wheels.** New tyres with hubs in the team's colour, tracks with links that run on Lite too, new mecanum wheels, swerve pods and shuffler legs (opposite corners step together). No more tread poking through the top plate.
+- **Weapons, fronts and backs** are drawn in code on every tier, so each fits its bot and has nothing to download: `models/bot-weapons.glb`, `bot-attach.glb` and `bot-odd.glb` and their scripts are gone. A shell spinner wears the team's colour and badge. Teeth, forks and jaws end where the sim says they do; a disc was drawn 14% past it and a drum 27%.
+- **Fixed:** a shell or ring spinner never turned in a fight, and on Full and Ultra it was not drawn at all (it had no spin axis, so `wearTick` made its rotation not a number).
+- `src/vis/bot.js` is split into seven files, one per part. How the bots should look, the triangle budget and how to draw them all with `tools/bot-shots.js`: `docs/BOT-LOOK.md`.

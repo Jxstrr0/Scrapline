@@ -4,7 +4,7 @@
    mountM): a drawn tooth reaches as far as it hits. Since the December 2026 pass all of it is code on every tier, so one to
    five teeth (the Tooth count dial) all get the real shape; Lite has fewer sides and leaves out bolts and chamfers.
    Colours (docs/BOT-LOOK.md): what hits is bright (M.disc), its body steel, what holds it pal.frame, the hub the accent.
-   The toolkit at the bottom (spTurn, spCut, spMesh) makes the shapes; wpPiece hands the Blender pieces to vis/bot-arms.js. ---- */
+   The toolkit at the bottom (spTurn, spCut, spMesh) makes the shapes. ---- */
 function buildSpinner(g,b,k){const M=V.mats,w=b.weapon,id=w.id,{P,pal,hl,H,clr,bodyH,len,front}=k,lite=V.tier==="lite";
   const r=Math.max(0.01*len,w.radiusM||0.04),nT=w.teeth||2,n=lite?18:44,bev=lite?0:0.0007*len;
   const mount=w.mountM?P(w.mountM[0],id==="drisk"?Math.max(w.mountM[1],hl-r*0.65):w.mountM[1]):front;   // the drisk sits forward (as its bay, sim/build.js bayOf)
@@ -208,6 +208,3 @@ function spNormals(a,out,o){const nf=a.length/9,F=new Float32Array(nf*4),at=new 
       const d=Math.hypot(x,y,z)||1,j=o+f*9+c*3;out[j]=x/d;out[j+1]=y/d;out[j+2]=z/d;}}}
 /* the blur at speed: the path the teeth sweep, see-through (vis/arena.js sets its opacity each frame) */
 function spBlur(g,ge,x,y,z){const m=new THREE.Mesh(ge,V.mats.blur.clone());m.userData.role="blur";m.userData.own=true;m.position.set(x,y,z);g.add(m);}   // its own material copy: freed with the cached source
-/* Full and Ultra: a Blender piece (models/bot-weapons.glb, tools/blender-bot-weapons.py; loaded by botWeapons in vis/props.js) for the
-   weapons of vis/bot-arms.js, modelled in its own unit box and stretched to the coded box it replaces, so the sim's sizes still rule */
-function wpPiece(par,W,name,mat,part,x,y,z,sx,sy,sz){return shellAdd(par,W,name,mat,part,x,y,z,sx,sy,sz);}

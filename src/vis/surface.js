@@ -126,8 +126,6 @@ function uvProject(geo,m){const P=geo.attributes.position,N=geo.attributes.norma
     const ax=Math.abs(w.x),ay=Math.abs(w.y),az=Math.abs(w.z);
     if(ax>=ay&&ax>=az){uv[i*2]=v.z/tile;uv[i*2+1]=v.y/tile;}else if(ay>=az){uv[i*2]=v.x/tile;uv[i*2+1]=v.z/tile;}else{uv[i*2]=v.x/tile;uv[i*2+1]=v.y/tile;}}
   geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));}
-/* the cylinder's own UVs (u round, v along), repeated ru times round and rv along */
-function uvRepeat(geo,ru,rv){const A=geo.attributes.uv;if(!A)return;for(let i=0;i<A.count;i++)A.setXY(i,A.getX(i)*ru,A.getY(i)*rv);A.needsUpdate=true;geo.userData.uvp=1;}
 /* a small equirect "workshop" painted on a canvas, so the PBR metals have something to mirror (Full / Ultra): a dark room,
    a lighter band at the horizon that reads as walls in a reflection, cold strip lights with their glow on the ceiling and
    their pool on the floor, a high window and a warm lamp low on one side */
