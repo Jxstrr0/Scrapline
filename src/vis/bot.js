@@ -134,7 +134,7 @@ function buildBot(b,team,sp,liv){
   const domeL=hull&&!reg?L*0.93:L;   /* a whole dome stays inside the hull's nose and tail; one with a bay keeps the size its cut was made for */
   const sk={domeL,pal,M,cx,cy,H,clr,bodyH,Wd,L,hw,hl,len,tt:th("top")?tt:0,topKey,topMat,sideMat,sideKey,sv:sv&&sv.top,svb:sv&&sv.bottom};
   const raisedCut=!!reg&&(topCut||bk==="deck");   /* a deck cuts only a raised top */
-  if(body==="scrap"){const wt=b.weapon.type,wid=b.weapon.id,up=topCut||["hammer","crusher","flipper","grabber","saw"].indexOf(wt)>=0;   /* what the scrap frame has to clear (scrapFrame) */
+  if(body==="scrap"){const wt=b.weapon.type,wid=b.weapon.id,up=topCut||["hammer","crusher","flipper","lifter","grabber","saw","spear","flame"].indexOf(wt)>=0;   /* what the scrap frame has to clear (scrapFrame) */
     sk.fr={none:wid==="shell",noPosts:wid==="ring",gap:topCut?frontGap(bay,hw,hl):null,over:up&&!(bay&&bay.rect[1]<-0.3*L)?1:0,cross:0};}
   const deck=bk==="deck"&&(S&&SHELL_TOPS[body]||(!S&&(body==="wedge"||domed)));
   const bev=lite?0:Math.min(tt*0.4,0.0012*len),extB=(outline,holes,y0,y1,mat,part)=>y1-y0>1e-5?add(shapeGeo(outline,holes,y1-y0,cx,cy,y0,bev),mat,0,0,0,part):null;
@@ -183,6 +183,8 @@ function buildBot(b,team,sp,liv){
   const spz=dome?0.28:S&&(body==="wedge"||body==="pancake")?0.3:0.36,spd=dome?0.16:0.18,spw=dome?0.44:S&&body==="invert"?0.34:0.6;   /* the patch: how far back its middle is, its depth and width (over a shell: clear of the bolts and rails) */
   const spOn=!!(sp&&sp.top&&deco);if(spOn)ys0=Math.max(ys0,-(spz-spd/2)*L+0.02*L);
   if(reg&&(topCut||(raisedCut&&(body==="wedge"||domed||(S&&SHELL_TOPS[body]))))&&bay.rect[0]<Wd*0.14&&bay.rect[2]>-Wd*0.14)ys1=Math.max(ys0+0.12*L,Math.min(ys1,bay.rect[1]-0.03*L));
+  /* what lies along the front of the deck without a bay (a flipper's scoop, a spear's ram, a flamethrower's bottle): the stripe and badge sit behind it, and buildDeck keeps off it. [where it ends, half its width], as shares of the length and width */
+  const onTop={flipper:[-0.16,0.45],spear:[-0.08,0.2],flame:[-0.08,0.2]}[b.weapon.type];if(onTop)ys1=Math.max(ys0+0.22*L,Math.min(ys1,onTop[0]*L));
   const lid=hull&&!domed&&!drum?hull.lid:S&&SHELL_LID[body]!=null?SHELL_LID[body]*bodyH:th("top"),wt=S&&body==="wedge"?0.07*bodyH:tt,wtl=body==="wedge"?Math.atan2(drop,L*0.98):0;
   /* a flat decal: a thin box w wide and l long, its middle at (x, y) in build coords, up above the top (a wedge: on its slope) */
   const slab=(w,l,x,y,mat,up)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.0015*len,l),mat);m.position.set(x-cx,H+lid+up,cy-y);
@@ -229,6 +231,7 @@ function buildBot(b,team,sp,liv){
      narrow shoulders cover the wheels, and a guard goes over one that would poke out of the top at all */
   const guards=buildWheels(g,b,{P,add,wheels,wells,wp,wl,wr,ww,hw,hl,cx,cy,clr,H:!hull?H:hull.s.open?hull.s.fend?hull.ySh+hull.s.drop*0.35-lid:clr+2*wr:H-0.0029*len,L,len,seg,lite,D,body,bodyH,boxTop,drop,domed,drum,allRound,wt,wtl,lid,aMat,th,A,cfg,pal});
   if(hull)guards.push(...hull.keep);
+  if(onTop){const y=onTop[0]*L;guards.push([b.weapon.mountM?b.weapon.mountM[0]:0,(y+hl)/2,onTop[1]*Wd,(hl-y)/2]);}
   buildDeck(g,b,{P,add,Wd,L,H,hw,hl,len,cx,cy,lite,D,body,drop,domed,drum,allRound,wt,lid,reg,raisedCut,spOn,spz,spd,guards,liv,team,pal,seg,ys0,ys1,tt,topKey});
   boltMeshes(g,D,bolts);
   /* the weapon */
