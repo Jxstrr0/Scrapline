@@ -20,7 +20,7 @@ const TAU=Math.PI*2;
    strongly each kind of material reflects the room (vis/surface.js envApply), the shadow map sizes and Ultra's final
    grade. Lite has none of it: no tone mapping, no reflections, a painted blob for a shadow */
 const LOOK={exposure:1.05,env:{metal:0.85,bot:0.8,paint:0.4,matte:0.2,soft:0.2,prop:0.35,room:0.13,floor:0.1},shadow:{full:1536,ultra:2048},
-  blob:{lite:.5,full:.3,grow:1.9},bloom:[.34,.45,.82],vignette:.3,msaa:4};
+  blob:{lite:.5,full:.3,grow:1.9},bloom:[.3,.45,.94],vignette:.3,msaa:4};
 /* a contact shadow (0.1.40): a soft dark patch under a bot, on every tier. Lite's only shadow; on Full and Ultra it
    sits under the cast shadow and ties the bot to the floor. One small texture, drawn once */
 const BLOB={tex:null,geo:null};

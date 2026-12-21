@@ -46,7 +46,7 @@ function surfFields(n){
     for(let i=0;i<F.length;i++)F[i]=F[i]*.8+G[i]*.2;scratches(F,n,k,n*.5,alongU?0:Math.PI/2,.6,scratch,R);return F;};
   const set=(key,F,ns,rough,alb)=>{const a=rgbPix(n,alb);S[key]={alb:a,nor:normalPix(F,n,ns),rough:greyPix(n,rough),ns:1,avg:a.avg};};
   /* steel: brushed along u, scratched. Troughs and scratches are rougher, crests shinier */
-  { const F=brushed(true,18,.1);set("steel",F,.45,i=>.38+(.5-F[i])*.07,(i,c)=>{c[0]=c[1]=c[2]=.86+(F[i]-.5)*.06;}); }
+  { const F=brushed(true,18,.1);set("steel",F,.45,i=>.5+(.5-F[i])*.07,(i,c)=>{c[0]=c[1]=c[2]=.86+(F[i]-.5)*.06;}); }
   /* aluminium: a finer brush the other way, brighter, few scratches */
   { const F=brushed(false,6,.06);set("alu",F,.4,i=>.48+(.5-F[i])*.06,(i,c)=>{c[0]=c[1]=c[2]=.88+(F[i]-.5)*.05;}); }
   /* titanium: brushed, with slow warm and blue heat-tint patches */
@@ -57,7 +57,7 @@ function surfFields(n){
   /* disc: turning marks in rings round the centre of the tile (the hub, on a cylinder cap), fine grain over them */
   { const W=fbm(n,8,8,2,R),G=fbm(n,64,64,2,R),F=new Float32Array(n*n),Mk=new Float32Array(n*n);
     for(let i=0;i<F.length;i++){const r=Math.hypot(U(i)-.5,Vv(i)-.5)*2;Mk[i]=.5+.5*Math.sin(r*Math.PI*2*22+(W[i]-.5)*4);F[i]=Mk[i]*.1+G[i]*.1;}
-    set("disc",F,1.5,i=>.3+(Mk[i]-.5)*.1+(G[i]-.5)*.06,(i,c)=>{c[0]=c[1]=c[2]=.86+(Mk[i]-.5)*.04+(G[i]-.5)*.03;}); }
+    set("disc",F,1.5,i=>.42+(Mk[i]-.5)*.08+(G[i]-.5)*.05,(i,c)=>{c[0]=c[1]=c[2]=.86+(Mk[i]-.5)*.04+(G[i]-.5)*.03;}); }
   /* plywood: grain along u, growth rings wandering across it (darker, a little rougher) */
   { const Gr=fbm(n,3,48,4,R,.55),Wb=fbm(n,4,4,2,R),F=new Float32Array(n*n),Rg=new Float32Array(n*n);
     for(let i=0;i<F.length;i++){const b=Math.sin(Math.PI*2*(Vv(i)*5+(Wb[i]-.5)*.6));Rg[i]=smooth(.2,.7,b);F[i]=Gr[i]*.5+Rg[i]*.03;}
