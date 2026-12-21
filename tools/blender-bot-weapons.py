@@ -5,25 +5,13 @@
   /tmp/bvenv/bin/python tools/blender-bot-weapons.py /tmp/wpk/wp.gltf    # writes a .gltf + .bin
   python3 tools/pack-model.py /tmp/wpk/wp.gltf models/bot-weapons.glb    # quantize and pack, as for every model
 
-On Full and Ultra, vis/bot.js buildWeapon swaps these in for the coded weapon boxes (Lite keeps the code). Each piece is
+On Full and Ultra, vis/bot-arms.js buildWeapon swaps these in for the coded weapon boxes (Lite keeps the code). The weapons
+that spin are not here: since the December 2026 pass vis/bot-spin.js draws them in code on every tier. Each piece is
 one top-level object the game picks by name and stretches to the weapon, so each is modelled in its own UNIT BOX, given
 below as the three.js axes (y up, the bot's front at -z) and what the game scales each axis by. The game puts its own
-materials on (the disc material on a disc body, steel on teeth and fittings, aluminium on arms and plates), so the colours
+materials on (steel on what hits, aluminium on arms and plates), so the colours
 here are only for looking at it in Blender. Round things on an axis the game stretches unevenly are drawn pre-squashed
 so they come out round on a typical bot.
-  wp_disc        a spinner's disc: radius 1 in x and z, thickness 1 in y (y -0.5..0.5). Chamfered rim, four lightening
-                 holes between the teeth. Used flat (horizontal disc, undercutter) and turned on its side (vertical disc)
-  wp_disc_teeth  the disc's two hooked teeth at +x and -x, standing out to radius 1.14, 1.5 thick
-  wp_disc_hub    a raised boss at the centre (radius 0.19, 1.9 thick) and wp_disc_bolts, six bolt heads on it, both faces
-  wp_saw         a thin saw blade, radius 1 at the tooth tips: 32 raked teeth round the edge
-  wp_drum        a drum along x: x -0.5..0.5 is its width, radius 1 in y and z; chamfered ends and three grip grooves
-  wp_drum_teeth  its striker teeth: two at the top, three at the bottom, staggered, chisel tipped, out to radius 1.27
-  wp_beater      an eggbeater along x (0.1.46): x -0.5..0.5 its width, radius 1 in y and z. One billet: two cheeks, two
-                 bars between them with a chisel edge leading, stub axles at the ends
-  wp_drisk       a drisk along x (0.1.46): a thick disc, x -0.5..0.5 its width, radius 0.86 in y and z, chamfered rim and
-                 a dished face each side; wp_drisk_teeth its two hooked teeth, top and bottom, out to radius 1
-  wp_upright     a side plate that holds a disc or drum: x -0.5..0.5 its thickness, y and z -0.5..0.5 scaled by 1.2 and
-                 0.8 of the weapon's radius; a bearing boss through it at the axle (z -0.3125)
   wp_ramp        a wedge or ramp plate: x the width, y the thickness, z the length along the slope (front at -z), each
                  -0.5..0.5; the front edge is ground to a knife edge over the last 8%
   wp_fork        one lifter tine: x and y -0.5..0.5 its width and thickness, z -0.5..0.5 its length; narrows and thins to
@@ -65,7 +53,6 @@ def mat(name, hexc, metal=1.0, rough=0.4):
     return m
 
 
-DISC = mat("wp-disc", 0x5a5f66, 1.0, 0.3)
 STEEL = mat("wp-steel", 0xb8bcc2, 1.0, 0.35)
 ALU = mat("wp-alu", 0xc9ccd0, 1.0, 0.45)
 
@@ -97,19 +84,6 @@ def fix(o):
     bm.free()
     for p in o.data.polygons:
         p.use_smooth = False
-
-
-def smooth(o, deg=35):
-    """smooth shading with hard edges past deg (the round faces read round, the chamfers stay crisp)"""
-    for p in o.data.polygons:
-        p.use_smooth = True
-    sel(o)
-    try:
-        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(deg))
-    except Exception:
-        o.data.use_auto_smooth = True
-        o.data.auto_smooth_angle = math.radians(deg)
-    return o
 
 
 def sel(*objs):
@@ -162,38 +136,6 @@ def prism(name, prof, a0, a1, m, axis):
     return mesh_obj(name, v, f, m)
 
 
-def lathe(name, prof, n, m, axis="y"):
-    """a profile [(r, a), ...] from the axis back to the axis, turned round axis y (or x): a closed solid of n sides"""
-    v, f = [], []
-    rings = []
-    for r, a in prof:
-        if r < 1e-9:
-            rings.append([len(v)])
-            v.append((0, a, 0) if axis == "y" else (a, 0, 0))
-            continue
-        ring = []
-        for k in range(n):
-            t = 2 * math.pi * k / n
-            c, s = math.cos(t) * r, math.sin(t) * r
-            ring.append(len(v))
-            v.append((c, a, s) if axis == "y" else (a, c, s))
-        rings.append(ring)
-    for ra, rb in zip(rings, rings[1:]):
-        if len(ra) == 1 and len(rb) == 1:
-            continue
-        if len(ra) == 1:
-            for k in range(n):
-                f.append([ra[0], rb[(k + 1) % n], rb[k]])
-        elif len(rb) == 1:
-            for k in range(n):
-                f.append([ra[k], ra[(k + 1) % n], rb[0]])
-        else:
-            for k in range(n):
-                k1 = (k + 1) % n
-                f.append([ra[k], ra[k1], rb[k1], rb[k]])
-    return mesh_obj(name, v, f, m)
-
-
 def cyl(r, depth, loc, axis="y", n=24, sx=1.0, sz=1.0):
     """a cylinder at loc (three.js), along axis; sx / sz squash it across (for pre-squashed round holes and bosses): along y
     they scale three x and z, along x three y and z"""
@@ -221,95 +163,6 @@ def cut(o, cutters):
         remove(c)
     return o
 
-
-# ---- the disc: radius 1, y -0.5..0.5 ----
-disc = lathe("wp_disc", [(0, 0.5), (0.86, 0.5), (1.0, 0.1), (1.0, -0.1), (0.86, -0.5), (0, -0.5)], 64, DISC)
-cut(disc, [cyl(0.13, 2, (math.cos(a) * 0.55, 0, math.sin(a) * 0.55), "y", 24) for a in (math.pi / 4, 3 * math.pi / 4, 5 * math.pi / 4, 7 * math.pi / 4)])
-smooth(disc)
-
-
-def tooth(a, y0, y1):
-    """a hooked tooth on the rim at angle a: radial u 0.8..1.14, tangential v; the hook leads at +v"""
-    pr = [(0.8, -0.11), (1.05, -0.11), (1.14, 0.0), (1.12, 0.13), (0.8, 0.13)]
-    pts = []
-    c, s = math.cos(a), math.sin(a)
-    for u, w in pr:
-        pts.append((u * c - w * s, u * s + w * c))
-    return prism("t", pts, y0, y1, STEEL, "y")
-
-
-join("wp_disc_teeth", [tooth(0, -0.75, 0.75), tooth(math.pi, -0.75, 0.75)], STEEL)
-smooth(lathe("wp_disc_hub", [(0, 0.95), (0.15, 0.95), (0.19, 0.83), (0.19, -0.83), (0.15, -0.95), (0, -0.95)], 32, STEEL))
-bolts = []
-for k in range(6):
-    t = 2 * math.pi * (k + 0.5) / 6
-    for y in (1.0, -1.0):
-        bolts.append(cyl(0.028, 0.14, (math.cos(t) * 0.105, y, math.sin(t) * 0.105), "y", 6))
-join("wp_disc_bolts", bolts, STEEL)
-
-# ---- the saw: 32 raked teeth, tips at radius 1 ----
-N = 32
-pts = []
-for k in range(N):
-    t0 = 2 * math.pi * k / N
-    t1 = 2 * math.pi * (k + 0.78) / N
-    t2 = 2 * math.pi * (k + 1) / N
-    pts += [(math.cos(t0) * 0.9, math.sin(t0) * 0.9), (math.cos(t1) * 1.0, math.sin(t1) * 1.0), (math.cos(t2 - 1e-3) * 0.92, math.sin(t2 - 1e-3) * 0.92)]
-saw = prism("wp_saw", pts, -0.5, 0.5, DISC, "y")
-cut(saw, [cyl(0.05, 2, (math.cos(a) * 0.62, 0, math.sin(a) * 0.62), "y", 12) for a in (0.3, 0.3 + math.pi / 2, 0.3 + math.pi, 0.3 + 3 * math.pi / 2)])
-
-# ---- the drum: along x, radius 1 ----
-dp = [(0, -0.5), (0.86, -0.5), (1.0, -0.43)]
-for g in (-0.2, 0.0, 0.2):
-    dp += [(1.0, g - 0.035), (0.95, g - 0.015), (0.95, g + 0.015), (1.0, g + 0.035)]
-dp += [(1.0, 0.43), (0.86, 0.5), (0, 0.5)]
-smooth(lathe("wp_drum", dp, 48, STEEL, axis="x"))
-
-
-def chisel(xc, w, up):
-    """a striker tooth: in (z, y) from the drum's skin (0.9) out to 1.27, chisel edge leading at -z; up False for the bottom"""
-    pr = [(0.15, 0.9), (0.15, 1.12), (0.02, 1.27), (-0.15, 1.2), (-0.15, 0.9)]
-    if not up:
-        pr = [(-z, -y) for z, y in pr][::-1]
-    return prism("d", pr, xc - w / 2, xc + w / 2, STEEL, "x")
-
-
-join("wp_drum_teeth", [chisel(-0.24, 0.26, True), chisel(0.24, 0.26, True), chisel(-0.38, 0.18, False), chisel(0.0, 0.18, False), chisel(0.38, 0.18, False)], STEEL)
-
-# ---- the eggbeater (0.1.46): one billet, along x, radius 1 ----
-bt = []
-for s in (-1, 1):
-    # a cheek: a lozenge in (z, y), 0.07 wide at each end of the axle
-    ck = [(0.34, 0.0), (0.26, 0.62), (0.16, 0.98), (-0.16, 0.98), (-0.26, 0.62), (-0.34, 0.0), (-0.26, -0.62), (-0.16, -0.98), (0.16, -0.98), (0.26, -0.62)]
-    bt.append(prism("c", ck, s * 0.5 - (0.07 if s > 0 else 0), s * 0.5 + (0.07 if s < 0 else 0), STEEL, "x"))
-    bt.append(cyl(0.17, 0.16, (s * 0.56, 0, 0), "x", 20))
-# the bars: the top one's chisel edge leads at -z, the bottom one's at +z (it turns top forward)
-bar = [(0.16, 0.74), (0.16, 0.92), (0.02, 1.0), (-0.16, 0.96), (-0.16, 0.74)]
-bt.append(prism("b", bar, -0.45, 0.45, STEEL, "x"))
-bt.append(prism("b", [(-z, -y) for z, y in bar][::-1], -0.45, 0.45, STEEL, "x"))
-join("wp_beater", bt, STEEL)
-
-# ---- the drisk (0.1.46): a thick disc along x, body radius 0.86, teeth out to 1 ----
-kp = [(0, -0.42), (0.2, -0.42), (0.24, -0.5), (0.34, -0.5), (0.4, -0.4), (0.66, -0.4), (0.72, -0.5), (0.8, -0.5), (0.86, -0.42),
-      (0.86, 0.42), (0.8, 0.5), (0.72, 0.5), (0.66, 0.4), (0.4, 0.4), (0.34, 0.5), (0.24, 0.5), (0.2, 0.42), (0, 0.42)]
-smooth(lathe("wp_drisk", kp, 48, STEEL, axis="x"))
-
-
-def hook(up):
-    """a drisk tooth in (z, y): a hook from the skin (0.8) out to radius 1, its edge leading at -z; up False for the bottom"""
-    pr = [(0.3, 0.78), (0.24, 0.93), (0.02, 1.0), (-0.2, 0.97), (-0.12, 0.86), (-0.22, 0.78)]
-    if not up:
-        pr = [(-z, -y) for z, y in pr][::-1]
-    return prism("h", pr, -0.44, 0.44, STEEL, "x")
-
-
-join("wp_drisk_teeth", [hook(True), hook(False)], STEEL)
-
-# ---- the upright: plate with chamfered corners, bearing boss at the axle ----
-up = prism("p", [(0.5, -0.5), (0.5, 0.3), (0.3, 0.5), (-0.3, 0.5), (-0.5, 0.3), (-0.5, -0.5)], -0.5, 0.5, STEEL, "x")
-boss = cyl(0.25, 1.8, (0, 0, -0.3125), "x", 20, 1.0, 1.5)   # radius .25 of y, .375 of z: round on a 1.2 x .8 plate
-o = join("wp_upright", [up, boss], STEEL)
-smooth(o)
 
 # ---- the ramp: a plate, knife edge at the front ----
 prism("wp_ramp", [(0.5, 0.5), (-0.42, 0.5), (-0.5, -0.5), (0.5, -0.5)], -0.5, 0.5, STEEL, "x")

@@ -5,17 +5,21 @@
   /tmp/bvenv/bin/python tools/blender-bot-wheels.py /tmp/whk/wh.gltf     # writes a .gltf + .bin
   python3 tools/pack-model.py /tmp/whk/wh.gltf models/bot-wheels.glb     # quantize and pack, as for every model
 
-On Full and Ultra, vis/bot.js swaps these in for the coded wheel parts of the 0.1.31 wheel layouts (Lite keeps the code).
+On Full and Ultra, vis/bot-wheels.js swaps these in for the coded wheel parts of the 0.1.31 wheel layouts (Lite keeps the code).
 Each piece is one top-level object the game picks by name and stretches, so each is modelled in its own unit, given below
 as three.js axes (y up, the bot's front at -z), with its origin on the wheel's axle. The game puts its own materials on
 (rubber on rollers, aluminium on plates and forks, steel on fittings), so the colours here are only for Blender.
-  wh_mec_hub      a mecanum wheel's side plates and hub: the axle along x, x -0.5..0.5 the wheel's width (the game scales x
-                  by the tyre width), y and z the radius (scaled by the wheel radius). Two ten-sided plates at the faces, a
-                  hub between them and a bolt at each roller's ends
-  wh_mec_rollers  its ten barrel rollers, each at 45 degrees to the axle, out to radius 1
-  wh_swerve       a swerve pod: a fork round the wheel (legs outside x +-0.5, the tyre's width being 0.8 of a unit, so the
-                  game scales x by the tyre width / 0.8 and y and z by the wheel radius), a bridge over the tyre, a toothed
-                  turntable on top and the steering servo beside it
+  wh_mec_rollers  a mecanum wheel's nine barrel rollers, each at 45 degrees to the axle: the axle along x, x -0.5..0.5 the
+                  wheel's width (the game scales x by the tyre width, and mirrors it for the left side), y and z the radius
+                  (scaled by the wheel radius)
+  wh_mec_hub      its two lobed plates, one lobe to each roller's end, with the pins' heads and the core between them
+  wh_mec_cap      the hub's cap and nut, on the outside face only (the team's colour)
+  wh_swerve       a swerve pod's fork (legs outside x +-0.5, the tyre's width being 0.8 of a unit, so the game scales x by the
+                  tyre width / 0.8 and y and z by the wheel radius) and the bridge over the tyre
+  wh_swv_ring     the toothed steering ring on top of it, with its bolts;  wh_swv_cap  the turret cap (the team's colour)
+  wh_leg_*        a shuffler leg on its own foot (y 0 the floor): x is scaled by the leg's width, y and z by its height.
+                  thigh (the team's colour, over the cam), shin (two plates, their pins and the ankle), foot (rubber), and hip,
+                  the gearbox behind it, which the game leaves on the hull while the rest walks
   wh_caster       a swivel caster, all three axes in caster-wheel radii: the fork's legs from the axle up to a crown that
                   trails the swivel by 0.35 (the swivel ahead of the axle, at z -0.35), the swivel bearing and a square
                   mount plate on top at y 1.6..1.68 with four bolt heads. The wheel itself stays coded (it turns)
@@ -241,50 +245,105 @@ def box(x0, x1, y0, y1, z0, z1, m, name="b"):
     return mesh_obj(name, v, f, m)
 
 
-# ---- the mecanum wheel: plates and hub, then the rollers ----
-NR = 10
-RC = 0.78                                        # the rollers' centres; their bellies reach radius 1
-hub = [lathe("p", [(0, 0.5), (0.8, 0.5), (0.8, 0.4), (0, 0.4)], NR, ALU, "x"),
-       lathe("p", [(0, -0.4), (0.8, -0.4), (0.8, -0.5), (0, -0.5)], NR, ALU, "x"),
-       lathe("h", [(0, 0.4), (0.3, 0.4), (0.3, -0.4), (0, -0.4)], 16, ALU, "x")]
-for i in range(NR):
-    t = 2 * math.pi * (i + 0.5) / NR
-    for sx in (-1, 1):
-        hub.append(cyl(0.06, 0.06, (sx * 0.52, math.cos(t) * 0.7, math.sin(t) * 0.7), "x", 6))
-join("wh_mec_hub", hub, ALU)
+def poly(pts, r):
+    """[(angle, radius), ...] as (z, y) points round the axle, for a prism along x"""
+    return [(math.sin(t) * q * r, math.cos(t) * q * r) for t, q in pts]
+
+
+# ---- the mecanum wheel: rollers at 45 degrees held between two lobed plates ----
+# worked out in real proportions (the tyre is 0.55 of its radius wide), then x stretched to the unit width
+WW = 0.55
+NR = 9
+RC, HU = 0.80, 0.33                               # the rollers' centres (their bellies reach 1) and half their length
 s2 = math.sqrt(0.5)
-rollers = []
+OFF = HU * s2 / RC                                # how far round the wheel a roller's end sits from its middle
+rollers, hub = [], []
 for i in range(NR):
     t = 2 * math.pi * i / NR
-    rd = (0.0, math.cos(t), math.sin(t))                     # out from the axle
-    tg = (0.0, -math.sin(t), math.cos(t))                    # round the wheel
-    ax = (s2, s2 * tg[1], s2 * tg[2])                        # the roller's own axis, 45 degrees between the axle and tg
-    bx = (s2, -s2 * tg[1], -s2 * tg[2])
+    rd, tg = (0.0, math.cos(t), math.sin(t)), (0.0, -math.sin(t), math.cos(t))      # out from the axle, round the wheel
+    ax, bx = (s2, s2 * tg[1], s2 * tg[2]), (s2, -s2 * tg[1], -s2 * tg[2])            # the roller's own axis, and across it
 
     def frame(u, p, q, rd=rd, ax=ax, bx=bx):
-        return tuple(RC * rd[k] + u * ax[k] + p * rd[k] + q * bx[k] for k in range(3))
-    rollers.append(barrel([(0, -0.46), (0.1, -0.46), (0.17, -0.3), (0.215, -0.1), (0.22, 0), (0.215, 0.1), (0.17, 0.3),
-                           (0.1, 0.46), (0, 0.46)], 12, frame, RUB, "r"))
-smooth(join("wh_mec_rollers", rollers, RUB), 50)
+        P = [RC * rd[k] + u * ax[k] + p * rd[k] + q * bx[k] for k in range(3)]
+        return (P[0] / WW, P[1], P[2])
+    belly = [(1 - math.sqrt(RC * RC + u * u / 2), u) for u in (-HU, -HU * 0.55, 0, HU * 0.55, HU)]   # so the wheel rolls round
+    rollers.append(smooth(barrel([(0, -HU)] + [(max(0.05, r), u) for r, u in belly] + [(0, HU)], 10, frame, RUB, "r"), 50))
+join("wh_mec_rollers", rollers, RUB)
+for sx in (-1, 1):                                # a lobe out to each roller's end, a waist between them
+    lobes = []
+    for i in range(NR):
+        t, h = 2 * math.pi * i / NR + sx * OFF, math.pi / NR
+        lobes += [(t - h, 0.50), (t - 0.12, 0.62), (t - 0.075, 0.86), (t + 0.075, 0.86), (t + 0.12, 0.62)]
+    hub.append(prism("plate", poly(lobes, 1.0), sx * 0.43, sx * 0.5, ALU, "x"))
+for i in range(NR):                               # the pin through each roller shows as a bolt head on the outside
+    t = 2 * math.pi * i / NR + OFF
+    hub.append(cyl(0.045, 0.05, (0.515, math.cos(t) * 0.8, math.sin(t) * 0.8), "x", 6))
+hub.append(lathe("core", [(0, 0.44), (0.5, 0.44), (0.5, -0.44), (0, -0.44)], 18, ALU, "x"))
+join("wh_mec_hub", hub, ALU)
+cap = [smooth(lathe("c", [(0, 0.60), (0.30, 0.60), (0.40, 0.54), (0.40, 0.48), (0, 0.48)], 20, ALU, "x"), 40),
+       lathe("nut", [(0, 0.68), (0.1, 0.68), (0.13, 0.65), (0.13, 0.58), (0, 0.58)], 6, ALU, "x")]
+join("wh_mec_cap", cap, ALU)
 
 # ---- the swerve pod ----
-sw = []
+RX = 0.8 / 0.55                                   # x per wheel radius, so what is round here is round in the game
+fork = []
 for sx in (-1, 1):
-    sw.append(prism("leg", [(-0.24, -0.08), (0.24, -0.08), (0.42, 1.18), (-0.42, 1.18)], sx * 0.5, sx * 0.6, ALU, "x"))
-    sw.append(cyl(0.16, 0.12, (sx * 0.62, 0, 0), "x", 12))                  # the axle's bearing caps
-sw.append(box(-0.6, 0.6, 1.18, 1.3, -0.45, 0.45, ALU))                       # the bridge over the tyre
-sw.append(lathe("tt", [(0, 1.42), (0.5, 1.42), (0.5, 1.3), (0, 1.3)], 32, STEEL, "y"))
-for k in range(28):                                                          # the turntable's gear teeth
-    a = 2 * math.pi * k / 28
-    c, s = math.cos(a), math.sin(a)
-    sw.append(mesh_obj("t", [(c * 0.48 - s * 0.035, 1.31, s * 0.48 + c * 0.035), (c * 0.58 - s * 0.025, 1.31, s * 0.58 + c * 0.025),
-                             (c * 0.58 + s * 0.025, 1.31, s * 0.58 - c * 0.025), (c * 0.48 + s * 0.035, 1.31, s * 0.48 - c * 0.035),
-                             (c * 0.48 - s * 0.035, 1.41, s * 0.48 + c * 0.035), (c * 0.58 - s * 0.025, 1.41, s * 0.58 + c * 0.025),
-                             (c * 0.58 + s * 0.025, 1.41, s * 0.58 - c * 0.025), (c * 0.48 + s * 0.035, 1.41, s * 0.48 - c * 0.035)],
-                       [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], STEEL))
-sw.append(box(-0.3, 0.3, 1.42, 1.72, 0.1, 0.55, ALU))                        # the steering servo
-sw.append(cyl(0.12, 0.2, (0, 1.52, -0.05), "y", 12))                         # its output shaft and pinion
-join("wh_swerve", sw, ALU)
+    fork.append(prism("leg", [(-0.17, -0.14), (0.17, -0.14), (0.24, 0.0), (0.42, 1.08), (0.36, 1.18), (-0.36, 1.18), (-0.42, 1.08), (-0.24, 0.0)],
+                      sx * 0.5, sx * 0.59, ALU, "x"))
+    fork.append(cyl(0.15, 0.07, (sx * 0.62, 0, 0), "x", 10))                 # the axle's bearing caps
+fork.append(box(-0.59, 0.59, 1.08, 1.2, -0.36, 0.36, ALU))                   # the bridge over the tyre
+join("wh_swerve", fork, ALU)
+NT = 24                                                                      # the steering ring's gear teeth
+gear = [(0.50 if k % 4 in (1, 2) else 0.44, 2 * math.pi * (k + 0.5) / (NT * 4)) for k in range(NT * 4)]
+rg = [prism("ring", [(r * RX * math.cos(a), r * math.sin(a)) for r, a in gear], 1.2, 1.32, STEEL, "y")]
+tc = lathe("cap", [(0, 1.54), (0.24, 1.54), (0.34, 1.48), (0.38, 1.36), (0.38, 1.32), (0, 1.32)], 24, ALU, "y")   # the painted turret cap
+for vv in tc.data.vertices:
+    vv.co.x *= RX
+smooth(join("wh_swv_cap", [tc], ALU), 35)
+rg.append(cyl(0.11, 0.08, (0, 1.58, 0), "y", 6, sx=RX))                       # its nut and bolts
+for k in range(6):
+    a = 2 * math.pi * (k + 0.5) / 6
+    rg.append(cyl(0.035, 0.065, (math.cos(a) * 0.26 * RX, 1.5325, math.sin(a) * 0.26), "y", 5, sx=RX))
+join("wh_swv_ring", rg, STEEL)
+
+# ---- a shuffler leg: a painted thigh over the cam, two shin plates to an ankle, a treaded foot; the hip stays on the hull ----
+HIP, KNEE, ANK = (0.0, 0.76), (-0.12, 0.44), (0.03, 0.17)                    # (z, y): the knee bends to the front
+
+
+def limb(a, b, ra, rb, n=5):
+    """the outline of a bar from a to b with round ends ra and rb"""
+    d = math.atan2(b[1] - a[1], b[0] - a[0])
+    out = [(a[0] + math.cos(d + math.pi / 2 + math.pi * k / n) * ra, a[1] + math.sin(d + math.pi / 2 + math.pi * k / n) * ra) for k in range(n + 1)]
+    out += [(b[0] + math.cos(d - math.pi / 2 + math.pi * k / n) * rb, b[1] + math.sin(d - math.pi / 2 + math.pi * k / n) * rb) for k in range(n + 1)]
+    return out
+
+
+thigh = [prism("t", limb(HIP, KNEE, 0.17, 0.10, 7), -0.40, 0.40, ALU, "x"),
+         prism("t", limb(HIP, KNEE, 0.13, 0.065, 7), 0.40, 0.50, ALU, "x")]
+join("wh_leg_thigh", thigh, ALU)
+shin = []
+for sx in (-1, 1):
+    shin.append(prism("p", limb(KNEE, ANK, 0.075, 0.06), sx * 0.42, sx * 0.60, ALU, "x"))
+for (z, y), r in ((KNEE, 0.045), (ANK, 0.035)):
+    shin.append(cyl(r, 1.32, (0, y, z), "x", 8))                             # the knee's and the ankle's pins
+shin.append(cyl(0.085, 0.16, (0.55, HIP[1], HIP[0]), "x", 6))                # the cam's nut
+shin.append(cyl(0.115, 0.04, (0.51, HIP[1], HIP[0]), "x", 16))
+foot = [prism("plate", [(-0.46, 0.05), (-0.40, 0.035), (0.36, 0.035), (0.42, 0.05), (0.38, 0.09), (-0.36, 0.09)], -0.8, 0.8, RUB, "x")]
+for k in range(5):                                                           # the sole's treads
+    z = -0.35 + k * 0.165
+    foot.append(prism("tr", [(z - 0.05, 0.04), (z - 0.035, 0.0), (z + 0.035, 0.0), (z + 0.05, 0.04)], -0.8, 0.8, RUB, "x"))
+join("wh_leg_foot", foot, RUB)
+shin.append(box(-0.62, 0.62, 0.088, 0.11, -0.24, 0.30, ALU))                       # the ankle, on the foot
+for sx in (-1, 1):
+    shin.append(prism("lug", [(-0.10, 0.11), (0.16, 0.11), (0.09, 0.22), (-0.03, 0.22)], sx * 0.24, sx * 0.40, ALU, "x"))
+join("wh_leg_shin", shin, ALU)
+hip = [lathe("h", [(0, -0.48), (0.17, -0.48), (0.21, -0.53), (0.21, -0.68), (0.29, -0.68), (0.29, -0.82), (0, -0.82)], 20, ALU, "x")]
+for k in range(6):
+    a = 2 * math.pi * (k + 0.5) / 6
+    hip.append(cyl(0.022, 0.05, (-0.665, math.cos(a) * 0.25, math.sin(a) * 0.25), "x", 5))
+join("wh_leg_hip", hip, ALU)
+for vv in bpy.data.objects["wh_leg_hip"].data.vertices:
+    vv.co.z += HIP[1]                                                        # Blender z is three y
 
 # ---- the swivel caster ----
 cs = []
@@ -305,3 +364,6 @@ join("wh_caster", cs, STEEL)
 bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLTF_SEPARATE", export_apply=True, export_yup=True,
                           export_normals=True, export_materials="EXPORT", use_selection=False)
 print("wrote", OUT)
+for o in SC.objects:
+    o.data.calc_loop_triangles()
+    print(" ", o.name, len(o.data.loop_triangles), "tris")
