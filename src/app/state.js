@@ -9,7 +9,7 @@
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.80.0";
+const VERSION="0.1.81.0";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
@@ -221,8 +221,10 @@ const RIVAL_STORY={grudgeAt:2,grudgeRep:3,ctrMax:3,msgMax:8,
 /* after-fight repair bills (app/report.js; charged from PR 7). A damaged part costs a fee of its price x (minShare + the
    share of its hp lost x (maxShare - minShare)); a destroyed one is re-bought at full price. The chassis is never
    re-bought: a broken chassis costs rebuildShare of its price. Hours: each repair kind's workshop hours (x the class's
-   hoursScale); a damaged part takes 0.2 + 0.6 x the share of its hp lost of that. A plate, a wheel, a drive pod is priced as its share of the set. */
-const REPAIR_COST={minShare:0.1,maxShare:0.6,rebuildShare:0.8};
+   hoursScale); a damaged part takes minHours + moreHours x the share of its hp lost of that. A plate, a wheel, a drive pod is priced as its share of the set.
+   0.1.81: minShare, maxShare and minHours came down (from 0.1, 0.6 and 0.2), because hits now bend more parts a little;
+   the bill after an average fight stays about where it was. */
+const REPAIR_COST={minShare:0.05,maxShare:0.4,rebuildShare:0.8,minHours:0.1,moreHours:0.6};
 const REPAIR_HOURS={wheel:0.5,pod:1.5,armour:1,battery:0.5,electronics:1,weapon:2,extras:0.5,chassis:4};
 /* the pit window (app/pit.js): 60 real seconds, one repair at a time, the clock keeps running while you decide. A kit
    (bought before each event from PR 7; free to pick when sparring) says which repairs you may do and how many, for the

@@ -26,7 +26,7 @@ const rpWho=(F,a)=>a===0?"you":esc(F.bots[a].name);
 
 /* ---- the timeline ---- */
 function rpTimeline(F){const dur=Math.max(F.endT!=null?F.endT:F.t,1),mm=Math.max(F.M.mass,1e-6),W=300,H=64,mid=32;let by=0,on=0,nb=0,no=0,bars="";
-  for(const e of F.log){if(!(e.k==="hit"||e.k==="grind"||e.k==="haz"||e.k==="ram"&&(e.x||e.pb)||e.k==="wall"&&(e.x||e.pb)))continue;
+  for(const e of F.log){if(!(e.k==="hit"||e.k==="clash"||e.k==="grind"||e.k==="haz"||e.k==="ram"&&(e.x||e.pb)||e.k==="wall"&&(e.x||e.pb)))continue;
     const mine=e.a===0,me=e.v===0;if(!mine&&!me)continue;const x=(e.t/dur*W).toFixed(1),h=Math.min(28,3+Math.sqrt((e.E||0)/mm)*2.2).toFixed(1),hurt=e.x&&e.x.some(p=>p[2]);
     if(mine){by+=e.E||0;nb++;bars+=`<rect class="tlby" x="${x}" y="${(mid-1-h).toFixed(1)}" width="2.4" height="${h}"/>`;}
     else{on+=e.E||0;no++;bars+=`<rect class="tlon${hurt?" hurt":""}" x="${x}" y="${mid+1}" width="2.4" height="${h}"/>`;}}
@@ -47,6 +47,7 @@ function rpHow(F,e,f){const me=F.bots[0],mm=Math.max(F.M.mass,1e-6),J=`<span cla
       if(u||e.f==="front"&&F.bots[e.a]&&F.bots[e.a].b.weapon.type!=="none"&&rpBefore(F,"lift",e.a,0,e.t,3)){const mine=me.b.height.frontEdgeMm,th=F.bots[e.a].b.height.frontEdgeMm;
         s+=`; ${rpWho(F,e.a)} got under you first: your front edge ${ftMm(mine)} mm, theirs ${ftMm(th)} mm`;}
       return s;}
+    case"clash":return`a clash with their ${rpWeapon(F,e.a)}, ${J}`;
     case"ram":return`a hard knock on your ${RP_FACE[e.f]||e.f}, ${J}`;
     case"wall":return`slammed into the wall, ${J}`;
     case"haz":return`${e.what==="pusher"?"the wall pusher":e.what==="flame"?"the flame grate":"the floor spinner"}, ${J}`;
@@ -65,8 +66,8 @@ function rpCauses(F){const me=F.bots[0],out=[],seen={};
       if(f&&f!=="top"&&e.k!=="land"){const gone=rpPlateGone(F,0,f,e.t),a=me.b.armourMapJ[f];
         if(!a||a.id==="none")s+=`; no armour on that side`;else if(gone&&gone!==e)s+=`; the ${RP_FACE[f]} plate had given at ${rpT(gone.t)}`;}
       out.push({t:e.t,at:rpAt(p[0]),html:s+"."});}
-    if(e.k==="fail"&&["esc","shock","smoke","cell","dead","motor","righter","flex","flat"].indexOf(e.what)>=0||e.k==="self"&&e.what!=="flip"||e.k==="heat"){
-      const s=ftLine(F,e);if(s)out.push({t:e.t,at:e.k==="fail"&&RP_FAILAT[e.what]?{part:RP_FAILAT[e.what]}:null,html:`${s} <small>(${rpT(e.t)})</small>.`});}}
+    if(e.k==="fail"&&["esc","shock","smoke","cell","dead","motor","righter","flex","flat","bend","crumple"].indexOf(e.what)>=0||e.k==="self"&&e.what!=="flip"||e.k==="heat"){
+      const s=ftLine(F,e);if(s)out.push({t:e.t,at:e.k!=="fail"?null:RP_FAILAT[e.what]?{part:RP_FAILAT[e.what]}:e.side&&e.what==="bend"?{face:e.side}:e.what==="crumple"?{face:e.f}:null,html:`${s} <small>(${rpT(e.t)})</small>.`});}}
   if(me.out)out.push({t:F.endT||F.t,html:me.out==="pit"?`<b>Into the pit</b> at ${rpT(F.endT||F.t)}.`:`<b>Counted out</b> at ${rpT(F.endT||F.t)}${me.inverted&&!me.b.height.drivesInverted?": stuck upside down":me.fx.dead?`: ${me.fx.dead==="battery"?"no battery":me.fx.dead==="electronics"?"no speed controllers":"chassis broken"}`:""}.`});
   return out.sort((a,b)=>a.t-b.t);}
 
@@ -87,7 +88,7 @@ function rpHint(F){const me=F.bots[0],b=me.b,lines=SIM.stressReport(b),rule=(...
   let h=null,kind="gen",hf=null;   // kind: which post-mortem line the commentator reads (sound/voice.js pm:<kind>)
   if(me.out==="pit"){kind="pit";
     /* nothing touched the bot in the four seconds before it went in: it was driven in, and more push is the wrong advice */
-    const tOut=(L.find(e=>e.k==="pit")||{}).t,PUSH={hit:1,ram:1,grind:1,under:1,flip:1,kick:1,lift:1,grab:1,drop:1,tip:1,slip:1};
+    const tOut=(L.find(e=>e.k==="pit")||{}).t,PUSH={hit:1,clash:1,ram:1,grind:1,under:1,flip:1,kick:1,lift:1,grab:1,drop:1,tip:1,slip:1};
     if(tOut!=null&&!L.some(e=>PUSH[e.k]&&e.t>=tOut-4&&e.t<=tOut))h={why:"You drove into the pit: nothing pushed you.",text:"Ease off the stick near the pit and check the 2D map for where it is. Fight, School has short drills for driving round it."};}
   if(!h&&me.out==="pit")h=ret(rule("slow"),"You went into the pit.")||{why:"You went into the pit.",text:"More push keeps you off the edge: grippier wheels or more drive, and armour the back so you can afford to turn away."};
   if(!h&&me.inverted&&!b.height.drivesInverted&&(me.out||lost))kind="inv",h=ret(rule("invert","drop","righter"),"You ended upside down.")||{why:"You ended upside down.",text:"Make it drive inverted (wheels proud of both sides) or fit a self-righter that survives the landing."};
@@ -96,6 +97,10 @@ function rpHint(F){const me=F.bots[0],b=me.b,lines=SIM.stressReport(b),rule=(...
   if(!h&&(unders>=3||unders>=1&&lost)){const best=F.bots.filter(o=>o.i!==0).reduce((m,o)=>Math.min(m,o.b.height.frontEdgeMm),1e9),why=`They got under you ${unders===1?"once":unders+" times"}.`;
     h=ret(rule("edgeHigh"),why)||(best<b.height.frontEdgeMm-0.05?{why,text:`Your front edge is ${ftMm(b.height.frontEdgeMm)} mm and theirs ${ftMm(best)} mm: a lower wedge or front plate, or a nose-heavy layout, keeps you on top.`}:null);if(h)kind="under";}
   if(!h&&bent)h=ret(rule("bend"),"Your disc bent.");
+  /* a bent wheel steered it: only worth a hint when it cost the fight */
+  const bend=lost&&L.find(e=>e.k==="fail"&&e.what==="bend");
+  if(!h&&bend){const a=b.armourMapJ[bend.side],hard=a&&(a.id==="ar500"||a.id==="ti");kind="face";hf=bend.side;
+    h={why:`Your ${bend.side} wheels bent and the bot pulled ${bend.side}.`,text:hard?"That plate is as stiff as they come: keep that side turned away from their weapon.":"AR500 or titanium on that side gives least and keeps the axles straight, or keep that side turned away from their weapon."};}
   if(!h&&flat)h=ret(rule("runtime"),"Your battery went flat.");
   if(!h&&hot)h=ret(rule("heat"),"Your motors overheated.");
   if(!h){const f=Object.keys(faceJ).sort((x,y)=>faceJ[y]-faceJ[x])[0];
@@ -123,7 +128,7 @@ function rpBill(o){const b=o.b,st=o.st,states=SIM.partStates(b,st),hs=SIM.classM
   for(const key in states){const s=states[key];if(s==="intact")continue;const pr=rpPrice(b,key),hp=pitHp(b,key);
     const left=key.indexOf("armour_")===0?st.armour[key.slice(7)]:key==="chassis"?st.chassis:st.parts[key],lostSh=hp>0?Math.min(1,Math.max(0,1-left/hp)):1;
     const fee=s==="destroyed"?pr.price*(key==="chassis"?REPAIR_COST.rebuildShare:1):pr.price*(REPAIR_COST.minShare+Math.max(lostSh,0.05)*(REPAIR_COST.maxShare-REPAIR_COST.minShare));
-    const h=(REPAIR_HOURS[pr.kind]||0.5)*hs*(s==="destroyed"?1:0.2+0.6*lostSh);cost+=fee;hours+=h;
+    const h=(REPAIR_HOURS[pr.kind]||0.5)*hs*(s==="destroyed"?1:REPAIR_COST.minHours+REPAIR_COST.moreHours*lostSh);cost+=fee;hours+=h;
     lines.push({key,kind:pr.kind,name:pitName(b,key),state:s,cost:Math.round(fee),hours:Math.round(h*10)/10,lost:lostSh});}
   lines.sort((x,y)=>y.cost-x.cost);
   // the total is the sum of the rounded lines, so the quoted bill is what Fix everything charges (it was €266 quoted, €268 charged)

@@ -74,7 +74,7 @@ function buildWheels(g,b,k){const M=V.mats,{P,add,wheels,wp,wl,wr,ww,hw,cx,cy,cl
   const topAt=y=>body==="wedge"?H-drop/2-y*Math.tan(wtl)+wt:domed?boxTop:H+lid;
   const wrOf=p=>{const m=(topAt(p.pos[1])-0.0008*len)/(1+1/Math.cos(wtl||0));return !drum&&wr>m&&wr<=m+0.0019*len?m:wr;};
   /* a group at (x, y, z) that rolls as a wheel of radius r; returns put(piece, material, x scale, radius), which adds a piece to it (put.G) */
-  const roll=(x,y,z,r,key,S)=>{const G=new THREE.Group();G.userData.role="trk";G.userData.tk={kind:"spr",r};G.position.set(x,y,z);g.add(G);
+  const roll=(x,y,z,r,key,S)=>{const G=new THREE.Group();G.userData.role="trk";G.userData.tk={kind:"spr",r,key};G.position.set(x,y,z);g.add(G);
     const put=(n,m,sx,q,sz)=>wheelPiece(G,S,n,m,key,0,0,0,sx,q,sz||q);put.G=G;return put;};
   if(wl.legs)botLegs(g,wheels,{P,ww,hw,cx,lh:Math.max(wr*2,clr+bodyH*0.75),Wh,hub});   // 0.1.34: shuffler legs where the wheels would be
   else if(wp.tracks)botTracks(g,kit,{hw,ww,wr,cx,cy,L,len,lite,hub,roll});   // links round two sprockets, and they run (app/arena)

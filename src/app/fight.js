@@ -226,9 +226,9 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&FT.F&&!FT.
 function ftFeedback(now){const F=FT.F,q=F.fxq,mm=Math.max(F.M.mass,1e-6),snd=ST().sound!==false,me=F.bots[0];
   if(q&&q.length){const ev=[];let bz=0;
     for(const e of q){const En=(e.E||0)/mm;if(e.k==="ram"&&En<=2)continue;FT.flashes.push(Object.assign({t0:now},e));ev.push(e);
-      if(snd&&(e.k!=="land"||En>4)&&e.what!=="flame")SCRAP_SOUND.hit(Math.sqrt(Math.min(1,En/140)),e.k==="hit"||e.k==="flip"?"hit":e.k);
+      if(snd&&(e.k!=="land"||En>4)&&e.what!=="flame")SCRAP_SOUND.hit(Math.sqrt(Math.min(1,En/140)),e.k==="hit"||e.k==="flip"||e.k==="clash"?"hit":e.k);
       const mine=e.v===0||F.bots.filter(o=>!o.mini).length===2||Math.hypot(e.x-me.x,e.y-me.y)<me.rad*1.5;
-      if(mine&&(e.k==="hit"||e.k==="flip"||e.k==="haz"||En>20))bz=Math.max(bz,Math.round(12+40*Math.min(1,En/140)));}
+      if(mine&&(e.k==="hit"||e.k==="clash"||e.k==="flip"||e.k==="haz"||En>20))bz=Math.max(bz,Math.round(12+40*Math.min(1,En/140)));}
     if(bz&&now-FT.buzzT>140){FT.buzzT=now;buzz(bz);}
     if(FT.on&&!FT.view2d)SCRAP_VIS.fx(ev);q.length=0;}
   /* a destroyed part or a broken plate flies off */
@@ -255,6 +255,7 @@ function ftSfx(F,e,now){const SS=SCRAP_SOUND,mm=Math.max(F.M.mass,1e-6),A=e.a!=n
     const pl=V.b.armourMapJ[e.f],id=pl&&pl.id!=="none"?pl.id:V.b.cfg.chassis;
     SS.sfx(e.x&&e.x.some(q=>/^wheel/.test(q[0]))?"tyre":FT_MAT[id]||"ar",v*0.8);
     if(En>60&&!V.mini)crowd("ooh");}
+  else if(e.k==="clash"){if(e.a<e.v){SS.sfx("ar",0.9);if((e.E||0)/mm>60)crowd("ooh");}}   // weapon on weapon rings as steel; logged once each way, heard once
   else if(e.k==="flip"&&e.a!=null)SS.sfx(wid==="flipper2"?"fliphp":"flip",0.75);
   else if(e.k==="lift")SS.sfx("lifter",0.6);
   else if(e.k==="grab")SS.sfx("grab",0.7);
@@ -269,7 +270,7 @@ function ftSfx(F,e,now){const SS=SCRAP_SOUND,mm=Math.max(F.M.mass,1e-6),A=e.a!=n
   else if(e.k==="right")SS.sfx("selfright",0.6);
   else if(e.k==="self"&&e.what==="sync")SS.sfx("warble",0.6);
   else if(e.k==="self"&&(e.what==="bent"||e.what==="shear")){SS.sfx(e.what==="bent"?"bend":"snap",0.7);crowd("groan");}
-  else if(e.k==="fail"){if(e.what==="smoke")SS.sfx("smoke",0.55);else if(e.what==="dead"||e.what==="flat"||e.what==="cell"){SS.sfx("powerdown",0.6);if(V&&!V.mini)crowd("groan");}
+  else if(e.k==="fail"){if(e.what==="bend"||e.what==="crumple")SS.sfx("bend",0.5);else if(e.what==="smoke")SS.sfx("smoke",0.55);else if(e.what==="dead"||e.what==="flat"||e.what==="cell"){SS.sfx("powerdown",0.6);if(V&&!V.mini)crowd("groan");}
     else if(e.what==="weapon")crowd("groan");}
   else if(e.k==="land"&&(e.E||0)/mm>30)SS.sfx("land",0.5);
   else if(e.k==="wall"&&(e.E||0)/mm>40)SS.sfx("thud",0.5);}
@@ -393,7 +394,7 @@ function ftOverlay(){const F=FT.F;if(!F||!FT.on)return;
     const set=(k,v,cls)=>{const x=el.querySelector(`[data-b="${k}"]`);if(!x)return;const p=Math.round(Math.max(0,Math.min(1,v))*100)+"%";if(x.style.width!==p)x.style.width=p;if(x.className!==cls)x.className=cls;};
     const dr=ftDrive(o,states),bs=o.flags.smoke||states.battery==="destroyed"?"broke":states.battery==="damaged"||bat<0.2?"worn":"ok";
     set("w",ftArmed(o)?ws:0,!o.fx.weaponOk?"broke":FT_ST[states.weapon]||"ok");set("dr",dr.v,dr.cls);set("bat",bat,bs);
-    const st=o.out?(o.out==="ko"?"Counted out":"In the pit"):o.fx.dead?"Dead":o.flat?"Battery flat":o.immobileS>0?`Immobile ${Math.ceil(F.rules.koS-o.immobileS)}`:o.inverted?"Upside down":o.held!=null?"Lifted":o.under?"Wedged: no grip":heat>0.85?"Overheating":"";
+    const st=o.out?(o.out==="ko"?"Counted out":"In the pit"):o.fx.dead?"Dead":o.flat?"Battery flat":o.immobileS>0?`Immobile ${Math.ceil(F.rules.koS-o.immobileS)}`:o.inverted?"Upside down":o.held!=null?"Lifted":o.under?"Wedged: no grip":heat>0.85?"Overheating":Math.abs(o.fx.pull||0)>=0.25?`Pulls ${(o.fx.pull>0)!==o.inverted?"left":"right"}`:"";
     const sx=el.querySelector('[data-b="st"]');if(sx&&sx.textContent!==st)sx.textContent=st;
     /* where the status line is hidden (a rumble, a phone on its side), the status takes the worst part's place */
     const wo=st&&(many||FT_SHORT.matches)?{t:st,cls:"stw"}:ftWorst(o,states),wx=el.querySelector('[data-b="worst"]');if(wx){if(wx.textContent!==wo.t)wx.textContent=wo.t;if(wx.className!==wo.cls)wx.className=wo.cls;}el.classList.toggle("out",!!o.out);
@@ -547,6 +548,7 @@ function ftLine(F,e){const a=e.a,v=e.v,N=(i,p)=>ftName(F,i,p),J=x=>`<span class=
   switch(e.k){
     case"hit":case"grind":{const plate=e.pb?` · ${N(v,1)} ${FT_FACE[e.f]} plate gives`:e.p>0.5?` · plate −${Math.round(e.p)} J`:"";
       return`${ftCap(N(a))} ${e.k==="grind"?V(a,"grinds","grind"):V(a,"hits","hit")} ${N(v,1)} ${FT_FACE[e.f]||e.f}: ${J(e.E)}${e.n>1?` <small>(${e.n} small hits)</small>`:""}${e.gl?" <small>(glancing)</small>":""}${e.bay?` <small>(into the open weapon bay${e.bay===2?" underneath":""})</small>`:""}${plate}${e.x?" · "+ftParts(F,v,e.x):""}`;}
+    case"clash":return a<v?`${ftCap(N(a,1))} weapon and ${N(v,1)} clash: ${J(e.E)}. Both bots are thrown back and both weapons lose speed`:null;   // logged once each way
     case"ram":case"wall":return e.x||e.pb?`${e.k==="wall"?ftCap(N(v))+" "+V(v,"slams","slam")+" into the wall":"Hard knock on "+N(v,1)+" "+FT_FACE[e.f]}: ${J(e.E)}${e.x?" · "+ftParts(F,v,e.x):""}`:null;
     case"under":return`${ftCap(N(a))} ${V(a,"gets","get")} under ${N(v)}`;
     case"flip":return v<0?`${ftCap(N(a))} ${V(a,"fires and misses","fire and miss")}`:e.heavy?`${ftCap(N(a))} can't lift ${N(v)}: too heavy`:`${ftCap(N(a))} ${V(a,"flips","flip")} ${N(v)} ${Math.round(e.h*100)} cm up`;
@@ -575,6 +577,8 @@ function ftLine(F,e){const a=e.a,v=e.v,N=(i,p)=>ftName(F,i,p),J=x=>`<span class=
       case"motor":return`${ftCap(P)} weapon motor dies`;
       case"weapon":return`${ftCap(P)} weapon is <span class="broke">wrecked</span>`;
       case"righter":return`${ftCap(N(v))} can't self-right any more`;
+      case"bend":return`${ftCap(P)} ${e.side} wheels are <span class="worn">bent</span>: it pulls to the ${e.side}`;
+      case"crumple":return`${ftCap(P)} ${FT_FACE[e.f]} plate has <span class="worn">crumpled</span>: it soaks up less`;
       case"flex":return`${ftCap(P)} chassis is flexing: the armour soaks up less`;
       case"flat":return`${ftCap(P)} battery is flat`;}
       return null;}

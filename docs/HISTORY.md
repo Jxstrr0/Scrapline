@@ -438,3 +438,33 @@ Stage 1 of the visuals and physics list Kelbo approved. Looks only: a fight, its
 - **Lite's hall.** A painted strip of people and lamps behind the far walls, one mesh and one texture, drawn only for ringside (`hallBack`, `HALL` in `src/vis/arena.js`).
 - **Fixed:** vertical discs, drums, eggbeaters and drisks were drawn turning down at the front while their hits threw the other bot up; they now turn up at the front. On Full and Ultra every fight after the first showed the dotted crowd instead of the people.
 - Drawing cost, average over three fights against 0.1.79: Lite 78 draw calls and 3,000 triangles, now 78 and 3,090; Full 128 and 79,900, now 130 and 81,900 (130 and 88,900 from ringside). Not timed on a real phone.
+
+## 0.1.81.0: weapons that clash, wheels that bend and plates that crumple (Kelbo, 22 December 2026)
+
+For players: two spinners that meet throw each other apart and lose speed. Hits on the side bend wheels, and the bot pulls that way. Battered plates crease and soak up less. Parts still break about as often as before; the bends and creases are new.
+
+Stage 2 of the visuals and physics list. How it works is in `docs/DESIGN.md` ("Weapon clashes, bent wheels and crumpled plates"). Code: `weaponClash`, `FIGHT.clash`, `damageBy`, `hammerShare` in `src/sim/fight.js`; `DAMAGE`, `crumpleMul`, `hitFace`, `damageEffects` in `src/sim/damage.js`; `give` in `PARTS.armour`; `src/vis/bend.js` (new, `BEND`). No new save field, `SAVE_V` stays 21. Old replay codes and highlights play out differently (a highlight that no longer matches drops itself, as before).
+
+Balance, win % against the other test builds before and after (`fight-test all`, 12 seeds at two skills; every check passes):
+
+| Build | Ant | Beetle | Hobby | Feather | Heavy |
+|---|---|---|---|---|---|
+| Wedge | 54 → 54 | 48 → 48 | 61 → 60 | 55 → 57 | 56 → 57 |
+| Lifter | 55 → 56 | 51 → 52 | 49 → 48 | 56 → 54 | 52 → 54 |
+| Flipper | 56 → 54 | 51 → 52 | 60 → 56 | 50 → 55 | 45 → 55 |
+| Horizontal spinner | 57 → 57 | 64 → 63 | 65 → 59 | 55 → 50 | 57 → 52 |
+| Vertical spinner | 65 → 59 | 66 → 61 | 60 → 61 | 64 → 63 | 62 → 61 |
+| Drum | 58 → 59 | 61 → 65 | 54 → 53 | 65 → 63 | 67 → 56 |
+| Hammer | 37 → 49 | 42 → 51 | 43 → 55 | 35 → 46 | 52 → 65 |
+| Undercutter | 53 → 52 | 56 → 52 | 61 → 60 | 67 → 61 | 52 → 55 |
+| Glass cannon | 50 → 58 | 44 → 50 | 41 → 51 | 39 → 41 | 39 → 40 |
+| Brick | 50 → 41 | 48 → 43 | 48 → 43 | 50 → 44 | 49 → 42 |
+| Invertible box | 62 → 57 | 66 → 60 | 57 → 54 | 60 → 61 | 67 → 61 |
+| Sloppy budget | 3 → 3 | 4 → 4 | 1 → 1 | 3 → 3 | 2 → 2 |
+
+- The widest build is 40 to 65% now, 35 to 67% before (Sloppy budget left out).
+- A bot loses 7 to 11% of its health a fight on average (7 to 9% before). A wheel is visibly bent in about a third of fights, and pulls a bot to one side in about one in five. Weapons clash in about one fight in five, about seven times in each of those.
+- Knockouts are a little rarer (beetle 55 to 48%, heavy 43 to 41%) and fights 1 to 4 s longer.
+- Named opponents: the all-round spinners gained most and were cut back (`damageBy`); Topfdeckel, Stoßzahn, Lindwurm, Rammbock and Mühlstein are still 9 to 16 points stronger, Feierabend, Krebsgang, Tausendfüßler and Ringelnatter 10 to 15 weaker.
+- `REPAIR_COST` lowered so the career's repair bills stay about where they were.
+- `tools/fight-test.js`: the minibot check leaves out dents from the arena's pusher, which are nobody's.

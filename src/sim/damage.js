@@ -28,6 +28,14 @@ const DAMAGE={
   flexAt:0.5,      // a chassis below this share of hp is logged as flexing
   bentMul:0.5,     // a bent disc hits with half its energy ...
   bentPower:0.8,   // ... and spins up on this share of power (it shakes)
+  /* bending (each x the plate's give: PARTS.armour, hard AR500 0.3, soft aluminium 1.4). A hit springs back
+     below yieldAt of what its plate absorbs; past that, dent of what the plate soaks up stays in it as damage, and a plate absorbs and deflects up to crumple less as its hp goes. On a side with wheels, axle x the
+     wheel's exposure of the energy past the yield goes through the axle into the most exposed wheel, plate or no plate.
+     A side's bend (0 straight .. 1) is its wheels' hp lost, past bendFrom, and full at bendFull; a wheel that is gone
+     counts as 1. The bot pulls towards the more bent side by pull rad per bot length driven, and bent wheels drag
+     (scrub and rolling resistance x up to 1 + bendDrag). bendLog, crumpleLog: when the fight's log says so */
+  yieldAt:0.15, dent:0.45, crumple:0.4, axle:0.4,
+  bendFrom:0.1, bendFull:0.8, pull:0.25, bendDrag:0.5, bendLog:0.35, crumpleLog:0.5,
   damagedAt:0.999, // a part under this share of its hp is "damaged" (a repair fee); 0 hp is "destroyed" (re-buy)
   bayMul:0.2       // a hit from above lands in an open weapon bay this x the bay's share of the top (b.bay.topFrac, or
                    // belowFrac upside down; 0.1.15.3): it skips the plate and lands on the weapon, then what's behind
@@ -57,6 +65,8 @@ function hitOrder(b,face){const c=CLASSES[b.cls],fp=c.fp,out=[];
       d=Math.floor(d/fp);s=1/((1+d)*(1+d));}
     if(s!=null)out.push({key:p.key,slot:p.slot,score:s,exposure:p.exposure});}
   return out.sort((a,b)=>b.score-a.score||b.exposure-a.exposure||(a.key<b.key?-1:1));}
+/* what a battered plate still does: x its absorb and its deflect, by its share of hp left */
+function crumpleMul(b,st,face){const hp=b.armourMapJ[face].hpJ;return hp>0?1-DAMAGE.crumple*b.armourMapJ[face].give*(1-Math.max(0,st.armour[face])/hp):1;}
 /* one square hit of E joules on a face (no glancing: the plate's deflect is the fight's business). The plate's absorb
    (x absorbMul, chassis flex) eats energy first, the rest damages the plate; once the plate is gone the rest reaches the
    most exposed part behind it, and a part that is destroyed passes DAMAGE.passOn of what is left on to the next. st
@@ -67,8 +77,13 @@ function hitOrder(b,face){const c=CLASSES[b.cls],fp=c.fp,out=[];
    parts behind that face in their usual order; out.bay is set. */
 function hitFace(b,face,E,st,absorbMul,bay){st=st||damageState(b);const A=b.armourMapJ[face];
   const out={face,E,absorbed:0,plate:0,plateBroken:false,parts:[],through:0};let rest=E;if(bay)out.bay=true;
-  if(!bay&&st.armour[face]>0){const ab=Math.min(rest,A.absorbJ*(absorbMul==null?1:absorbMul));rest-=ab;out.absorbed=ab;
-    const d=Math.min(rest,st.armour[face]);st.armour[face]-=d;rest-=d;out.plate=d;
+  if(!bay&&st.armour[face]>0){const full=A.absorbJ*(absorbMul==null?1:absorbMul)*crumpleMul(b,st,face),spring=full*DAMAGE.yieldAt;
+    /* the axle: a side hit reaches the wheel standing proud of the plate (not a flame's, which has no blow in it) */
+    if(full>0&&rest>spring){const w=hitOrder(b,face).find(h=>h.slot==="wheels"&&st.parts[h.key]>0),left=w?st.parts[w.key]:0,
+        d=w?Math.min(left,(rest-spring)*DAMAGE.axle*w.exposure*A.give):0;
+      if(d>0){st.parts[w.key]=left-d<=1e-9?0:left-d;rest-=d;out.parts.push({key:w.key,slot:w.slot,dmg:d,left:st.parts[w.key],destroyed:st.parts[w.key]===0,axle:true});}}
+    const ab=Math.min(rest,full);rest-=ab;out.absorbed=ab;
+    const d=Math.min(rest+DAMAGE.dent*A.give*Math.max(0,ab-spring),st.armour[face]);st.armour[face]-=d;rest=Math.max(0,rest-d);out.plate=d;
     if(st.armour[face]<=1e-9){st.armour[face]=0;out.plateBroken=rest>0||d>0;}}
   let order=hitOrder(b,face);
   if(bay){const w=b.parts.find(p=>p.key==="weapon");order=order.filter(h=>h.key!=="weapon");if(w&&w.hpJ>0)order.unshift({key:w.key,slot:w.slot});}
@@ -89,14 +104,14 @@ function landHit(b,st,E,inverted){const M=classMult(b.cls);
     const dead=st.parts[p.key]<=1e-9;if(dead)st.parts[p.key]=0;out.parts.push({key:p.key,slot:p.slot,dmg:d,left:st.parts[p.key],destroyed:dead});}
   return out;}
 /* what the damage does. flags (rolled by the fight): {esc:"left"|"right"|null (the dead controller), smoke, cell (a
-   failsafe kept a cell), bent}. Returns {sides:{left:{push, grip, out}, right:{..}}, power, dead (a reason or null),
+   failsafe kept a cell), bent}. Returns {sides:{left:{push, grip, out, bend}, right:{..}}, pull (left bend less right), crumpled (faces), power, dead (a reason or null),
    weaponOk, motorOk, bent, righter, absorbMul, flexing, drag (x scrub and rolling resistance: a broken caster)} */
 function damageEffects(b,st,flags){flags=flags||{};const alive=k=>!(k in st.parts)||st.parts[k]>0,frac=k=>{const p=b.parts.find(q=>q.key===k);return p&&p.hpJ>0?st.parts[k]/p.hpJ:1;};
   const sides={};
   for(const s of ["left","right"]){const on=p=>(p.pos[0]<0)===(s==="left");
     const pods=b.parts.filter(p=>p.slot==="drive"&&on(p)),wh=b.parts.filter(p=>p.slot==="wheels"&&!p.caster&&on(p));
     const push=pods.length?pods.filter(p=>alive(p.key)).length/pods.length:0,grip=wh.length?wh.filter(p=>alive(p.key)).length/wh.length:0;
-    sides[s]={push,grip,out:!push||!grip||flags.esc===s};}
+    sides[s]={push,grip,out:!push||!grip||flags.esc===s,bend:wh.length?wh.reduce((a,p)=>a+Math.max(0,Math.min(1,(1-frac(p.key)-DAMAGE.bendFrom)/(DAMAGE.bendFull-DAMAGE.bendFrom))),0)/wh.length:0};}
   const hasBat=b.parts.some(p=>p.key==="battery"),batDead=hasBat&&!alive("battery");
   let power=batDead?(flags.cell?DAMAGE.cellPower:0):flags.smoke?DAMAGE.smokePower:1,dead=null;
   if(batDead&&!flags.cell)dead="battery";
@@ -107,8 +122,10 @@ function damageEffects(b,st,flags){flags=flags||{};const alive=k=>!(k in st.part
     kr=!!(b.back&&b.back.selfRights)&&alive("back");   // a kicker (0.1.32) pushes it back over
   const ch=part("chassis",b.cfg.chassis)||PARTS.chassis[0],cf=Math.max(0,st.chassis)/Math.max(chassisHp(b),1e-9);
   const absorbMul=Math.max(DAMAGE.flexMin,1-DAMAGE.flexMul*(ch.flex+bodyOf(b).flexAdd)*(1-cf));
-  const drag=b.parts.some(p=>p.caster)&&!alive("caster")?DAMAGE.casterDrag:1;
-  return{sides,power,dead,weaponOk,motorOk,bent:!!flags.bent,righter:sr||wr||kr,righterBy:sr?"selfright":wr?"weapon":kr?"back":null,absorbMul,flexing:cf<DAMAGE.flexAt,drag};}
+  const drag=(b.parts.some(p=>p.caster)&&!alive("caster")?DAMAGE.casterDrag:1)*(1+DAMAGE.bendDrag*(sides.left.bend+sides.right.bend)/2),
+    crumpled=FACES.filter(f=>b.armourMapJ[f].hpJ>0&&st.armour[f]<b.armourMapJ[f].hpJ*DAMAGE.crumpleLog&&st.armour[f]>0);
+  return{sides,power,dead,weaponOk,motorOk,bent:!!flags.bent,righter:sr||wr||kr,righterBy:sr?"selfright":wr?"weapon":kr?"back":null,absorbMul,flexing:cf<DAMAGE.flexAt,drag,
+    pull:sides.left.bend-sides.right.bend,crumpled};}
 /* J taken per key (only the keys that took any): part keys, armour_<face>, chassis. This is S.bots[cls].damage's shape. */
 function damageTaken(b,st){const out={},r=v=>Math.round(v*100)/100;
   for(const f of FACES){const d=b.armourMapJ[f].hpJ-st.armour[f];if(d>1e-6)out["armour_"+f]=r(d);}
