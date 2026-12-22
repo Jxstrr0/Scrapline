@@ -96,7 +96,7 @@ function makeMats(tier){
     hazOn:new THREE.MeshBasicMaterial({color:C(0xe2a93b)}),
     crowd:new THREE.MeshBasicMaterial({color:0xffffff}),
     blur:new THREE.MeshBasicMaterial({color:C(0xc9ced4),transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}),
-    spark:new THREE.PointsMaterial({color:C(0xffd59a),size:lite?3:4,sizeAttenuation:false,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}),
+    spark:new THREE.MeshBasicMaterial({color:C(0xffe2b4),vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false}),
     smoke:new THREE.MeshBasicMaterial({color:C(0x8a8a86),transparent:true,opacity:.35,depthWrite:false}),
     team:BOT_TEAM.map(h=>lite?matte(h,.5):surfMat(S.paint,C(h),0,true))
   };

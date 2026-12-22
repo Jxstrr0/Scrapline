@@ -424,3 +424,17 @@ For players: every robot has a new look, in its team's colours.
 - **Torn off.** A destroyed weapon, motor, wheel or plate gets a line ("Their weapon is out"), and in a live fight the picture stops for 90 ms (never with Motion reduced).
 - **The tutorial.** Seven steps, the fight first: Fight now on the offer goes straight into the arena in a fitted loaner wedge, with only the countdown before the bell. Four coaching lines wait for you to do them (`FL_COACH`). Then the post-mortem, loading and fitting the Vertical spinner, and the impact test. No support line on a tutorial win.
 - `app/feel.js` is new; `SCRAP_VIS.fx` takes `{k:"finish", v}`; `SCRAP_SOUND` has `drum` and `tick`. No sim change, no save change.
+
+## 0.1.80.0: bots that tumble, sparks that stream and a ringside camera (Kelbo, 22 December 2026)
+
+For players: hits look like hits. Bots turn over in the air, and replays are seen from beside them.
+
+Stage 1 of the visuals and physics list Kelbo approved. Looks only: a fight, its replay, its result, the balance and the saves are the same.
+
+- **Tumble and lean** (`src/vis/pose.js`: `botPose`, `POSE`). A thrown bot turns in the air and lands the way up the sim says; one that lands on its wheels may go right round. Bots squat and dive as they speed up and brake, sit up when something is under them, tip when a spun-up vertical weapon fights the turn, and go over the edge into the pit instead of sinking through it. Motion Reduced keeps only the turn that has to happen.
+- **Sparks** are streaks that stream the way the weapon throws (`fxDir`, `SPARK` in `src/vis/fx.js`). The sim's hit events carry `a`, the bot that landed the hit, for the view only (never in the log).
+- **Wreckage.** A torn-off part comes off whole and stays on the floor until the round ends; bots shove it and the open pit swallows it (`fxChunk`, `wreckTick`, `WRECK`). Off with Effects Reduced. Scrubbing a replay past the moment a part came off leaves the floor clear.
+- **Ringside.** Replays, highlights, watched sims and the moment of a knockout or a pit-out are seen from a low camera on the open near side (`camRing`, `RING` in `src/vis/cam.js`; `setRun({ring})`). The Ringside button in a replay switches it, kept for the visit (`FT.ring`). The fight you drive keeps the view from above, which now makes room for a thrown bot and holds on a fall into the pit. Drills never use it.
+- **Lite's hall.** A painted strip of people and lamps behind the far walls, one mesh and one texture, drawn only for ringside (`hallBack`, `HALL` in `src/vis/arena.js`).
+- **Fixed:** vertical discs, drums, eggbeaters and drisks were drawn turning down at the front while their hits threw the other bot up; they now turn up at the front. On Full and Ultra every fight after the first showed the dotted crowd instead of the people.
+- Drawing cost, average over three fights against 0.1.79: Lite 78 draw calls and 3,000 triangles, now 78 and 3,090; Full 128 and 79,900, now 130 and 81,900 (130 and 88,900 from ringside). Not timed on a real phone.
