@@ -67,12 +67,24 @@ const FIGHT={
                               // takes, full lock keeps gyroFloor x the scrub (it can always pivot, slowly)
   selfFlip:{vsp:0.01,drum:0.005,beater:0.006,drisk:0.01},   // a full-power hit can throw a vertical spinner onto its back: this chance x the hit's share of full energy
   damageShare:0.4,            // a spinner hit's energy that goes into damage ...
+  damageBy:{hsp:1,under:1,drum:1},   // ... x this for these weapons
   throwShare:0.15,            // ... and into throwing the target ...
   throwLen:0.8,               // ... the lift of it x len^this above a beetle (0.1.56): the same tip speed in every class lifted every target the
                               // same 0.37 m, a third of a heavyweight's length; now about one body length in every class above a beetle (x 3 in
                               // a heavyweight). The sideways throw is as it was: scaled too, an undercutter won 78% of its featherweight fights
   recoilShare:0.5,            // the attacker takes this x the throw impulse x the weapon's recoil, the other way
   up:{hsp:0,vsp:0.6,drum:0.5,beater:0.5,drisk:0.55,under:0.3,saw:0,shell:0.1,ring:0.05,melty:0,thwack:0.15},   // share of a spinner's throw that goes upward
+  /* weapon against weapon: when two spinning weapons' zones meet, both at speed, the teeth hit each other and not a bot.
+     An equal and opposite blow at the two tips (exch x their combined tip speed x the lighter-weighted mean of their tip
+     masses, up to jitter either way) slows both, the lighter disc the most and never by more than maxLoss of its speed.
+     Of the energy that goes, kick throws the two bots apart (equal and opposite; side of it round the rim when a flat disc
+     is in it) and wear goes into each weapon, no plate in the way. Neither can bite the other until its next tooth, but
+     for an all-round weapon (WEDGE_RULES.allGuard): that one is also the bot's outside, so the blow still lands on it.
+     Both must be above minSpin of full speed: below it the quicker weapon knocks the slow one aside and bites the bot,
+     which is what winning a clash is worth. flat: a vertical disc or drum catches a flat disc by its edge, which costs the
+     flat one this x the speed and the wear, and the vertical one 1 / this. roundP: an all-round weapon is mostly smooth
+     rim between its teeth, so it meets another weapon tooth to tooth this often; otherwise both land ordinary hits */
+  clash:{minSpin:0.5,exch:0.35,jitter:0.2,maxLoss:0.8,kick:0.12,side:0.5,wear:0.025,flat:1.4,roundP:0.35},
   flipDmg:0.15,               // a flipper's arm hit: this x launchJ x bite in damage
   flipFwd:1,                  // m/s forward a flipped bot carries (x sqrt len)
   flipThrow:{ant:1.6,beetle:1.8,hobby:1.8},   // 0.1.17.5: a flipper's own flip throws this much further again (m/s, x sqrt len), in the
@@ -304,7 +316,10 @@ function fxDiff(F,o,before){const a=before,b=o.fx,n0=F.log.length,L=(k,extra)=>l
   if(a.weaponOk&&!b.weaponOk)L("weapon");
   if(a.righter&&!b.righter)L("righter");
   if(!a.flexing&&b.flexing)L("flex");
-  return F.log.length-n0;}
+  const n=F.log.length-n0;   // what broke; what only bent is logged but isn't a failure
+  for(const s of ["left","right"])if(a.sides[s].bend<DAMAGE.bendLog&&b.sides[s].bend>=DAMAGE.bendLog&&!b.sides[s].out)L("bend",{side:s});
+  for(const f of b.crumpled)if(a.crumpled.indexOf(f)<0)L("crumple",{f});
+  return n;}
 /* does a hit from above on bot t come down into its open weapon bay? The bay's share of the top (its share of the
    underside when t is upside down) x DAMAGE.bayMul. Draws from the fight's generator only when there is a share, so a
    bot with no open bay leaves the fight's sequence exactly as it was. Never for a landing (damageBot's caller decides). */
@@ -312,7 +327,7 @@ function inBay(F,t){const y=t.b.bay,p=y?(t.inverted?y.belowFrac:y.topFrac)*DAMAG
 function damageBot(F,o,face,E,kind,att,opts){opts=opts||{};F.fxHit=null;if(E<=0||o.out==="pit")return null;const before=o.fx;
   const st=o.st,hadBat=st.parts.battery,hadEl=st.parts.electronics,bay=opts.bay&&kind!=="land"&&!opts.below?(o.inverted?2:1):0;   // 2: into the bay underneath, upside down
   const s0=F.fxq&&(kind==="hit"||kind==="haz")?damageShare(o.b,st):-1;   // fx only: the damage number over the bot
-  const res=kind==="land"||opts.below?landHit(o.b,st,E,opts.inverted):hitFace(o.b,face,E,st,o.fx.absorbMul*(opts.absorbMul!=null?opts.absorbMul:1),bay);
+  const res=kind==="land"||opts.below?landHit(o.b,st,E,opts.inverted):hitFace(o.b,face,E,st,o.fx.absorbMul*(opts.absorbMul!=null?opts.absorbMul:1),bay||kind==="clash");   // a clash lands on the weapon itself
   /* a meltybrain hit hard while it spins loses its heading for a moment (0.1.34) */
   const mw=o.b.weapon;if(mw.melty&&kind!=="land"&&E>=FIGHT.melty.syncJ*F.M.mass&&o.wp.om>=FIGHT.minSpin*mw.omega&&!(o.desync>F.t)){o.desync=F.t+FIGHT.melty.syncS;logIt(F,{k:"self",v:o.i,what:"sync"});}
   if(opts.shock&&st.parts.electronics>0&&F.rng()<opts.shock*(o.b.cfg.electronics==="failsafe"?0.5:1)){st.parts.electronics=0;logIt(F,{k:"fail",v:o.i,what:"shock"});}
@@ -412,13 +427,14 @@ function fireFlipper(F,o){const w=o.b.weapon,stroke=part("weapon",o.b.cfg.weapon
     launch(F,t,Math.sqrt(2*K.g*h),flip,o,null,FIGHT.flipThrow[F.cls]||0);t.stunNext=FIGHT.flipStunS[F.cls]||0;logIt(F,{k:"flip",a:o.i,v:t.i,h:r2(h),inv:flip?1:0});
     damageBot(F,t,faceAt(t,c.px,c.py),w.launchJ*FIGHT.flipDmg*(w.bite||1)*lethalOf(F),"hit",o.i);fxPush(F,{k:"flip",x:c.px,y:c.py,E:w.launchJ,v:t.i});o.stats.hits++;}
   if(!hit)logIt(F,{k:"flip",a:o.i,v:-1});}
+const deflectOf=(t,face)=>t.b.armourMapJ[face].deflect*crumpleMul(t.b,t.st,face);   // a crumpled plate turns less aside
 function lethalOf(F){return FIGHT.lethal[F.cls]||1;}
 /* the piston spear (0.1.64): the first bot in the stroke's box takes the stab on the face it meets, through part of that
    face's absorb, and a shove away along the spear; a sloped front can turn the point aside */
 function fireSpear(F,o){const w=o.b.weapon,S=FIGHT.spear;
   for(const t of F.bots){if(t===o||t.team===o.team||t.out)continue;const c=zoneTouch(o,t);if(!c)continue;
     const face=faceAt(t,c.px,c.py),E0=w.energyJ*(w.bite||1)*(1+FIGHT.biteJitter*(2*F.rng()-1)),sl=face==="front"&&!t.inverted?slopeOf(t):0;
-    const dfl=F.rng()<Math.min(0.9,t.b.armourMapJ[face].deflect+S.slope*sl),E=E0*S.share*(dfl?FIGHT.glance:1)*lethalOf(F);
+    const dfl=F.rng()<Math.min(0.9,deflectOf(t,face)+S.slope*sl),E=E0*S.share*(dfl?FIGHT.glance:1)*lethalOf(F);
     damageBot(F,t,face,E,"hit",o.i,{absorbMul:S.absorb,gl:dfl});fxPush(F,{k:"hit",x:c.px,y:c.py,E,v:t.i});o.stats.hits++;o.wp.last[t.i]=F.t;
     const J=Math.sqrt(2*t.m*E0*S.shove*(dfl?FIGHT.glance:1)),dx=Math.cos(o.h),dy=Math.sin(o.h);
     impulseAt(t,dx*J,dy*J,c.px,c.py);impulseAt(o,-dx*J*S.recoil,-dy*J*S.recoil,c.px,c.py);
@@ -466,8 +482,35 @@ function grabberOf(F,o){if(o.held==null)return null;const a=F.bots[o.held];retur
 function strike(F,o){const w=o.b.weapon,isC=w.type==="crusher";
   for(const t of F.bots){if(t===o||t.team===o.team||t.out)continue;const c=zoneTouch(o,t);if(!c)continue;
     let E=w.energyJ*(w.bite||1)*(1+FIGHT.biteJitter*(2*F.rng()-1))*(isC?1:FIGHT.hammerShare)*(o.under?WEDGE_RULES.underBite:1)*lethalOf(F);
-    const bay=inBay(F,t),dfl=!bay&&!isC&&!(t.under&&t.under.by===o.i)&&F.rng()<t.b.armourMapJ.top.deflect;if(dfl)E*=FIGHT.glance;   // into the bay: no plate to glance off
+    const bay=inBay(F,t),dfl=!bay&&!isC&&!(t.under&&t.under.by===o.i)&&F.rng()<deflectOf(t,"top");if(dfl)E*=FIGHT.glance;   // into the bay: no plate to glance off
     damageBot(F,t,"top",E,"hit",o.i,{absorbMul:isC?FIGHT.crushAbsorb:1,gl:dfl,bay});fxPush(F,{k:"hit",x:c.px,y:c.py,E,v:t.i});o.stats.hits++;o.wp.last[t.i]=F.t;return;}}
+/* two spinning weapons that meet (FIGHT.clash). A saw comes down from above, so it never clashes */
+function clashReady(o){const w=o.b.weapon;return w.type==="spinner"&&w.inertia>0&&!!o.zone&&!o.zone.top&&o.fx.weaponOk&&!o.air&&!o.out&&
+  !(o.inverted&&!o.b.height.drivesInverted)&&o.wp.om>=FIGHT.clash.minSpin*w.omega;}
+/* where two weapon zones overlap: [x, y] in the world, or null */
+function zonesMeet(A,B){const p=A.zone,q=B.zone,box=(o,Z)=>worldPoly(o,[[Z.x0,Z.y1],[Z.x1,Z.y1],[Z.x1,Z.y0],[Z.x0,Z.y0]]);
+  if(p.circle&&q.circle){const a=toWorld(A,p.x,p.y),b=toWorld(B,q.x,q.y),d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d>p.r+q.r)return null;
+    const k=p.r/(p.r+q.r);return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];}
+  if(p.circle||q.circle){const C=p.circle?A:B,R=p.circle?B:A,c=toWorld(C,C.zone.x,C.zone.y),P=box(R,R.zone),m=closestOnPoly(P,c[0],c[1]);
+    return m[2]<=C.zone.r||inPoly(P,c[0],c[1])?[m[0],m[1]]:null;}
+  const P=box(A,p),Q=box(B,q),n=sat(P,Q);return n?contactPoint(P,Q,n):null;}
+function weaponClash(F,A,B){if(A.team===B.team||!clashReady(A)||!clashReady(B))return;
+  const dx=B.x-A.x,dy=B.y-A.y,far=A.rad+B.rad+A.b.weapon.radiusM*2+B.b.weapon.radiusM*2;if(dx*dx+dy*dy>far*far)return;
+  const gap=(o,t)=>o.wp.last[t.i]!=null&&F.t-o.wp.last[t.i]<FIGHT.hitGapS*(o.b.weapon.hitGap||1);if(gap(A,B)||gap(B,A))return;
+  const c=zonesMeet(A,B);if(!c)return;const round=WEDGE_RULES.allGuard;
+  if(round[A.b.weapon.id]||round[B.b.weapon.id]){const m=A.wp.miss||(A.wp.miss={});   // rolled once a pass, not once a step
+    if(F.t<(m[B.i]||0))return;if(F.rng()>=FIGHT.clash.roundP){m[B.i]=F.t+FIGHT.hitGapS;return;}}
+  const fa=!!FIGHT.horizontal[A.b.weapon.id],fb=!!FIGHT.horizontal[B.b.weapon.id],kf=(me,it)=>me&&!it?FIGHT.clash.flat:it&&!me?1/FIGHT.clash.flat:1;
+  const C=FIGHT.clash,tip=o=>{const w=o.b.weapon,r=Math.max(w.radiusM,1e-3);return{m:w.inertia/(r*r),v:o.wp.om*r,r};},a=tip(A),b=tip(B);
+  const J=C.exch*(1+C.jitter*(2*F.rng()-1))*(a.v+b.v)*a.m*b.m/(a.m+b.m);let E=0;
+  for(const[o,q]of[[A,a],[B,b]]){const v=q.v-Math.min(q.v*C.maxLoss,J/q.m*(o===A?kf(fa,fb):kf(fb,fa)));E+=0.5*q.m*(q.v*q.v-v*v);o.wp.om=v/q.r;}
+  for(const[o,t]of[[A,B],[B,A]]){if(!WEDGE_RULES.allGuard[t.b.weapon.id])o.wp.last[t.i]=F.t;o.stats.hits++;}
+  /* thrown apart along the line between them, and round the rim when a flat disc is in it: the pair's momentum is kept */
+  const l=Math.hypot(dx,dy)||1,flat=fa||fb?C.side:0,fl=Math.hypot(1,flat),
+    nx=(dx/l-flat*dy/l)/fl,ny=(dy/l+flat*dx/l)/fl,K0=Math.sqrt(2*E*C.kick*A.m*B.m/(A.m+B.m));
+  impulseAt(A,-nx*K0,-ny*K0,c[0],c[1]);impulseAt(B,nx*K0,ny*K0,c[0],c[1]);
+  fxPush(F,{k:"clash",x:c[0],y:c[1],E,v:B.i,a:A.i});
+  for(const[o,t]of[[A,B],[B,A]])damageBot(F,t,faceAt(t,c[0],c[1]),E*C.wear*(t===A?kf(fa,fb):kf(fb,fa))*lethalOf(F),"clash",o.i,{logE:E});}
 /* spinner hits: whenever the disc's zone touches another bot and the disc is up to speed */
 function spinnerHits(F,o){const w=o.b.weapon,wp=o.wp;if(!(w.type==="spinner"||w.type==="saw")||!(w.inertia>0)||!o.fx.weaponOk||o.air)return;
   if(o.inverted&&!o.b.height.drivesInverted)return;
@@ -480,10 +523,10 @@ function spinnerHits(F,o){const w=o.b.weapon,wp=o.wp;if(!(w.type==="spinner"||w.
     let bite=Math.min(0.98,w.bite*(1+FIGHT.biteJitter*(2*F.rng()-1)))*(o.under?(WEDGE_RULES.underBiteBy[w.id]||WEDGE_RULES.underBite):1);
     const sl=face==="front"&&!t.inverted?slopeOf(t):0,slope=FIGHT.horizontal[w.id]?sl:0;
     const lip=sl>0&&FIGHT.lip[w.id]||1;
-    const bay=face==="top"&&inBay(F,t),dfl=lip===1&&!bay&&!(t.under&&t.under.by===o.i)&&F.rng()<Math.min(0.9,t.b.armourMapJ[face].deflect+slope);if(dfl)bite*=FIGHT.glance;
+    const bay=face==="top"&&inBay(F,t),dfl=lip===1&&!bay&&!(t.under&&t.under.by===o.i)&&F.rng()<Math.min(0.9,deflectOf(t,face)+slope);if(dfl)bite*=FIGHT.glance;
     const E=stored*Math.min(0.98,bite*lip)*(o.flags.bent?DAMAGE.bentMul:1);wp.om*=Math.sqrt(Math.max(0,1-bite));wp.last[t.i]=F.t;o.stats.hits++;
     const shock=E>=FIGHT.shock.minShare*0.5*w.inertia*w.omega*w.omega?FIGHT.shock.p[F.cls]||0:0;
-    damageBot(F,t,face,E*FIGHT.damageShare*lethalOf(F),"hit",o.i,{logE:E,gl:dfl,shock,bay});fxPush(F,{k:"hit",x:c.px,y:c.py,E,v:t.i});
+    damageBot(F,t,face,E*FIGHT.damageShare*(FIGHT.damageBy[w.id]||1)*lethalOf(F),"hit",o.i,{logE:E,gl:dfl,shock,bay});fxPush(F,{k:"hit",x:c.px,y:c.py,E,v:t.i});
     /* the throw: away from the disc (hsp: round the rim), part of it upward; the attacker takes recoil */
     const J=Math.sqrt(2*t.m*E*FIGHT.throwShare);let dx,dy;
     if(o.zone.circle){const cc=toWorld(o,o.zone.x,o.zone.y),rx=c.px-cc[0],ry=c.py-cc[1],l=Math.hypot(rx,ry)||1;dx=0.3*rx/l-0.7*ry/l;dy=0.3*ry/l+0.7*rx/l;}
@@ -540,6 +583,8 @@ function stepDrive(F,o){const dt=F.dt,b=o.b,d=b.drive,f=o.fx,g=K.g,u=o.release>F
   if(wb.strafe>0&&go&&u.strafe){const sl=f.sides.left.out||f.sides.right.out?0.5:1;vT=clamp1(u.strafe)*v0*wb.strafe*sl*Math.min(1,f.sides.left.push+f.sides.right.push);
     lg=Math.max(lg,FIGHT.latGrip*b.grip*g*gripMul*dt*wb.strafe);draw+=b.power.driveW*b.powerScale*p*Math.abs(u.strafe)*0.5;}
   const vL=o.vx*rt[0]+o.vy*rt[1]-vT,lat=Math.min(Math.abs(vL),lg);o.vx-=rt[0]*Math.sign(vL)*lat;o.vy-=rt[1]*Math.sign(vL)*lat;
+  /* a bent wheel steers: the bot curves towards its more bent side as it rolls (upside down, that side is on the other hand) */
+  if(f.pull)o.h=wrapA(o.h+DAMAGE.pull*(o.inverted?-f.pull:f.pull)*vF*dt/b.lengthM);
   /* yaw: the two sides' difference, less the scrub of turning a skid-steer */
   const gy=FIGHT.gyro[b.weapon.id]&&b.weapon.omega>0?1-Math.min(0.9,FIGHT.gyro[b.weapon.id]*(FIGHT.gyroClass[F.cls]||1))*Math.min(1,o.wp.om/b.weapon.omega):1;
   const scrubT=FIGHT.scrub*b.grip*N*half*gripMul*wb.scrubMul*f.drag;
@@ -691,6 +736,7 @@ function stepFight(F,inputs){if(F.over)return F;const dt=F.dt;
     if(o.under&&F.t>o.under.until)o.under=null;
     o.x+=o.vx*dt;o.y+=o.vy*dt;o.h=wrapA(o.h+o.w*dt);o.pw=worldPoly(o,o.poly);}
   for(const o of F.bots)if(o.wp.grab)grabCarry(F,o);
+  for(let i=0;i<F.bots.length;i++)for(let j=i+1;j<F.bots.length;j++)weaponClash(F,F.bots[i],F.bots[j]);   // weapon meets weapon first: then neither lands on the bot
   for(const o of F.bots)if(!o.out)spinnerHits(F,o);
   for(let i=0;i<F.bots.length;i++)for(let j=i+1;j<F.bots.length;j++){const A=F.bots[i],B=F.bots[j];collide(F,A,B);A.pw=worldPoly(A,A.poly);B.pw=worldPoly(B,B.poly);}
   for(const o of F.bots)if(o.out!=="pit"){walls(F,o);pitCheck(F,o);}
@@ -764,7 +810,7 @@ function fightLog(F){const L={v:1,seed:F.seed,cls:F.cls,arena:F.spec.arena,rules
      flips, lifts, self-rights, overheating), then hits that damaged parts, smallest first. Failures, knockouts, the end
      and the player's inputs (the replay) are never dropped, unless the inputs alone can't fit beside the entries that
      are kept (only a stick shaken flat out every tick gets there): then the story stays and the replay goes. */
-  const tier=e=>{switch(e.k){case"hit":case"ram":case"wall":case"grind":case"burn":return e.x?3:0;case"land":return e.x&&e.x.some(p=>p[2])?9:1;
+  const tier=e=>{switch(e.k){case"hit":case"clash":case"ram":case"wall":case"grind":case"burn":return e.x?3:0;case"land":return e.x&&e.x.some(p=>p[2])?9:1;
     case"under":case"lift":case"grab":case"drop":case"tip":case"right":case"heat":case"inv":case"flip":case"kick":case"fire":case"slip":return 2;default:return 9;}};
   let sz=JSON.stringify(L).length;
   if(sz>FIGHT.logMaxB&&JSON.stringify(Object.assign({},L,{entries:L.entries.filter(e=>tier(e)===9),trimmed:L.entries.length})).length>FIGHT.logMaxB-64){
@@ -778,7 +824,7 @@ function fightLog(F){const L={v:1,seed:F.seed,cls:F.cls,arena:F.spec.arena,rules
 function fightResult(F){return{over:F.over,winner:F.winner,reason:F.reason,timeS:r2(F.endT!=null?F.endT:F.t),judge:F.judge||null,
   bots:F.bots.map(o=>({i:o.i,name:o.name,team:o.team,mini:!!o.mini,out:o.out,inverted:o.inverted,damage:damageTaken(o.b,o.st),states:resStates(o),
     flags:Object.assign({},o.flags),
-    share:r2(damageShare(o.b,o.st)),stats:{dealt:r2(o.stats.dealt),taken:r2(o.stats.taken),hits:o.stats.hits,landed:o.stats.landed,failHits:o.stats.failHits},
+    share:r2(damageShare(o.b,o.st)),bend:{left:r2(o.fx.sides.left.bend),right:r2(o.fx.sides.right.bend)},stats:{dealt:r2(o.stats.dealt),taken:r2(o.stats.taken),hits:o.stats.hits,landed:o.stats.landed,failHits:o.stats.failHits},
     judge:{close:r2(o.jd.close),contact:r2(o.jd.contact),retreat:r2(o.jd.retreat),control:r2(o.jd.ctrl)},style:o.ai?o.ai.style:null})),
   log:fightLog(F)};}
 /* part states; a bent disc has its hp but still needs the pit */
