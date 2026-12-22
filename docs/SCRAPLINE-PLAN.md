@@ -553,5 +553,5 @@ Multiplayer, real leagues or TV brands, full 3D physics, human injury or crowd h
 - [x] 0.1.68.4: a save that names an event, class or project the game doesn't have opens instead of stopping on an error (`crSaveGuard`)
 - [x] 0.1.68.5: a save keeps only the fields the game has; anything else in a save, slot or backup code is left behind (`saveTrim`)
 - [x] 0.1.80.0: visuals and physics, stage 1 (looks only): bots tumble and lean, sparks stream, wreckage stays, a ringside camera for replays and knockouts
-- [ ] 0.1.81.0: visuals and physics, stage 2 (the sim): weapon clash, bent wheels and plates, every class rebalanced; built, live only on Kelbo's OK after the before/after numbers
+- [x] 0.1.81.0: visuals and physics, stage 2 (the sim): weapon clash, bent wheels and plates, every class rebalanced; Kelbo's OK on the numbers, 21 December (Regina)
 - [ ] Later: more of the polish pass, from Kelbo's list
