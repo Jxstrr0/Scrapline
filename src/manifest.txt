@@ -30,6 +30,8 @@ vis/bot-spin.js
 vis/bot-arms.js
 vis/bot-attach.js
 vis/crowd.js
+vis/pose.js
+vis/cam.js
 vis/arena.js
 vis/fx.js
 vis/wear.js
