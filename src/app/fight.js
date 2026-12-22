@@ -49,7 +49,7 @@ function ftStart(){const bot=bBot(),cls=bCls();if(!bot.cfg)return;
   FT.bout=FT.mode==="bo3"?{seed,bots,kit:FT.kit,wins:{0:0,1:0},n:0,dmg:[{},{}],flags:[{},{}],left:[kit(),kit()],pits:[],over:false}:null;
   ftGo(SIM.newFight({seed,fx:true,arena:ftArena(cls),bots}));}
 /* a fight (a round, or a replay) into fight mode */
-function ftGo(F){FT.F=F;FT.flashes=[];FT.logN=0;FT.acc=0;FT.paused=false;FT.last=performance.now();FT.partN=0;FT.flung={};FT.spin={};FT.whl={};FT.crowdT=0;ftFrame.done=null;
+function ftGo(F){FT.F=F;FT.flashes=[];FT.logN=0;FT.acc=0;FT.paused=false;FT.last=performance.now();FT.partN=0;FT.flung={};FT.spin={};FT.whl={};FT.crowdT=0;ftFrame.done=null;flReset();
   ftEnter();ftVoiceBegin(F);ftLoop();}
 /* ---- who you have met (UI round two, release D, 0.1.61): S.met, inside scr-save (SAVE_V 20) ----
    {<key>: {w, l, n, last: {won, why, you, them}}}. The key is the mode ("c" career, "s" sandbox), the class and the bot
@@ -185,6 +185,7 @@ function ftVoiceBegin(F,again){FT.hold=false;const sk=$("fSkip");if(sk)sk.hidden
       if(vc&&vc.grudge)cues.push("grudge");}}   // a grudge match (0.1.67.1): billed after the corners, never left out
   else if(W){if(round===2)cues.push("bo3:decider");}
   else if(B){if(PIT_KITS[B.kit])cues.push("pitclose");if(Object.keys(B.wins).length>=2&&Object.values(B.wins).every(w=>w===1))cues.push("bo3:decider");}
+  if(TUT_ON)cues.length=0;   // the coached first fight gets to the driving: the countdown and the bell
   cues.push("countdown");
   const bell=()=>{if(ST().sound!==false&&FT.F===F&&FT.on&&!FT.paused&&!F.over&&!document.hidden&&curTab==="fight")SCRAP_SOUND.sfx("bell",0.7);};   // the bell opens the round (sounds/sfx/, every tier); not when a pause, a scrub or leaving cut the intro short
   if(SCRAP_VOICE.intro(cues,()=>{FT.hold=false;FT.last=performance.now();FT.acc=0;const k=$("fSkip");if(k)k.hidden=true;bell();})){FT.hold=true;const k=$("fSkip");if(k)k.hidden=false;}
@@ -206,7 +207,7 @@ function ftPause(on){const F=FT.F;if(!F||F.over)return;FT.paused=on;if(on){SCRAP
   const p=$("fPause");if(p){p.hidden=!on||!!FT.rp;if(on){mPauseFill();const r=p.querySelector("[data-fv=resume]");if(r)r.focus({preventScroll:true});}}const b=document.querySelector('[data-fv="pause"]');if(b)b.setAttribute("aria-pressed",on);if(FT.on)ftOverlay();}
 function ftFrame(now){FT.raf=0;const F=FT.F;if(!F)return;
   if(curTab!=="fight"||document.hidden){if(!F.over&&!FT.paused)ftPause(true);return;}
-  if((FT.hold||FT.tipHold)&&!FT.paused&&!F.over)FT.last=now;   // the announcer's intro, or the first-fight tip: the clock waits
+  if((FT.hold||FT.tipHold||now<FL.stopT)&&!FT.paused&&!F.over)FT.last=now;   // the announcer's intro, the first-fight tip, or something just came off (app/feel.js): the clock waits
   else if(!FT.paused&&!F.over){let dt=(now-FT.last)/1000;FT.last=now;if(!(dt>0))dt=0;const sp=FT.rp?FT.rp.speed:FT.you?1:FT.speed,slow=FT.rp&&FT.rpAuto!==false&&FT.rp.slow?ftSlowAt(FT.rp.slow,F.t):1;FT.acc+=Math.min(dt,0.25)*sp*slow;
     if(FT.rp&&(slow<0.9)!==!!FT.rp.dip){FT.rp.dip=slow<0.9;const rb=$("fRp");if(rb)rb.classList.toggle("slow",FT.rp.dip);}
     let k=0;while(FT.acc>=1/60&&k<5&&!F.over){SIM.stepFight(F,FT.you&&FT.on&&!FT.rp?{0:CONTROLS.read(F,F.bots[0])}:null);FT.acc-=1/60;k++;
@@ -236,6 +237,7 @@ function ftFeedback(now){const F=FT.F,q=F.fxq,mm=Math.max(F.M.mass,1e-6),snd=ST(
     else if((e.k==="hit"||e.k==="grind"||e.k==="haz")&&e.pb)key="armour_"+e.f;
     if(key&&!FT.flung[e.v+":"+key]){FT.flung[e.v+":"+key]=1;parts.push({k:"part",v:e.v,key});}   // each part flies off once
     if(snd)ftSfx(F,e,now);}
+  if(parts.length)flTorn(F,parts,now);
   FT.partN=L.length;if(parts.length&&snd&&!SCRAP_SOUND.sfx("partoff",0.8))SCRAP_SOUND.hit(0.8,"part");   // recorded only (Full / Ultra); Lite stays silent here as before
   if(parts.length&&FT.on&&!FT.view2d)SCRAP_VIS.fx(parts);}
 
@@ -332,7 +334,8 @@ function ftInsets(){if(!FT.on)return;const v=$("view"),b=$("fBots");if(!v)return
   const q=b&&b.getBoundingClientRect(),c=b&&b.querySelector(".fbot"),cw=c?c.getBoundingClientRect().width:0;
   /* cards in the corners of a wide screen leave the middle clear: count half of them */
   const t=!q?56:Math.max(0,(q.bottom-r.top)*(r.width-2*cw>r.width*0.3?0.55:1)),bt=FT.rp?72:FT.you&&ST().controls!=="tactical"?Math.min(130,r.height*0.2):16;
-  ftCvFit(r,t,bt);if(window.SCRAP_VIS)SCRAP_VIS.setRun({inset:{t,b:bt}});}
+  ftCvFit(r,t,bt);const ov=$("fov");if(ov)ov.style.setProperty("--fbt",Math.round(q?q.bottom-r.top:56)+"px");   // where the bot cards end, for the count and the calls (app/feel.js)
+  if(window.SCRAP_VIS)SCRAP_VIS.setRun({inset:{t,b:bt}});}
 /* the 2D map (0.1.55) fills the same clear band as big as it will go, a square between the bot cards and the controls */
 function ftCvFit(r,t,bt){const cv=$("fCv");if(!cv)return;const side=Math.round(Math.max(160,Math.min(r.width-16,r.height-t-bt-12)));
   cv.style.width=cv.style.height=side+"px";cv.style.maxHeight="none";cv.style.top=Math.round(t+(r.height-t-bt)/2)+"px";}
@@ -400,6 +403,7 @@ function ftOverlay(){const F=FT.F;if(!F||!FT.on)return;
   const n=$("fNote");if(n){const me=F.bots[0],t=F.arena.pit&&!SIM.pitOpen(F)?`Pit opens ${ftT(F.arena.pit.openS)}`:"";
     const s=FT.tipHold&&!F.over?"Starts when you tap Got it":F.drill?scNote(F):FT.hold&&!F.over?(ftGrudge()?`Grudge match, ${ftGrudge()}: controls unlock at the bell`:"Intro: the controls unlock at the bell"):FT.you&&me.release>F.t?"Pin limit: backing off":FT.you&&me.inverted&&!me.b.height.drivesInverted&&me.fx.righter?"Upside down: self-right":ftGrudge()&&F.t<6&&!F.over?`Grudge match, ${ftGrudge()}`:t;if(n.textContent!==s)n.textContent=s;
     const ov=$("fov"),hd=!F.over&&!!(FT.tipHold||FT.hold);if(ov&&ov.classList.contains("hold")!==hd)ov.classList.toggle("hold",hd);}   // .hold gives the note a line of its own on a phone (0.1.51); the intro holds the clock: say so (a play-tester thought the fight had hung)
+  flTick(F);
   if(!snd)SCRAP_SOUND.stop();}
 /* a career bout's grudge match (0.1.67, crGrudgeOf in app/career.js): the record going in, "you 1–1", or "" */
 function ftGrudge(){const B=FT.bout,W=FT.rp&&FT.rp.watch?FT.watch:null,v=W?W.voice:B&&B.ev?B.ev.voice:null,g=v&&v.grudge;return g?`you ${g.w}–${g.l}`:"";}
@@ -474,13 +478,13 @@ function ftMap(cv,o,states){if(!cv)return;const W=cv.width,g=cv.getContext("2d")
     g.fillStyle=FT_MC[st];g.strokeStyle="#121518";g.lineWidth=Math.max(1,W/100);g.beginPath();if(g.roundRect)g.roundRect(x-tw*s/2,y-tl*s/2,tw*s,tl*s,tw*s*0.35);else g.rect(x-tw*s/2,y-tl*s/2,tw*s,tl*s);g.fill();g.stroke();
     if(st==="destroyed"){g.beginPath();g.moveTo(x-tw*s/2,y-tl*s/2);g.lineTo(x+tw*s/2,y+tl*s/2);g.stroke();}}
 }
-function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reason!=="stopped")ftEndSfx(F);rlClipEnd();return;}ftEndSfx(F);CONTROLS.unmount();if(!FT.rp)buzz([20,40,20]);
+function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reason!=="stopped")ftEndSfx(F);rlClipEnd();return;}ftEndSfx(F);CONTROLS.unmount();flClear();if(!FT.rp&&F.drill)buzz([20,40,20]);
   /* a judges' decision with the voices on (0.1.56.2): the card says "To the judges" and keeps the winner, the buttons
      and the day's toasts back until Duncan has named the winner (rv.fn), or Show the result is tapped. Not in a replay. */
-  const rv=FT.rev={done:false,fn:null},jh=F.reason==="judges"&&ftVoiceOn()&&(!FT.rp||!!FT.watch),tq=jh&&!toast.hold;if(tq)toastHold(true);
+  const rv=FT.rev={done:false,fn:null},jh=F.reason==="judges"&&ftVoiceOn()&&(!FT.rp||!!FT.watch),tq=jh&&!toast.hold,bq=!jh&&!toast.hold&&flBeats(F);if(tq||bq)toastHold(true);   // bq: the day's toasts wait for the finish stamp too (app/feel.js)
   ftRecord(F);ftVoiceEnd(F,jh?()=>{rv.done=true;if(rv.fn){const f=rv.fn;rv.fn=null;f();}}:null);
-  const hold=jh&&!rv.done;if(tq&&!hold)toastHold(false);
-  const e=$("fEnd");if(!e||!FT.on){if(tq&&hold)toastHold(false);return;}const B=FT.bout;let r=ftResult(F),btns='<button type="button" class="btn pri" data-fv="again">Rematch</button><button type="button" class="btn" data-fv="results">Results</button>';
+  const hold=jh&&!rv.done,beat=flFinish(F);if(tq&&!hold)toastHold(false);
+  const e=$("fEnd");if(!e||!FT.on){if((tq&&hold)||bq)toastHold(false);return;}const B=FT.bout;let r=ftResult(F),btns='<button type="button" class="btn pri" data-fv="again">Rematch</button><button type="button" class="btn" data-fv="results">Results</button>';
   if(!FT.rp&&FT.ext&&FT.ext.kind==="daily"){const x=FT.ext.res;if(x)r={t:r.t,s:`${r.s} · ${x.score.toLocaleString("en-GB")} points${x.newBest?", today's best":""}`,cls:r.cls};btns=btns.replace(">Rematch<",">Try again<");}
   if(!FT.rp&&F.drill)btns='<button type="button" class="btn pri" data-fv="again">Again</button><button type="button" class="btn" data-fv="results">Back to the school</button>';
   if(FT.rp&&FT.watch){const W=FT.watch,sc=ftWatchScore();
@@ -494,14 +498,17 @@ function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reas
     else{r={t:`Round ${B.n}: ${r.t}`,s:`${r.s} · ${sc} in the bout. Sixty seconds in the pit, then round ${B.n+1}.`,cls:r.cls};
       btns=`<button type="button" class="btn pri" data-fv="pit">${PIT_KITS[B.kit]?"To the pit crew":"Next round"}</button><button type="button" class="btn" data-fv="endbout">${B.ev?"Forfeit the bout":"Stop the bout"}</button>`;}}
   /* a fight or a whole bout you win (not a replay, a drill or a round mid-bout): the why-support line, once a visit (app/supporter.js) */
-  const wl=!FT.rp&&!F.drill&&F.reason!=="stopped"&&r.cls==="ok"&&(!B||B.over)&&typeof whyWinTake==="function"&&whyWinTake();
+  const wl=!FT.rp&&!F.drill&&F.reason!=="stopped"&&r.cls==="ok"&&(!B||B.over)&&!TUT_ON&&typeof whyWinTake==="function"&&whyWinTake();
   /* a fight or a whole bout played to its end (not a replay, a drill or a round mid-bout): one anonymous note (app/analytics.js) */
   if(!FT.rp&&!F.drill&&F.reason!=="stopped"&&(!B||B.over))anTrack("fight_finished",{won:r.cls==="ok",how:String(F.reason||""),kind:TUT_ON?"tutorial":FT.ext?String(FT.ext.kind):B&&B.ev?"event":"spar"});
-  const show=(r,btns,win)=>{$("fEndT").textContent=r.t;$("fEndT").className=r.cls;$("fEndS").textContent=r.s;$("fEndBtns").innerHTML=btns;e.hidden=false;
+  const show=(r,btns,win)=>{flClear();$("fEndT").textContent=r.t;$("fEndT").className=r.cls;$("fEndS").textContent=r.s;$("fEndBtns").innerHTML=btns;e.hidden=false;
     const a=e.querySelector(".fsup");if(a&&typeof whyOne==="function"){a.dataset.why=win?"win":"";whyOne(a);}
     const btn=e.querySelector(".btn.pri");if(btn)btn.focus({preventScroll:true});};
   if(hold){show({t:"To the judges",s:"Time is up. Duncan has the decision.",cls:""},'<button type="button" class="btn pri" data-fv="reveal">Show the result</button>');
     rv.fn=()=>{if(tq||(FT.watch&&FT.rev===rv&&FT.watch.k>=FT.rounds.length-1))toastHold(false);if(FT.rev===rv&&FT.F===F&&FT.on)show(r,btns,wl);};}
+  else if(beat){   // the stamp has the screen to itself for a beat, then the card; a tap brings it now (app/feel.js)
+    const ov=$("fov"),go=()=>{clearTimeout(FL.t);ov.classList.remove("beat");ov.removeEventListener("click",go);if(bq)toastHold(false);if(FT.F===F&&FT.on&&ov.isConnected)show(r,btns,wl);};
+    ov.classList.add("beat");ov.addEventListener("click",go);FL.t=setTimeout(go,beat);}
   else show(r,btns,wl);
   const p=$("fPause");if(p)p.hidden=true;}
 function ftResult(F){if(F.reason==="stopped")return{t:F.drill?"Drill stopped":"Fight stopped",s:"",cls:""};

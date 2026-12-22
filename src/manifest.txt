@@ -51,6 +51,7 @@ app/bench.js
 app/sheet.js
 app/debugview.js
 app/controls.js
+app/feel.js
 app/fight.js
 app/pit.js
 app/report.js
