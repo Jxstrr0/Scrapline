@@ -24,7 +24,7 @@ function rlState(){let R=S.reel;if(!buObjS(R)||!buObjS(R.m))R=S.reel={m:{},cur:[
 /* the round's best moment of yours (bot p, 0 by default): null when there isn't one worth keeping */
 function rlPick(F,ctx){ctx=ctx||{};const p=ctx.p||0,me=F.bots[p].team,mm=Math.max(F.M.mass,1e-6),L=F.log,many=F.bots.filter(o=>!o.mini).length>2,C=REEL.sc;
   const opp=i=>i!=null&&i>=0&&!!F.bots[i]&&!F.bots[i].mini&&F.bots[i].team!==me;
-  const mine=(v,t,win)=>{let h=null;for(const e of L){if(e.t>t+1e-6)break;if(e.a===p&&e.v===v&&(e.k==="hit"||e.k==="ram"||e.k==="grind"||e.k==="flip"||e.k==="tip")&&t-e.t<=win)h=e;}return h;};
+  const mine=(v,t,win)=>{let h=null;for(const e of L){if(e.t>t+1e-6)break;if(e.a===p&&e.v===v&&(e.k==="hit"||e.k==="clash"||e.k==="ram"||e.k==="grind"||e.k==="flip"||e.k==="tip")&&t-e.t<=win)h=e;}return h;};
   const won=F.winner!=null&&F.winner===me,out=[];
   for(const e of L){
     if((e.k==="pit"||e.k==="ko")&&opp(e.v)){const h=mine(e.v,e.t,e.k==="ko"?F.rules.koS+3:4);if(!h&&many)continue;   // in a rumble, only the ones you had a hand in

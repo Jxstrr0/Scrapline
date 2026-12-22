@@ -28,13 +28,13 @@ const DAMAGE={
   flexAt:0.5,      // a chassis below this share of hp is logged as flexing
   bentMul:0.5,     // a bent disc hits with half its energy ...
   bentPower:0.8,   // ... and spins up on this share of power (it shakes)
-  /* bending. A hit springs back below yieldAt of what its plate absorbs; past that, dent of what the plate soaks up stays in
+  /* bending (each x the plate's give: PARTS.armour, hard AR500 0.5, soft aluminium 1.4). A hit springs back below yieldAt of what its plate absorbs; past that, dent of what the plate soaks up stays in
      it as damage, and a plate absorbs and deflects up to crumple less as its hp goes. On a side with wheels, axle x the
      wheel's exposure of the energy past the yield goes through the axle into the most exposed wheel, plate or no plate.
      A side's bend (0 straight .. 1) is its wheels' hp lost, past bendFrom, and full at bendFull; a wheel that is gone
      counts as 1. The bot pulls towards the more bent side by pull rad per bot length driven, and bent wheels drag
      (scrub and rolling resistance x up to 1 + bendDrag). bendLog, crumpleLog: when the fight's log says so */
-  yieldAt:0.3, dent:0.25, crumple:0.5, axle:0.3,
+  yieldAt:0.15, dent:0.45, crumple:0.4, axle:0.4,
   bendFrom:0.1, bendFull:0.8, pull:0.25, bendDrag:0.5, bendLog:0.35, crumpleLog:0.5,
   damagedAt:0.999, // a part under this share of its hp is "damaged" (a repair fee); 0 hp is "destroyed" (re-buy)
   bayMul:0.2       // a hit from above lands in an open weapon bay this x the bay's share of the top (b.bay.topFrac, or
@@ -66,7 +66,7 @@ function hitOrder(b,face){const c=CLASSES[b.cls],fp=c.fp,out=[];
     if(s!=null)out.push({key:p.key,slot:p.slot,score:s,exposure:p.exposure});}
   return out.sort((a,b)=>b.score-a.score||b.exposure-a.exposure||(a.key<b.key?-1:1));}
 /* what a battered plate still does: x its absorb and its deflect, by its share of hp left */
-function crumpleMul(b,st,face){const hp=b.armourMapJ[face].hpJ;return hp>0?1-DAMAGE.crumple*(1-Math.max(0,st.armour[face])/hp):1;}
+function crumpleMul(b,st,face){const hp=b.armourMapJ[face].hpJ;return hp>0?1-DAMAGE.crumple*b.armourMapJ[face].give*(1-Math.max(0,st.armour[face])/hp):1;}
 /* one square hit of E joules on a face (no glancing: the plate's deflect is the fight's business). The plate's absorb
    (x absorbMul, chassis flex) eats energy first, the rest damages the plate; once the plate is gone the rest reaches the
    most exposed part behind it, and a part that is destroyed passes DAMAGE.passOn of what is left on to the next. st
@@ -80,10 +80,10 @@ function hitFace(b,face,E,st,absorbMul,bay){st=st||damageState(b);const A=b.armo
   if(!bay&&st.armour[face]>0){const full=A.absorbJ*(absorbMul==null?1:absorbMul)*crumpleMul(b,st,face),spring=full*DAMAGE.yieldAt;
     /* the axle: a side hit reaches the wheel standing proud of the plate (not a flame's, which has no blow in it) */
     if(full>0&&rest>spring){const w=hitOrder(b,face).find(h=>h.slot==="wheels"&&st.parts[h.key]>0),left=w?st.parts[w.key]:0,
-        d=w?Math.min(left,(rest-spring)*DAMAGE.axle*w.exposure):0;
+        d=w?Math.min(left,(rest-spring)*DAMAGE.axle*w.exposure*A.give):0;
       if(d>0){st.parts[w.key]=left-d<=1e-9?0:left-d;rest-=d;out.parts.push({key:w.key,slot:w.slot,dmg:d,left:st.parts[w.key],destroyed:st.parts[w.key]===0,axle:true});}}
     const ab=Math.min(rest,full);rest-=ab;out.absorbed=ab;
-    const d=Math.min(rest+DAMAGE.dent*Math.max(0,ab-spring),st.armour[face]);st.armour[face]-=d;rest=Math.max(0,rest-d);out.plate=d;
+    const d=Math.min(rest+DAMAGE.dent*A.give*Math.max(0,ab-spring),st.armour[face]);st.armour[face]-=d;rest=Math.max(0,rest-d);out.plate=d;
     if(st.armour[face]<=1e-9){st.armour[face]=0;out.plateBroken=rest>0||d>0;}}
   let order=hitOrder(b,face);
   if(bay){const w=b.parts.find(p=>p.key==="weapon");order=order.filter(h=>h.key!=="weapon");if(w&&w.hpJ>0)order.unshift({key:w.key,slot:w.slot});}

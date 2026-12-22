@@ -149,8 +149,22 @@ for (const cls of SIM.CLASS_IDS) {
   const bare = SIM.runBench(B({ armour: Object.assign({}, SIM.DEFAULT_CFG.armour, { back: "none" }) }), "impact").faces.back;
   const steel = SIM.runBench(B({ armour: Object.assign({}, SIM.DEFAULT_CFG.armour, { back: "steel" }) }), "impact").faces.back;
   if (!(bare.failJ < steel.failJ) || bare.plateJ !== 0) fail(`a bare rear should break sooner than a steel one (${bare.failJ} vs ${steel.failJ})`);
-  const d = B({}), e = d.armourMapJ.front.absorbJ, h1 = SIM.hitFace(d, "front", e * 0.9);
-  if (h1.plate || h1.parts.length) fail("a hit the front plate absorbs should do no damage");
+  const d = B({}), e = d.armourMapJ.front.absorbJ, h1 = SIM.hitFace(d, "front", e * SIM.DAMAGE.yieldAt * 0.9), h0 = SIM.hitFace(d, "front", e * 0.9);
+  if (h1.plate || h1.parts.length) fail("a hit the front plate springs back from should do no damage");
+  if (!(h0.plate > 0) || h0.plateBroken || h0.parts.length) fail("a hit the front plate absorbs should dent it and reach nothing behind it");
+  /* bending: a side hit reaches the wheel, the wheel's side pulls, a battered plate absorbs less, and hard plate gives least */
+  {
+    const s1 = SIM.damageState(d), side = d.armourMapJ.left.absorbJ; let hits = 0;
+    while (SIM.damageEffects(d, s1).sides.left.bend < 0.3 && hits++ < 200) SIM.hitFace(d, "left", side, s1);
+    const fx = SIM.damageEffects(d, s1);
+    if (!(fx.pull > 0) || fx.sides.right.bend !== 0 || !(fx.drag > 1)) fail(`hits on the left should bend the left wheels and pull left (pull ${fx.pull}, drag ${fx.drag})`);
+    const fresh = SIM.hitFace(d, "left", side * 2), worn = SIM.hitFace(d, "left", side * 2, Object.assign(SIM.damageState(d), { armour: Object.assign(SIM.damageState(d).armour, { left: d.armourMapJ.left.hpJ * 0.3 }) }));
+    if (!(worn.absorbed < fresh.absorbed)) fail("a crumpled plate should absorb less");
+    const ar = B({ armour: Object.assign({}, SIM.DEFAULT_CFG.armour, { left: "ar500" }) }), al = B({ armour: Object.assign({}, SIM.DEFAULT_CFG.armour, { left: "alu" }) }),
+      dent = (b) => SIM.hitFace(b, "left", b.armourMapJ.left.absorbJ).plate / b.armourMapJ.left.absorbJ;
+    if (!(dent(ar) < dent(al))) fail("AR500 should dent less than aluminium");
+    console.log(`bending: ${hits} hits at the plate's own absorb bend the left wheels to ${fx.sides.left.bend.toFixed(2)}; a plate at 30% absorbs ${(100 * worn.absorbed / fresh.absorbed).toFixed(0)}% of what a new one does`);
+  }
   const st = SIM.damageState(d), big = e + d.armourMapJ.front.hpJ * 0.6; SIM.hitFace(d, "front", big, st); const h2 = SIM.hitFace(d, "front", big, st);
   if (!h2.plateBroken || !h2.parts.length) fail("two big hits should break the front plate and reach the parts behind it");
   if (SIM.runBench(SIM.evalBuild(SIM.TEST_BUILDS.find((t) => t.id === "invert").cfg), "drop").inverted.outcome !== "drives") fail("the invertible box should drive away upside down");

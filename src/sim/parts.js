@@ -81,14 +81,14 @@ const PARTS={
      hpPerG are J per gram of plate: absorb is eaten before any damage, hp is what the plate takes before it is gone.
      deflect: 0..1 chance a glancing hit skids off. thickMm is at beetle scale (x thick in other classes). */
   armour:[
-    {id:"none",  name:"None",              thickMm:0,  density:0,   absorbPerG:0,   hpPerG:0,  deflect:0,   cost:0, hours:0,  unlock:"start"},
-    {id:"hdpe6", name:"HDPE, thin",        thickMm:2.4,density:0.95,absorbPerG:0.60,hpPerG:2.0,deflect:0.05,cost:6, hours:0.5,unlock:"start"},
-    {id:"hdpe10",name:"HDPE, medium",      thickMm:4,  density:0.95,absorbPerG:0.60,hpPerG:2.0,deflect:0.05,cost:9, hours:0.5,unlock:"start"},
-    {id:"hdpe15",name:"HDPE, thick",       thickMm:6,  density:0.95,absorbPerG:0.60,hpPerG:2.0,deflect:0.05,cost:13,hours:0.6,unlock:"start"},
-    {id:"alu",   name:"Aluminium",         thickMm:2,  density:2.70,absorbPerG:0.40,hpPerG:2.5,deflect:0.10,cost:15,hours:1,  unlock:"tool:bandsaw"},
-    {id:"steel", name:"Hardened steel",    thickMm:0.8,density:7.85,absorbPerG:0.25,hpPerG:3.5,deflect:0.25,cost:18,hours:1.2,unlock:"tool:drillpress"},
-    {id:"ar500", name:"AR500",             thickMm:1.2,density:7.85,absorbPerG:0.30,hpPerG:4.0,deflect:0.35,cost:35,hours:1.5,unlock:"tool:welder"},
-    {id:"ti",    name:"Titanium",          thickMm:1.2,density:4.50,absorbPerG:0.50,hpPerG:5.0,deflect:0.30,cost:90,hours:2,  unlock:"rnd:titanium"}
+    {id:"none",  name:"None",              thickMm:0,  density:0,   absorbPerG:0,   hpPerG:0,  deflect:0,give:1,   cost:0, hours:0,  unlock:"start"},
+    {id:"hdpe6", name:"HDPE, thin",        thickMm:2.4,density:0.95,absorbPerG:0.60,hpPerG:2.0,deflect:0.05,give:1,cost:6, hours:0.5,unlock:"start"},
+    {id:"hdpe10",name:"HDPE, medium",      thickMm:4,  density:0.95,absorbPerG:0.60,hpPerG:2.0,deflect:0.05,give:1,cost:9, hours:0.5,unlock:"start"},
+    {id:"hdpe15",name:"HDPE, thick",       thickMm:6,  density:0.95,absorbPerG:0.60,hpPerG:2.0,deflect:0.05,give:1,cost:13,hours:0.6,unlock:"start"},
+    {id:"alu",   name:"Aluminium",         thickMm:2,  density:2.70,absorbPerG:0.40,hpPerG:2.5,deflect:0.10,give:1.4,cost:15,hours:1,  unlock:"tool:bandsaw"},
+    {id:"steel", name:"Hardened steel",    thickMm:0.8,density:7.85,absorbPerG:0.25,hpPerG:3.5,deflect:0.25,give:1,cost:18,hours:1.2,unlock:"tool:drillpress"},
+    {id:"ar500", name:"AR500",             thickMm:1.2,density:7.85,absorbPerG:0.30,hpPerG:4.0,deflect:0.35,give:0.5,cost:35,hours:1.5,unlock:"tool:welder"},
+    {id:"ti",    name:"Titanium",          thickMm:1.2,density:4.50,absorbPerG:0.50,hpPerG:5.0,deflect:0.30,give:0.6,cost:90,hours:2,  unlock:"rnd:titanium"}
   ],
   /* the whole drive: pods (motor + gearbox) x pods, each pod fp cells, sitting against the left or right edge.
      speedMs no-load top speed and forceN stall push (both sides together) at beetle scale; powerW electrical draw flat out;

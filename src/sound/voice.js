@@ -169,6 +169,7 @@ function liveCands(F,e,mm){const out=[],En=(e.E||0)/mm,a=e.a!=null?F.bots[e.a]:n
     case"hit":case"grind":if(e.gl){if(En>=15)C(3,"c:gl");break;}
       if(e.pb&&e.k==="hit")C(6,"c:fail:armour","c:hit");
       else if(En>=40){const wh=(e.x||[]).some(p=>/^wheel/.test(p[0]));C(6,...(wh?["c:hit:wheels"]:(e.f==="left"||e.f==="right")&&D.R()<0.5?["c:hit:side"]:[]),"c:hit");}break;
+    case"clash":if(e.a<e.v&&En>=40)C(6,"c:hit");break;   // weapon on weapon, called once
     case"ram":case"wall":if(En>=30)C(3,e.k==="wall"?"c:ram:wall":"c:ram","c:ram");break;
     case"under":C(4,...(a&&a.mini?["c:mini:under"]:[]),"c:under");break;
     case"lift":C(4,"c:lift");break;

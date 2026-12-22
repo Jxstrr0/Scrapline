@@ -66,8 +66,8 @@ const FIGHT={
                               // at 1 its verticals won 76% of their fights, so this is a balance number, not physics); 0.1.35: whatever the gyro
                               // takes, full lock keeps gyroFloor x the scrub (it can always pivot, slowly)
   selfFlip:{vsp:0.01,drum:0.005,beater:0.006,drisk:0.01},   // a full-power hit can throw a vertical spinner onto its back: this chance x the hit's share of full energy
-  damageShare:0.4,            // a spinner hit's energy that goes into damage ...
-  damageBy:{hsp:1,under:1,drum:1},   // ... x this for these weapons
+  damageShare:0.42,           // a spinner hit's energy that goes into damage ...
+  damageBy:{hsp:0.58,under:0.65,drum:0.8},   // ... x this for these weapons, the ones that gained most when hits began to bend things (balance, not physics)
   throwShare:0.15,            // ... and into throwing the target ...
   throwLen:0.8,               // ... the lift of it x len^this above a beetle (0.1.56): the same tip speed in every class lifted every target the
                               // same 0.37 m, a third of a heavyweight's length; now about one body length in every class above a beetle (x 3 in
@@ -84,7 +84,7 @@ const FIGHT={
      which is what winning a clash is worth. flat: a vertical disc or drum catches a flat disc by its edge, which costs the
      flat one this x the speed and the wear, and the vertical one 1 / this. roundP: an all-round weapon is mostly smooth
      rim between its teeth, so it meets another weapon tooth to tooth this often; otherwise both land ordinary hits */
-  clash:{minSpin:0.5,exch:0.35,jitter:0.2,maxLoss:0.8,kick:0.12,side:0.5,wear:0.025,flat:1.4,roundP:0.35},
+  clash:{minSpin:0.5,exch:0.35,jitter:0.2,maxLoss:0.8,kick:0.12,side:0.5,wear:0.025,flat:2,roundP:0.35},
   flipDmg:0.15,               // a flipper's arm hit: this x launchJ x bite in damage
   flipFwd:1,                  // m/s forward a flipped bot carries (x sqrt len)
   flipThrow:{ant:1.6,beetle:1.8,hobby:1.8},   // 0.1.17.5: a flipper's own flip throws this much further again (m/s, x sqrt len), in the
@@ -99,7 +99,7 @@ const FIGHT={
   liftGrip:0.1,               // a bot held up on a lifter or in a crusher keeps this share of grip
   tipS:0.8, tipM:0.05, tipP:0.75,   // a lifter that holds a bot this long and lifts this high (m, x len) tips it over this often
   crushS:1, crushOpenS:0.6, crushAbsorb:0.5,   // a crusher's bite, opening again, and the share of absorb its point leaves
-  hammerShare:0.9,            // share of a hammer blow that goes into damage
+  hammerShare:1.05,           // share of a hammer blow that goes into damage
   /* 0.1.64, the piston spear: share of a stab's energy that goes into damage, the share of the face's absorb its point
      leaves (like the crusher's), the share that shoves the bot away along the spear, the attacker's kick back (x that
      shove), and how much the chance of glancing off a sloped front grows (x the slope) */

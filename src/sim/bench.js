@@ -122,7 +122,7 @@ function benchImpact(x){const b=asBuild(x),M=classMult(b.cls),faces={};let weake
     for(let E=BENCH.impactStartJ*M.mass;E<=BENCH.impactMaxJ*M.mass;E*=BENCH.impactStep){const h=hitFace(b,f,E);
       steps.push([E,A.hpJ>0?h.plate/A.hpJ:1,h.parts.length?Math.min(1,h.parts[0].dmg/Math.max(b.parts.find(p=>p.key===h.parts[0].key).hpJ,1e-9)):0]);
       if(plateJ==null&&h.plateBroken)plateJ=E;
-      if(firstJ==null&&h.parts.length)firstJ=E;
+      if(firstJ==null&&h.parts.some(p=>!p.axle))firstJ=E;   // past the plate: a bent axle behind a sound one is not it
       const dead=h.parts.find(p=>p.destroyed);
       if(dead){failJ=E;fail=dead.key;chain=h.parts.map(p=>({key:p.key,name:benchPartName(b,p.key),dmg:p.dmg,destroyed:p.destroyed}));break;}}
     faces[f]={armour:A.name,absorbJ:A.absorbJ,hpJ:A.hpJ,plateJ,firstJ,failJ,failKey:fail,failName:fail?benchPartName(b,fail):null,chain,steps};

@@ -96,7 +96,7 @@ function fxEvents(list){if(!AR.F||!AR.g)return;const F=AR.F,U=AR.U,mm=Math.max(F
   for(const e of list){
     if(e.k==="part"){fxChunk(e.v,e.key);continue;}
     if(e.k==="finish"){const B=AR.bots[e.v];if(B)fxSpark(B.o.x*U,0.3,-B.o.y*U,V.run.fxLow?6:40,4);AR.cam.shake=Math.min(0.45,AR.cam.shake+0.3);crowdCheer(80);continue;}   // a knockout or the pit (app/feel.js)
-    const En=(e.E||0)/mm,x=e.x*U,z=-e.y*U,big=e.k==="hit"||e.k==="flip"||e.k==="haz";
+    const En=(e.E||0)/mm,x=e.x*U,z=-e.y*U,big=e.k==="hit"||e.k==="clash"||e.k==="flip"||e.k==="haz";
     if(e.k==="land"&&En<4)continue;
     let n=Math.min(big?40:14,Math.round((big?4:1)+En*(big?0.35:0.12)));if(V.run.fxLow)n=Math.min(6,Math.ceil(n/4));const d=fxDir(e);if(e.v!=null)FX.hit[e.v]=d;   // a part this hit tears off goes the same way (fxChunk)
     if(n>0)fxSpark(x,big?0.25:0.08,z,n,1.5+Math.min(5,Math.sqrt(En)*0.5),d);
