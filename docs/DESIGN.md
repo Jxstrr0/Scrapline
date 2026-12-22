@@ -174,7 +174,7 @@ This file describes the game as it actually is on `main`. It grows as plan PRs l
   - Each thumb follows its own pointer, so two never fight.
   - The weapon button switches a spinner on and off, fires a flipper or hammer, and lifts while held.
 - **Assists** (`ASSISTS` in state.js; Settings → Driving assists): you drive as a rookie, which means auto-straighten, turn damping, and a disc that only spins up when they're near. Drivers (PR 8) will shrink these.
-- **Hit feedback** (`vis/fx.js`): sparks scaled by the hit (Lite 90 at most, Full and Ultra 260, bloomed on Ultra), a destroyed part or broken plate flying off, smoke from a smoking battery, camera shake. Sound (`sound/synth.js`): clangs scaled by the hit, a whine following each disc, a drive hum (Settings → Sound). The phone buzzes for hits on or by you, harder for bigger ones.
+- **Hit feedback** (`vis/fx.js`): sparks scaled by the hit (Lite 90 at most, Full and Ultra 260, bloomed on Ultra), drawn as streaks that stream the way the weapon throws, a destroyed part or broken plate that flies off, lies on the floor until the round ends, gets shoved about by the bots and falls in the open pit, smoke from a smoking battery, camera shake. Sound (`sound/synth.js`): clangs scaled by the hit, a whine following each disc, a drive hum (Settings → Sound). The phone buzzes for hits on or by you, harder for bigger ones.
 - **Sparring:** any opponent in the class, any arena, one on one or a four-bot rumble, driven by you or by the AI in any style (the speed choice is for AI fights). No stakes and no repair bill. The results card has the outcome, the judges, every bot's state and the log.
 - **Saves:** `SAVE_V` 4 adds `settings.controls`, `leftHanded` and `assists`.
 

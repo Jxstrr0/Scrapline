@@ -2383,8 +2383,8 @@ function newFight(opts){opts=opts||{};const seed=(opts.seed>>>0)||1,specs=(opts.
 /* ---- the log ---- */
 const r2=v=>Math.round(v*100)/100;
 /* where things happened, for a view to flash (newFight({fx:true}) only; the view drains it; never in the log) */
-/* the vis's events (only with fx on); a hit or hazard carries what it damaged from damageBot (F.fxHit): keys, the parts it hurt, and d, the share of the bot's health it took */
-function fxPush(F,e){if(!F.fxq)return;const h=F.fxHit;F.fxHit=null;if(h&&e.v===h.v){e.keys=h.keys;e.d=h.d;}F.fxq.push(e);if(F.fxq.length>64)F.fxq.shift();}
+/* the vis's events (only with fx on); a hit or hazard carries what it damaged from damageBot (F.fxHit): keys, the parts it hurt, d, the share of the bot's health it took, and a, the bot that did it (none: -1) */
+function fxPush(F,e){if(!F.fxq)return;const h=F.fxHit;F.fxHit=null;if(h&&e.v===h.v){e.keys=h.keys;e.d=h.d;e.a=h.a;}F.fxq.push(e);if(F.fxq.length>64)F.fxq.shift();}
 /* failure flags carried in from an earlier round (a best of three): a bent disc, a smoking battery, a failsafe cell
    keeping a dead battery going, a dead speed-controller side. Only the ones set, or null */
 function carryFlags(f){if(!f||typeof f!=="object")return null;const o={};if(f.bent)o.bent=true;if(f.smoke)o.smoke=true;if(f.cell)o.cell=true;
@@ -2436,7 +2436,7 @@ function damageBot(F,o,face,E,kind,att,opts){opts=opts||{};F.fxHit=null;if(E<=0|
     logIt(F,{k:"fail",v:o.i,what:"esc",side:o.flags.esc});}
   o.fx=damageEffects(o.b,st,o.flags);
   if(s0>=0){const keys=res.parts.filter(p=>p.dmg>0).map(p=>p.key);if(res.plate>0&&FACES.includes(face))keys.push("armour_"+face);if(res.through>0)keys.push("chassis");
-    F.fxHit={v:o.i,keys,d:damageShare(o.b,st)-s0};}
+    F.fxHit={v:o.i,a:att,keys,d:damageShare(o.b,st)-s0};}
   const e=logHit(F,kind,kind==="land"?-1:att,o.i,kind==="land"?(opts.inverted?"top":"under"):face,opts.logE!=null?opts.logE:E,res,bay);
   if(kind==="land")e.inv=opts.inverted?1:0;if(!e.x)delete e.x;if(opts.gl)e.gl=1;if(!e.p)delete e.p;if(opts.tag)Object.assign(e,opts.tag);
   let broke=0;for(const p of res.parts)if(p.destroyed){broke++;logIt(F,{k:"fail",v:o.i,what:"part",key:p.key});}
@@ -4383,7 +4383,7 @@ function makeMats(tier){
     hazOn:new THREE.MeshBasicMaterial({color:C(0xe2a93b)}),
     crowd:new THREE.MeshBasicMaterial({color:0xffffff}),
     blur:new THREE.MeshBasicMaterial({color:C(0xc9ced4),transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}),
-    spark:new THREE.PointsMaterial({color:C(0xffd59a),size:lite?3:4,sizeAttenuation:false,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}),
+    spark:new THREE.MeshBasicMaterial({color:C(0xffe2b4),vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false}),
     smoke:new THREE.MeshBasicMaterial({color:C(0x8a8a86),transparent:true,opacity:.35,depthWrite:false}),
     team:BOT_TEAM.map(h=>lite?matte(h,.5):surfMat(S.paint,C(h),0,true))
   };
@@ -6466,7 +6466,7 @@ function hazLit(m,on){m.color.copy(on?V.mats.hazOn.color:V.mats.haz.color);if(m.
    it at the new F. Only when the arena and the bots are the same; otherwise false and the caller builds afresh. */
 function arenaRebind(F){if(!AR.F||!AR.g||AR.F.seed!==F.seed||AR.F.arena.id!==F.arena.id||AR.F.bots.length!==F.bots.length)return false;
   AR.F=F;AR.pitOpenAt=null;AR.bots.forEach((B,i)=>{const o=F.bots[i];B.o=o;B.fall=0;B.inv=o.inverted?1:0;B.shots=o.wp.shots;B.flipT=-9;B.kshots=o.kick?o.kick.shots:0;B.kickT=-9;B.mesh.visible=true;wearClear(B);});
-  for(const c of FX.chunks){c.m.parent&&c.m.parent.remove(c.m);c.m.material.dispose();}FX.chunks=[];
+  fxWreckClear();
   for(const n of FX.nums)fxNumDrop(n);FX.nums=[];markClear();return true;}
 /* each frame: put the bots where the sim says, animate weapons, hazards and the pit, move the camera */
 function arenaTick(dt,now){const F=AR.F;if(!F||!AR.g)return;const U=AR.U;crowdTick(dt);
@@ -6538,9 +6538,15 @@ function arenaPick(px,py){if(!AR.F||!V.w)return null;const v=new THREE.Vector3(p
 /* ---- vis/fx.js: hit feedback in the arena. The app passes the sim's fx events in (SCRAP_VIS.fx([...]), from F.fxq) plus
    a "part" event when a part is destroyed; energies are divided by the class's mass multiplier, so a beetle and a
    heavyweight hit of the same weight look alike.
-     sparks   one pool of points (Lite 90, Full and Ultra 260); a hit throws 4 + energy-scaled sparks, white-hot to amber,
-              falling under gravity. On Ultra they are bright enough for the bloom to catch.
-     parts    a destroyed part's mesh is copied and flung off, spinning, then fades (at most 6 in the air)
+     sparks   one pool (Lite 90, Full and Ultra 260) drawn as streaks, one mesh and one draw call: each spark is a thin kite
+              of two triangles from where it is back along the way it came, turned to the camera. A hit throws 4 + energy-scaled
+              sparks, white-hot, cooling to red, falling and bouncing. They stream the way the weapon throws (fxDir, 0.1.80):
+              off a flat disc along its rim, up and forward off a vertical one, back off a saw or a spear; a hit with no weapon
+              behind it (a ram, a wall, a hammer) scatters them. On Ultra they are bright enough for the bloom to catch.
+     parts    (0.1.80) a destroyed part comes off whole, thrown the way of the hit, bounces off the floor and the walls,
+              lies down flat and stays there until the round ends. Bots shove it along and the open pit swallows it. It is
+              the bot's own pieces moved to the floor, so it costs no more to draw than before it broke (WRECK.max: the most
+              pieces lying about, oldest out first). Reduced motion: it drops beside the bot. A replay seek clears them
      smoke    a bot whose battery smokes trails grey puffs (Lite: fewer, larger)
      finish   {k:"finish", v}: a fight just ended with v out: a shower of sparks, a shake and the crowd up
      shake    the camera shakes in proportion to the hit (none under reduced motion: arena.js)
@@ -6552,23 +6558,21 @@ function arenaPick(px,py){if(!AR.F||!V.w)return null;const v=new THREE.Vector3(p
               small painted texture (four marks in it); when the pool is full the oldest mark is drawn over (Lite 12
               marks and a smaller texture, Full 32, Ultra 48). They stay for the round; a replay that starts over
               clears them.
-   Settings → Effects: Reduced (V.run.fxLow): a quarter of the sparks, no flying parts, at most three puffs of smoke
+   Settings → Effects: Reduced (V.run.fxLow): a quarter of the sparks, no torn-off parts, at most three puffs of smoke
    (the numbers stay: they are information, not decoration).
    Particles use no Math.random either: a small seeded generator, so a replay looks the same. ---- */
-const FX={pts:null,n:0,pos:null,vel:null,life:null,chunks:[],puffs:[],nums:[],seed:12345,smokeT:0};
+const FX={mesh:null,n:0,pos:null,vel:null,life:null,max:null,wait:null,heat:null,live:0,hit:{},chunks:[],puffs:[],nums:[],seed:12345,smokeT:0};
 const fxR=()=>(FX.seed=(FX.seed*16807)%2147483647)/2147483647;
 function fxInit(){fxClear();const lite=V.tier==="lite",n=FX.n=lite?90:260;
-  FX.pos=new Float32Array(n*3);FX.vel=new Float32Array(n*3);FX.life=new Float32Array(n);
-  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(FX.pos,3));
-  const col=new Float32Array(n*3);g.setAttribute("color",new THREE.BufferAttribute(col,3));
-  const m=V.mats.spark.clone();m.vertexColors=true;m.userData={};
-  FX.pts=new THREE.Points(g,m);FX.pts.frustumCulled=false;FX.pts.userData.own=true;FX.pts.renderOrder=3;
-  for(let i=0;i<n;i++)FX.pos[i*3+1]=-99;
-  if(AR.g)AR.g.add(FX.pts);markInit();}
-function fxClear(){for(const c of FX.chunks){if(c.m.parent)c.m.parent.remove(c.m);c.m.material.dispose();}for(const p of FX.puffs){p.m.parent&&p.m.parent.remove(p.m);p.m.geometry.dispose();}
+  FX.pos=new Float32Array(n*3);FX.vel=new Float32Array(n*3);for(const k of ["life","max","wait","heat"])FX[k]=new Float32Array(n);FX.live=0;FX.hit={};
+  const g=new THREE.BufferGeometry(),idx=[];for(const k of ["position","color"])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(n*12),3).setUsage(THREE.DynamicDrawUsage));
+  for(let i=0;i<n;i++)idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3);g.setIndex(idx);   // tail, one side, tip, the other side
+  FX.mesh=new THREE.Mesh(g,V.mats.spark.clone());if(V.tier==="ultra")FX.mesh.material.color.multiplyScalar(SPARK.glow);FX.mesh.frustumCulled=false;FX.mesh.visible=false;FX.mesh.userData.own=true;FX.mesh.renderOrder=3;
+  if(AR.g)AR.g.add(FX.mesh);markInit();}
+function fxClear(){fxWreckClear();for(const p of FX.puffs){p.m.parent&&p.m.parent.remove(p.m);p.m.geometry.dispose();}
   for(const n of FX.nums)fxNumDrop(n);
   MARKS.mesh=null;   // its geometry, material and texture go with the arena (arenaClear)
-  FX.chunks=[];FX.puffs=[];FX.nums=[];if(FX.pts){FX.pts.geometry.dispose();FX.pts.material.dispose();if(FX.pts.parent)FX.pts.parent.remove(FX.pts);FX.pts=null;}}
+  FX.puffs=[];FX.nums=[];if(FX.mesh){FX.mesh.geometry.dispose();FX.mesh.material.dispose();if(FX.mesh.parent)FX.mesh.parent.remove(FX.mesh);FX.mesh=null;}}
 /* ---- marks on the floor ---- */
 const MARKS={n:0,i:0,mesh:null,pos:null,uv:null,minE:6};
 /* the four marks, two by two: scorch, gouge / scuff, chips. Dark with a few pale flecks; drawn once, from a fixed seed */
@@ -6598,12 +6602,32 @@ function fxMark(x,z,s,kind,a){const M=MARKS,F=AR.F;if(!M.mesh||!F)return;const U
   const C=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let k=0;k<4;k++){const dx=C[k][0],dz=C[k][1];P[i*12+k*3]=x+dx*c-dz*sn;P[i*12+k*3+1]=y;P[i*12+k*3+2]=z+dx*sn+dz*c;
     T[i*8+k*2]=u0+(dx>0?0.5-e:e);T[i*8+k*2+1]=v0+(dz<0?0.5-e:e);}
   M.mesh.geometry.attributes.position.needsUpdate=true;M.mesh.geometry.attributes.uv.needsUpdate=true;}
+/* ---- sparks ---- */
+/* width: CSS px across; trail: seconds of flight a streak shows; stream: seconds a directed hit keeps throwing them;
+   cone: how far they stray from the way they are thrown; stray: the share that goes anywhere; glow: how much brighter on
+   Ultra, which adds light up before it is encoded for the screen: the same colour came out flat orange there */
+const SPARK={glow:4,width:{lite:2.4,full:2.6,ultra:2.6},trail:0.05,stream:0.12,cone:0.32,stray:0.2};
 let fxNext=0;
-function fxSpark(x,y,z,n,speed){if(!FX.pts)return;const col=FX.pts.geometry.attributes.color.array;
-  for(let k=0;k<n;k++){const i=fxNext;fxNext=(fxNext+1)%FX.n;const a=fxR()*Math.PI*2,up=0.3+fxR()*0.9,s=speed*(0.4+fxR());
-    FX.pos[i*3]=x;FX.pos[i*3+1]=y;FX.pos[i*3+2]=z;FX.vel[i*3]=Math.cos(a)*s;FX.vel[i*3+1]=up*s;FX.vel[i*3+2]=Math.sin(a)*s;FX.life[i]=0.25+fxR()*0.45;
-    const hot=fxR();col[i*3]=1;col[i*3+1]=0.65+0.35*hot;col[i*3+2]=0.25+0.6*hot*hot;}
-  FX.pts.geometry.attributes.color.needsUpdate=true;}
+/* n sparks from a point at about this speed; d: the way they are thrown ([x, y, z], scene axes, length 1), or none to scatter */
+function fxSpark(x,y,z,n,speed,d){if(!FX.mesh)return;
+  for(let k=0;k<n;k++){const i=fxNext,j=i*3;fxNext=(fxNext+1)%FX.n;const a=fxR()*Math.PI*2,up=0.3+fxR()*0.9,s=speed*(0.4+fxR());let vx=Math.cos(a)*s,vy=up*s,vz=Math.sin(a)*s;
+    if(d&&fxR()>SPARK.stray){const q=speed*(0.9+fxR()*1.1),c=SPARK.cone*Math.sqrt(fxR()),h=(fxR()*2-1)*SPARK.cone;vx=(d[0]+Math.cos(a)*c)*q;vy=(d[1]+h)*q;vz=(d[2]+Math.sin(a)*c)*q;}
+    FX.pos[j]=x;FX.pos[j+1]=y;FX.pos[j+2]=z;FX.vel[j]=vx;FX.vel[j+1]=vy;FX.vel[j+2]=vz;
+    FX.life[i]=FX.max[i]=0.25+fxR()*0.45;FX.wait[i]=d?Math.pow(fxR(),2)*SPARK.stream:0;FX.heat[i]=fxR();}
+  FX.live=1;}
+/* the way a hit's sparks go, from the weapon behind it (e.a, the bot that landed it): a spinner's go the
+   way the sim throws the other bot. null when nothing throws them one way */
+function fxDir(e){const B=e.a>=0&&(e.k==="hit"||e.k==="flip"||e.k==="kick")?AR.bots[e.a]:null;if(!B)return null;
+  const o=B.o,W=o.b.weapon,Z=o.zone,c=Math.cos(o.h),s=Math.sin(o.h),spin=B.mesh.userData.spin;let fx=c,fy=s,up;
+  if(e.k==="kick"){fx=-c;fy=-s;up=1.4;}
+  else if(e.k==="flip")up=1.4;
+  else if(W.type==="spear"||W.type==="saw"){fx=-c;fy=-s;up=0.5;}   // back along the ram, or off the saw's underside
+  else if(W.type!=="spinner")return null;
+  else if(Z&&Z.circle||spin&&spin.userData.axis==="y"){let rx=c,ry=s;   // flat: along the rim, anticlockwise from above
+    if(Z&&Z.circle){rx=e.x-o.x-(Z.x*s+Z.y*c);ry=e.y-o.y-(Z.y*s-Z.x*c);const l=Math.hypot(rx,ry)||1;rx/=l;ry/=l;}
+    fx=0.35*rx-ry;fy=0.35*ry+rx;up=0.3;}
+  else{fx*=0.75;fy*=0.75;up=1;}   // on its side: up the front
+  const l=Math.hypot(fx,fy,up);return[fx/l,up/l,-fy/l];}
 /* events in sim coordinates: {k, x, y, E, v}; part: {k:"part", v, key} */
 function fxEvents(list){if(!AR.F||!AR.g)return;const F=AR.F,U=AR.U,mm=Math.max(F.M.mass,1e-6);
   for(const e of list){
@@ -6611,7 +6635,8 @@ function fxEvents(list){if(!AR.F||!AR.g)return;const F=AR.F,U=AR.U,mm=Math.max(F
     if(e.k==="finish"){const B=AR.bots[e.v];if(B)fxSpark(B.o.x*U,0.3,-B.o.y*U,V.run.fxLow?6:40,4);AR.cam.shake=Math.min(0.45,AR.cam.shake+0.3);crowdCheer(80);continue;}   // a knockout or the pit (app/feel.js)
     const En=(e.E||0)/mm,x=e.x*U,z=-e.y*U,big=e.k==="hit"||e.k==="flip"||e.k==="haz";
     if(e.k==="land"&&En<4)continue;
-    let n=Math.min(big?40:14,Math.round((big?4:1)+En*(big?0.35:0.12)));if(V.run.fxLow)n=Math.min(6,Math.ceil(n/4));if(n>0)fxSpark(x,big?0.25:0.08,z,n,1.5+Math.min(5,Math.sqrt(En)*0.5));
+    let n=Math.min(big?40:14,Math.round((big?4:1)+En*(big?0.35:0.12)));if(V.run.fxLow)n=Math.min(6,Math.ceil(n/4));const d=fxDir(e);if(e.v!=null)FX.hit[e.v]=d;   // a part this hit tears off goes the same way (fxChunk)
+    if(n>0)fxSpark(x,big?0.25:0.08,z,n,1.5+Math.min(5,Math.sqrt(En)*0.5),d);
     AR.cam.shake=Math.min(0.45,AR.cam.shake+Math.min(0.3,En*(big?0.004:0.0015)));
     if(big&&En>=20)crowdCheer(En);   // the crowd gets up for a big one (vis/crowd.js)
     if(En>=MARKS.minE&&(big||e.k==="land")){const sz=Math.min(1.5,0.4+Math.sqrt(En)*0.08);   // what it leaves on the floor
@@ -6638,23 +6663,65 @@ function fxNumDrop(n){n.sp.parent&&n.sp.parent.remove(n.sp);n.sp.material.map.di
 function fxNumPlace(n){const B=n.B,U=AR.U,o=B.o,tH=Math.tan(V.cam.fov*Math.PI/360),s=(V.tier==="lite"?22:24)/(V.h||1)*2*tH;
   if(B.tag)n.sp.position.copy(B.tag.position);else n.sp.position.set(o.x*U,((o.z||0)+(B.mesh.userData.H||0.05)*1.3)*U+0.3,-o.y*U);
   n.sp.scale.set(s*n.sp.userData.asp,s,1);n.sp.center.y=-1.1-(V.run.reduce?0:n.t*1.6);n.sp.material.opacity=n.t<0.6?1:Math.max(0,1-(n.t-0.6)/0.4);}
-/* a destroyed part flies off: a copy of its mesh in a world-space chunk */
+/* ---- wreckage ---- */
+/* max: the most meshes lying about (a wheel is two on Lite, three on Full); char: how much a torn-off part darkens */
+const WRECK={max:{lite:16,full:40,ultra:40},char:0.7,g:-9};
+const WK={q:new THREE.Quaternion(),id:new THREE.Quaternion(),v:new THREE.Vector3(),w:new THREE.Vector3(),m:new THREE.Matrix4(),b:new THREE.Box3()};
+function fxWreckDrop(c){if(c.m.parent)c.m.parent.remove(c.m);for(const p of c.m.children)p.material.dispose();}
+function fxWreckClear(){for(const c of FX.chunks)fxWreckDrop(c);FX.chunks=[];}
+/* a destroyed part comes off: copies of its meshes in a group whose origin is their middle, thrown the way of the hit */
 function fxChunk(i,key){const B=AR.bots[i];if(!B||V.run.fxLow)return;const ms=(B.mesh.userData.parts||{})[key];if(!ms||!ms.length)return;
-  if(FX.chunks.length>=6){const c=FX.chunks.shift();c.m.parent&&c.m.parent.remove(c.m);c.m.material.dispose();}
-  const src=ms[0],m=src.clone();m.material=src.material.clone();m.material.transparent=true;m.userData={own:true};
-  B.mesh.updateMatrixWorld(true);src.matrixWorld.decompose(m.position,m.quaternion,m.scale);   // its world size: a Blender shell is stretched to the bot
-  AR.g.add(m);const a=fxR()*Math.PI*2;FX.chunks.push({m,v:[Math.cos(a)*2.5,3+fxR()*2,Math.sin(a)*2.5],w:[fxR()*12-6,fxR()*12-6,fxR()*12-6],t:0});
-  fxSpark(m.position.x,m.position.y,m.position.z,12,3);}
-function fxTick(dt){if(!FX.pts&&!FX.chunks.length&&!FX.nums.length)return;const g=-9;
-  if(FX.pts){for(let i=0;i<FX.n;i++){if(FX.life[i]<=0)continue;FX.life[i]-=dt;const j=i*3;
-      FX.vel[j+1]+=g*dt;FX.pos[j]+=FX.vel[j]*dt;FX.pos[j+1]+=FX.vel[j+1]*dt;FX.pos[j+2]+=FX.vel[j+2]*dt;
-      if(FX.pos[j+1]<0.01){FX.pos[j+1]=0.01;FX.vel[j+1]*=-0.3;FX.vel[j]*=0.6;FX.vel[j+2]*=0.6;}
-      if(FX.life[i]<=0)FX.pos[j+1]=-99;}
-    FX.pts.geometry.attributes.position.needsUpdate=true;}
-  for(const c of FX.chunks){c.t+=dt;c.v[1]+=g*dt;c.m.position.x+=c.v[0]*dt;c.m.position.y+=c.v[1]*dt;c.m.position.z+=c.v[2]*dt;
-    if(c.m.position.y<0.05){c.m.position.y=0.05;c.v[1]*=-0.35;c.v[0]*=0.6;c.v[2]*=0.6;c.w=c.w.map(x=>x*0.6);}
-    c.m.rotation.x+=c.w[0]*dt;c.m.rotation.y+=c.w[1]*dt;c.m.rotation.z+=c.w[2]*dt;if(c.t>2)c.m.material.opacity=Math.max(0,1-(c.t-2));}
-  FX.chunks=FX.chunks.filter(c=>{if(c.t>3){c.m.parent&&c.m.parent.remove(c.m);c.m.material.dispose();return false;}return true;});
+  B.mesh.updateMatrixWorld(true);const m=new THREE.Group(),q=B.mesh.quaternion,box=new THREE.Box3(),inv=new THREE.Matrix4().makeRotationFromQuaternion(q).invert();
+  for(const src of ms){const p=src.clone(false);p.material=src.material.clone();if(src.userData.base)p.material.color.copy(src.userData.base).multiplyScalar(WRECK.char);
+    p.userData={own:true};p.visible=true;p.matrixAutoUpdate=false;p.matrix.multiplyMatrices(inv,src.matrixWorld);m.add(p);   // in the bot's axes, so a plate's thin side is one of the box's
+    if(!p.geometry.boundingBox)p.geometry.computeBoundingBox();box.union(WK.b.copy(p.geometry.boundingBox).applyMatrix4(p.matrix));}
+  const mid=box.getCenter(new THREE.Vector3()),h=box.getSize(new THREE.Vector3()).multiplyScalar(0.5).toArray();
+  for(const p of m.children){p.matrix.elements[12]-=mid.x;p.matrix.elements[13]-=mid.y;p.matrix.elements[14]-=mid.z;}
+  m.quaternion.copy(q);m.position.copy(mid).applyQuaternion(q);AR.g.add(m);
+  let n=m.children.length;for(const c of FX.chunks)n+=c.m.children.length;while(FX.chunks.length&&n>WRECK.max[V.tier]){const c=FX.chunks.shift();n-=c.m.children.length;fxWreckDrop(c);}
+  const a=fxR()*Math.PI*2,d=FX.hit[i],k=V.run.reduce?0.25:1,r=()=>(fxR()*12-6)*k;
+  FX.chunks.push({m,h,thin:h.indexOf(Math.min(...h)),v:[((d?d[0]*2.6:0)+Math.cos(a)*(d?1:2.5))*k,(3+fxR()*2)*k,((d?d[2]*2.6:0)+Math.sin(a)*(d?1:2.5))*k],w:[r(),r(),r()],down:false,still:false,lift:0.012+(FX.chunks.length%5)*0.004});
+  fxSpark(m.position.x,m.position.y,m.position.z,12,3,d);}
+/* how far a piece reaches from its middle along a world axis (0 x, 1 y, 2 z), as it is turned now */
+function wreckReach(c,ax){const e=WK.m.elements;return c.h[0]*Math.abs(e[ax])+c.h[1]*Math.abs(e[4+ax])+c.h[2]*Math.abs(e[8+ax]);}
+/* a bot on the floor shoves what lies in its way out through its nearest side */
+function wreckShove(c,dt){const p=c.m.position,U=AR.U;
+  for(const B of AR.bots){const o=B.o,u=B.mesh.userData;if(o.out||o.air||(o.z||0)*U>0.3)continue;const co=Math.cos(o.h),si=Math.sin(o.h),dx=p.x-o.x*U,dy=-p.z-o.y*U,f=dx*co+dy*si,s=dx*si-dy*co;
+    const r=Math.min(c.h[(c.thin+1)%3],c.h[(c.thin+2)%3])*0.7,pf=(u.L||0.3)*U/2+r-Math.abs(f),ps=(u.W||0.3)*U/2+r-Math.abs(s);if(pf<=0||ps<=0)continue;
+    const front=pf<ps,g=front?(f<0?-1:1):(s<0?-1:1),nx=front?co*g:si*g,ny=front?si*g:-co*g,sp=Math.min(6,Math.min(pf,ps)*12);
+    c.still=false;p.x+=nx*sp*dt;p.z-=ny*sp*dt;const vn=Math.max(0,o.vx*nx+o.vy*ny)*U;c.v[0]=nx*vn;c.v[2]=-ny*vn;}}
+function wreckTick(c,dt){const p=c.m.position,q=c.m.quaternion,v=c.v,w=c.w,A=AR.F.arena,U=AR.U,H=A.half*U;
+  if(c.down&&!c.sunk){wreckShove(c,dt);
+    if(A.pit&&AR.F.t>=A.pit.openS){const r=A.pit.rect;if(p.x>r[0]*U&&p.x<r[2]*U&&-p.z>r[1]*U&&-p.z<r[3]*U){c.sunk=true;c.down=c.still=false;}}}
+  if(c.still)return;
+  p.x+=v[0]*dt;p.z+=v[2]*dt;
+  if(c.down){   // sliding to a stop while it lies down on its broadest side
+    const f=Math.exp(-6*dt);v[0]*=f;v[2]*=f;
+    const t=WK.v.set(c.thin===0?1:0,c.thin===1?1:0,c.thin===2?1:0).applyQuaternion(q),s=t.y<0?-1:1,left=1-t.y*s;
+    q.premultiply(WK.q.setFromUnitVectors(t,WK.w.set(0,s,0)).slerp(WK.id,Math.exp(-9*dt))).normalize();
+    if(left<1e-5&&v[0]*v[0]+v[2]*v[2]<1e-3)c.still=true;}
+  else{v[1]+=WRECK.g*dt;p.y+=v[1]*dt;const l=Math.hypot(w[0],w[1],w[2]);if(l>1e-6)q.premultiply(WK.q.setFromAxisAngle(WK.v.set(w[0]/l,w[1]/l,w[2]/l),l*dt)).normalize();}
+  WK.m.makeRotationFromQuaternion(q);if(c.sunk){if(p.y<-4)c.gone=true;return;}
+  const lo=wreckReach(c,1)+c.lift;
+  if(c.down)p.y=lo;else if(p.y<lo){p.y=lo;if(v[1]>-1.4){c.down=true;v[1]=0;}else{v[1]*=-0.35;v[0]*=0.6;v[2]*=0.6;for(let i=0;i<3;i++)w[i]*=0.6;}}
+  for(const i of [0,2]){const k=i?"z":"x",m=Math.max(0,H-wreckReach(c,i));if(Math.abs(p[k])>m){p[k]=p[k]<0?-m:m;v[i]*=-0.4;}}}
+/* the streaks: move every live spark, then lay its kite from its head back along its flight, side on to the camera. It is
+   white-hot when thrown and cools to a dull red; the tail is dark, which with additive blending is clear */
+function sparkTick(dt){const g=FX.mesh.geometry,P=g.attributes.position.array,C=g.attributes.color.array,cam=V.cam.position,px=2*Math.tan(V.cam.fov*Math.PI/360)/(V.h||1)*SPARK.width[V.tier]/2;let live=0;
+  for(let i=0;i<FX.n;i++){const j=i*3,k=i*12;if(FX.life[i]<=0)continue;
+    if(FX.wait[i]>0){FX.wait[i]-=dt;live++;for(let c=0;c<12;c+=3){P[k+c]=FX.pos[j];P[k+c+1]=-99;P[k+c+2]=FX.pos[j+2];}continue;}
+    FX.life[i]-=dt;if(FX.life[i]<=0){P.fill(0,k,k+12);continue;}live++;
+    FX.vel[j+1]-=9*dt;FX.pos[j]+=FX.vel[j]*dt;FX.pos[j+1]+=FX.vel[j+1]*dt;FX.pos[j+2]+=FX.vel[j+2]*dt;
+    if(FX.pos[j+1]<0.01){FX.pos[j+1]=0.01;FX.vel[j+1]*=-0.3;FX.vel[j]*=0.6;FX.vel[j+2]*=0.6;}
+    const x=FX.pos[j],y=FX.pos[j+1],z=FX.pos[j+2],vx=FX.vel[j],vy=FX.vel[j+1],vz=FX.vel[j+2],sp=Math.hypot(vx,vy,vz)||1,cx=cam.x-x,cy=cam.y-y,cz=cam.z-z,w=px*Math.hypot(cx,cy,cz);
+    let sx=vy*cz-vz*cy,sy=vz*cx-vx*cz,sz=vx*cy-vy*cx;const sl=Math.hypot(sx,sy,sz)||1;sx*=w/sl;sy*=w/sl;sz*=w/sl;
+    const L=Math.max(3*w,Math.min(sp*SPARK.trail,sp*(FX.max[i]-FX.life[i])))/sp,tx=vx*L,ty=vy*L,tz=vz*L,f=0.25,e=w/sp;   // never longer than it has flown; the kite is widest a quarter of the way back
+    P[k]=x-tx;P[k+1]=Math.max(0.01,y-ty);P[k+2]=z-tz;P[k+3]=x-tx*f+sx;P[k+4]=y-ty*f+sy;P[k+5]=z-tz*f+sz;P[k+6]=x+vx*e;P[k+7]=y+vy*e;P[k+8]=z+vz*e;P[k+9]=x-tx*f-sx;P[k+10]=y-ty*f-sy;P[k+11]=z-tz*f-sz;
+    const t=FX.life[i]/FX.max[i],h=t*(0.6+0.4*FX.heat[i]),r=Math.min(1,0.25+1.5*t),gr=r*(0.18+0.8*h),b=r*(0.03+0.8*h*h);
+    for(let c=3;c<12;c+=3){C[k+c]=r;C[k+c+1]=gr;C[k+c+2]=b;}C[k]=r*0.12;C[k+1]=gr*0.05;C[k+2]=0;}
+  FX.live=live;FX.mesh.visible=live>0;g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true;}
+function fxTick(dt){FX.hit={};if(FX.mesh&&FX.live)sparkTick(dt);
+  if(AR.F&&FX.chunks.length){for(const c of FX.chunks){wreckTick(c,dt);if(c.gone)fxWreckDrop(c);}FX.chunks=FX.chunks.filter(c=>!c.gone);}
   /* smoke from a bot whose battery is smoking */
   FX.smokeT-=dt;if(AR.F&&FX.smokeT<=0){const lite=V.tier==="lite";FX.smokeT=lite?0.35:0.15;
     for(const B of AR.bots)if(B.o.flags&&B.o.flags.smoke&&!B.o.out&&FX.puffs.length<(V.run.fxLow?3:lite?8:24)){const r=(lite?0.25:0.16)*(0.8+fxR()*0.5),m=new THREE.Mesh(new THREE.SphereGeometry(r,6,4),V.mats.smoke);
