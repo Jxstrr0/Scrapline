@@ -62,7 +62,7 @@ One place: `src/app/state.js`, `const VERSION="x.y.z.w";`.
 | `vis/bot-spin.js` | `buildSpinner`: every spinning weapon, the saw, the all-round ones and the thwackbot's tail, in code on every tier (`spDisc`, `spDrum`, `spShell` and the rest) |
 | `vis/bot-arms.js` | `buildWeapon`: hands spinners to `buildSpinner` and draws the rest in code (`akKit`, `akCut`, `akSheet`, `akTurn`: cut plate, bent sheet, turned parts; wedge, lifter, flippers, hammer, crusher, `grabJaw`, spear, `flameJet`) |
 | `vis/bot-attach.js` | `buildAttach`: the swappable fronts and the back slot |
-| `vis/pose.js` | where a bot is drawn and how it sits: rolls, tilts and the fall into the pit (`botPose`) |
+| `vis/pose.js` | where a bot is drawn and how it sits: the tumble of a flight, the lean, the fall into the pit (`botPose`, `POSE`) |
 | `vis/cam.js` | the fight camera (`camTick`, `CAM`) |
 | `vis/arena.js` | the arena scene from a fight (floor, walls, pit, hazards, crowd, lights; each venue's look and floor paint, `ARENA_LOOK`, `arenaPaint`; 0.1.42: the floor's wear, `arenaWear`, and the venue boards, `wallBoards`, `boardTex`), the per-frame draw of the bots, the follow camera, `arenaPick()` |
 | `vis/fx.js` | sparks (streaks, thrown the way the weapon throws: `fxDir`, `SPARK`), torn-off parts that stay on the floor (`fxChunk`, `WRECK`), smoke and camera shake from the sim's fx events; 0.1.42: marks left on the floor by big hits (`fxMark`, `MARKS`) |
