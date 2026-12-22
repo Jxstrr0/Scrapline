@@ -28,8 +28,8 @@ const DAMAGE={
   flexAt:0.5,      // a chassis below this share of hp is logged as flexing
   bentMul:0.5,     // a bent disc hits with half its energy ...
   bentPower:0.8,   // ... and spins up on this share of power (it shakes)
-  /* bending (each x the plate's give: PARTS.armour, hard AR500 0.5, soft aluminium 1.4). A hit springs back below yieldAt of what its plate absorbs; past that, dent of what the plate soaks up stays in
-     it as damage, and a plate absorbs and deflects up to crumple less as its hp goes. On a side with wheels, axle x the
+  /* bending (each x the plate's give: PARTS.armour, hard AR500 0.3, soft aluminium 1.4). A hit springs back
+     below yieldAt of what its plate absorbs; past that, dent of what the plate soaks up stays in it as damage, and a plate absorbs and deflects up to crumple less as its hp goes. On a side with wheels, axle x the
      wheel's exposure of the energy past the yield goes through the axle into the most exposed wheel, plate or no plate.
      A side's bend (0 straight .. 1) is its wheels' hp lost, past bendFrom, and full at bendFull; a wheel that is gone
      counts as 1. The bot pulls towards the more bent side by pull rad per bot length driven, and bent wheels drag

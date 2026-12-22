@@ -65,6 +65,6 @@ function wearApply(g){const u=g.userData,w=u.wear,parts=u.parts||{};if(!w)return
     if(d.dmul!==0.3)d.dmul=1-WEAR.dark*Math.pow(x,0.7);p.material.color.copy(d.base).multiplyScalar(d.dmul);
     if(d.rough0==null&&p.material.roughness!=null){d.rough0=p.material.roughness;d.metal0=p.material.metalness;}
     if(d.rough0!=null){p.material.roughness=Math.min(1,d.rough0+WEAR.dull*x);p.material.metalness=d.metal0*(1-0.4*x);}
-    if(key.indexOf("armour_")===0&&key!=="armour_top"){if(!d.r0)d.r0=p.rotation.clone();let hs=0;for(let i=0;i<key.length;i++)hs=(hs*31+key.charCodeAt(i))&1023;
-      const k=Math.max(0,(x-WEAR.tiltAt)/(1-WEAR.tiltAt))*WEAR.tilt,an=hs/1024*Math.PI*2;
+    if(key.indexOf("armour_")===0&&key!=="armour_top"){if(!d.r0)d.r0=p.rotation.clone();
+      const k=Math.max(0,(x-WEAR.tiltAt)/(1-WEAR.tiltAt))*WEAR.tilt,an=bendSeed(key)*Math.PI*2;
       p.rotation.set(d.r0.x+Math.cos(an)*k,d.r0.y,d.r0.z+Math.sin(an)*k);}}}}

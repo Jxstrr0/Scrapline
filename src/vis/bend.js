@@ -12,7 +12,8 @@ const BEND={from:0.1,full:0.8,          // the share of a wheel's hp lost where 
   rim:0.7,                              // how far out from the middle the top plate starts to curl (1 its edge)
   cut:{lite:0.2,full:0.1,ultra:0.1}};   // the longest edge left in a crumpled plate (x the bot's length)
 const BEND_OUT={front:[0,0,-1],back:[0,0,1],left:[-1,0,0],right:[1,0,0],top:[0,1,0]};
-function bendSeed(k){let h=7;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))&1023;return h/1024;}
+/* 0 to 1 from a part's key, so its bend is the same in every replay (vis/wear.js uses it too) */
+function bendSeed(k){let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))&1023;return h/1024;}
 /* a creased copy of a plate's mesh: M takes the mesh into the bot's frame, out is the way its face looks, s the longest
    edge to leave and amp the depth of the folds, both in the bot's units */
 function crumpleGeo(geo,M,out,seed,s,amp,L){const src=geo.index?geo.toNonIndexed():geo,at=src.attributes,names=["position"].concat(Object.keys(at).filter(n=>n!=="position"&&n!=="normal")),size=names.map(n=>at[n].itemSize);

@@ -2606,20 +2606,20 @@ function zonesMeet(A,B){const p=A.zone,q=B.zone,box=(o,Z)=>worldPoly(o,[[Z.x0,Z.
 function weaponClash(F,A,B){if(A.team===B.team||!clashReady(A)||!clashReady(B))return;
   const dx=B.x-A.x,dy=B.y-A.y,far=A.rad+B.rad+A.b.weapon.radiusM*2+B.b.weapon.radiusM*2;if(dx*dx+dy*dy>far*far)return;
   const gap=(o,t)=>o.wp.last[t.i]!=null&&F.t-o.wp.last[t.i]<FIGHT.hitGapS*(o.b.weapon.hitGap||1);if(gap(A,B)||gap(B,A))return;
-  const c=zonesMeet(A,B);if(!c)return;const round=WEDGE_RULES.allGuard;
+  const c=zonesMeet(A,B);if(!c)return;const C=FIGHT.clash,round=WEDGE_RULES.allGuard;
   if(round[A.b.weapon.id]||round[B.b.weapon.id]){const m=A.wp.miss||(A.wp.miss={});   // rolled once a pass, not once a step
-    if(F.t<(m[B.i]||0))return;if(F.rng()>=FIGHT.clash.roundP){m[B.i]=F.t+FIGHT.hitGapS;return;}}
-  const fa=!!FIGHT.horizontal[A.b.weapon.id],fb=!!FIGHT.horizontal[B.b.weapon.id],kf=(me,it)=>me&&!it?FIGHT.clash.flat:it&&!me?1/FIGHT.clash.flat:1;
-  const C=FIGHT.clash,tip=o=>{const w=o.b.weapon,r=Math.max(w.radiusM,1e-3);return{m:w.inertia/(r*r),v:o.wp.om*r,r};},a=tip(A),b=tip(B);
+    if(F.t<(m[B.i]||0))return;if(F.rng()>=C.roundP){m[B.i]=F.t+FIGHT.hitGapS;return;}}
+  const fa=!!FIGHT.horizontal[A.b.weapon.id],fb=!!FIGHT.horizontal[B.b.weapon.id],ka=fa===fb?1:fa?C.flat:1/C.flat;   // ka: how much more of it A's weapon takes, 1 / ka for B's
+  const tip=(o,k)=>{const w=o.b.weapon,r=Math.max(w.radiusM,1e-3);return{m:w.inertia/(r*r),v:o.wp.om*r,r,k};},a=tip(A,ka),b=tip(B,1/ka);
   const J=C.exch*(1+C.jitter*(2*F.rng()-1))*(a.v+b.v)*a.m*b.m/(a.m+b.m);let E=0;
-  for(const[o,q]of[[A,a],[B,b]]){const v=q.v-Math.min(q.v*C.maxLoss,J/q.m*(o===A?kf(fa,fb):kf(fb,fa)));E+=0.5*q.m*(q.v*q.v-v*v);o.wp.om=v/q.r;}
-  for(const[o,t]of[[A,B],[B,A]]){if(!WEDGE_RULES.allGuard[t.b.weapon.id])o.wp.last[t.i]=F.t;o.stats.hits++;}
+  for(const[o,q]of[[A,a],[B,b]]){const v=q.v-Math.min(q.v*C.maxLoss,J/q.m*q.k);E+=0.5*q.m*(q.v*q.v-v*v);o.wp.om=v/q.r;}
+  for(const[o,t]of[[A,B],[B,A]]){if(!round[t.b.weapon.id])o.wp.last[t.i]=F.t;o.stats.hits++;}
   /* thrown apart along the line between them, and round the rim when a flat disc is in it: the pair's momentum is kept */
   const l=Math.hypot(dx,dy)||1,flat=fa||fb?C.side:0,fl=Math.hypot(1,flat),
     nx=(dx/l-flat*dy/l)/fl,ny=(dy/l+flat*dx/l)/fl,K0=Math.sqrt(2*E*C.kick*A.m*B.m/(A.m+B.m));
   impulseAt(A,-nx*K0,-ny*K0,c[0],c[1]);impulseAt(B,nx*K0,ny*K0,c[0],c[1]);
   fxPush(F,{k:"clash",x:c[0],y:c[1],E,v:B.i,a:A.i});
-  for(const[o,t]of[[A,B],[B,A]])damageBot(F,t,faceAt(t,c[0],c[1]),E*C.wear*(t===A?kf(fa,fb):kf(fb,fa))*lethalOf(F),"clash",o.i,{logE:E});}
+  for(const[o,t,q]of[[A,B,b],[B,A,a]])damageBot(F,t,faceAt(t,c[0],c[1]),E*C.wear*q.k*lethalOf(F),"clash",o.i,{logE:E});}
 /* spinner hits: whenever the disc's zone touches another bot and the disc is up to speed */
 function spinnerHits(F,o){const w=o.b.weapon,wp=o.wp;if(!(w.type==="spinner"||w.type==="saw")||!(w.inertia>0)||!o.fx.weaponOk||o.air)return;
   if(o.inverted&&!o.b.height.drivesInverted)return;
@@ -2976,8 +2976,8 @@ const DAMAGE={
   flexAt:0.5,      // a chassis below this share of hp is logged as flexing
   bentMul:0.5,     // a bent disc hits with half its energy ...
   bentPower:0.8,   // ... and spins up on this share of power (it shakes)
-  /* bending (each x the plate's give: PARTS.armour, hard AR500 0.5, soft aluminium 1.4). A hit springs back below yieldAt of what its plate absorbs; past that, dent of what the plate soaks up stays in
-     it as damage, and a plate absorbs and deflects up to crumple less as its hp goes. On a side with wheels, axle x the
+  /* bending (each x the plate's give: PARTS.armour, hard AR500 0.3, soft aluminium 1.4). A hit springs back
+     below yieldAt of what its plate absorbs; past that, dent of what the plate soaks up stays in it as damage, and a plate absorbs and deflects up to crumple less as its hp goes. On a side with wheels, axle x the
      wheel's exposure of the energy past the yield goes through the axle into the most exposed wheel, plate or no plate.
      A side's bend (0 straight .. 1) is its wheels' hp lost, past bendFrom, and full at bendFull; a wheel that is gone
      counts as 1. The bot pulls towards the more bent side by pull rad per bot length driven, and bent wheels drag
@@ -7018,8 +7018,8 @@ function wearApply(g){const u=g.userData,w=u.wear,parts=u.parts||{};if(!w)return
     if(d.dmul!==0.3)d.dmul=1-WEAR.dark*Math.pow(x,0.7);p.material.color.copy(d.base).multiplyScalar(d.dmul);
     if(d.rough0==null&&p.material.roughness!=null){d.rough0=p.material.roughness;d.metal0=p.material.metalness;}
     if(d.rough0!=null){p.material.roughness=Math.min(1,d.rough0+WEAR.dull*x);p.material.metalness=d.metal0*(1-0.4*x);}
-    if(key.indexOf("armour_")===0&&key!=="armour_top"){if(!d.r0)d.r0=p.rotation.clone();let hs=0;for(let i=0;i<key.length;i++)hs=(hs*31+key.charCodeAt(i))&1023;
-      const k=Math.max(0,(x-WEAR.tiltAt)/(1-WEAR.tiltAt))*WEAR.tilt,an=hs/1024*Math.PI*2;
+    if(key.indexOf("armour_")===0&&key!=="armour_top"){if(!d.r0)d.r0=p.rotation.clone();
+      const k=Math.max(0,(x-WEAR.tiltAt)/(1-WEAR.tiltAt))*WEAR.tilt,an=bendSeed(key)*Math.PI*2;
       p.rotation.set(d.r0.x+Math.cos(an)*k,d.r0.y,d.r0.z+Math.sin(an)*k);}}}}
 /* ---- vis/bend.js: bent wheels and crumpled plates (0.1.81), on every tier. The sim bends a wheel and crumples a plate as
    their hp goes (sim/damage.js), so what is drawn comes from the same number, the share of hp lost (u.wear, vis/wear.js),
@@ -7035,7 +7035,8 @@ const BEND={from:0.1,full:0.8,          // the share of a wheel's hp lost where 
   rim:0.7,                              // how far out from the middle the top plate starts to curl (1 its edge)
   cut:{lite:0.2,full:0.1,ultra:0.1}};   // the longest edge left in a crumpled plate (x the bot's length)
 const BEND_OUT={front:[0,0,-1],back:[0,0,1],left:[-1,0,0],right:[1,0,0],top:[0,1,0]};
-function bendSeed(k){let h=7;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))&1023;return h/1024;}
+/* 0 to 1 from a part's key, so its bend is the same in every replay (vis/wear.js uses it too) */
+function bendSeed(k){let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))&1023;return h/1024;}
 /* a creased copy of a plate's mesh: M takes the mesh into the bot's frame, out is the way its face looks, s the longest
    edge to leave and amp the depth of the folds, both in the bot's units */
 function crumpleGeo(geo,M,out,seed,s,amp,L){const src=geo.index?geo.toNonIndexed():geo,at=src.attributes,names=["position"].concat(Object.keys(at).filter(n=>n!=="position"&&n!=="normal")),size=names.map(n=>at[n].itemSize);
@@ -7483,7 +7484,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.80.0";
+const VERSION="0.1.81.0";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside

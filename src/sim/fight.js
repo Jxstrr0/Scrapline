@@ -497,20 +497,20 @@ function zonesMeet(A,B){const p=A.zone,q=B.zone,box=(o,Z)=>worldPoly(o,[[Z.x0,Z.
 function weaponClash(F,A,B){if(A.team===B.team||!clashReady(A)||!clashReady(B))return;
   const dx=B.x-A.x,dy=B.y-A.y,far=A.rad+B.rad+A.b.weapon.radiusM*2+B.b.weapon.radiusM*2;if(dx*dx+dy*dy>far*far)return;
   const gap=(o,t)=>o.wp.last[t.i]!=null&&F.t-o.wp.last[t.i]<FIGHT.hitGapS*(o.b.weapon.hitGap||1);if(gap(A,B)||gap(B,A))return;
-  const c=zonesMeet(A,B);if(!c)return;const round=WEDGE_RULES.allGuard;
+  const c=zonesMeet(A,B);if(!c)return;const C=FIGHT.clash,round=WEDGE_RULES.allGuard;
   if(round[A.b.weapon.id]||round[B.b.weapon.id]){const m=A.wp.miss||(A.wp.miss={});   // rolled once a pass, not once a step
-    if(F.t<(m[B.i]||0))return;if(F.rng()>=FIGHT.clash.roundP){m[B.i]=F.t+FIGHT.hitGapS;return;}}
-  const fa=!!FIGHT.horizontal[A.b.weapon.id],fb=!!FIGHT.horizontal[B.b.weapon.id],kf=(me,it)=>me&&!it?FIGHT.clash.flat:it&&!me?1/FIGHT.clash.flat:1;
-  const C=FIGHT.clash,tip=o=>{const w=o.b.weapon,r=Math.max(w.radiusM,1e-3);return{m:w.inertia/(r*r),v:o.wp.om*r,r};},a=tip(A),b=tip(B);
+    if(F.t<(m[B.i]||0))return;if(F.rng()>=C.roundP){m[B.i]=F.t+FIGHT.hitGapS;return;}}
+  const fa=!!FIGHT.horizontal[A.b.weapon.id],fb=!!FIGHT.horizontal[B.b.weapon.id],ka=fa===fb?1:fa?C.flat:1/C.flat;   // ka: how much more of it A's weapon takes, 1 / ka for B's
+  const tip=(o,k)=>{const w=o.b.weapon,r=Math.max(w.radiusM,1e-3);return{m:w.inertia/(r*r),v:o.wp.om*r,r,k};},a=tip(A,ka),b=tip(B,1/ka);
   const J=C.exch*(1+C.jitter*(2*F.rng()-1))*(a.v+b.v)*a.m*b.m/(a.m+b.m);let E=0;
-  for(const[o,q]of[[A,a],[B,b]]){const v=q.v-Math.min(q.v*C.maxLoss,J/q.m*(o===A?kf(fa,fb):kf(fb,fa)));E+=0.5*q.m*(q.v*q.v-v*v);o.wp.om=v/q.r;}
-  for(const[o,t]of[[A,B],[B,A]]){if(!WEDGE_RULES.allGuard[t.b.weapon.id])o.wp.last[t.i]=F.t;o.stats.hits++;}
+  for(const[o,q]of[[A,a],[B,b]]){const v=q.v-Math.min(q.v*C.maxLoss,J/q.m*q.k);E+=0.5*q.m*(q.v*q.v-v*v);o.wp.om=v/q.r;}
+  for(const[o,t]of[[A,B],[B,A]]){if(!round[t.b.weapon.id])o.wp.last[t.i]=F.t;o.stats.hits++;}
   /* thrown apart along the line between them, and round the rim when a flat disc is in it: the pair's momentum is kept */
   const l=Math.hypot(dx,dy)||1,flat=fa||fb?C.side:0,fl=Math.hypot(1,flat),
     nx=(dx/l-flat*dy/l)/fl,ny=(dy/l+flat*dx/l)/fl,K0=Math.sqrt(2*E*C.kick*A.m*B.m/(A.m+B.m));
   impulseAt(A,-nx*K0,-ny*K0,c[0],c[1]);impulseAt(B,nx*K0,ny*K0,c[0],c[1]);
   fxPush(F,{k:"clash",x:c[0],y:c[1],E,v:B.i,a:A.i});
-  for(const[o,t]of[[A,B],[B,A]])damageBot(F,t,faceAt(t,c[0],c[1]),E*C.wear*(t===A?kf(fa,fb):kf(fb,fa))*lethalOf(F),"clash",o.i,{logE:E});}
+  for(const[o,t,q]of[[A,B,b],[B,A,a]])damageBot(F,t,faceAt(t,c[0],c[1]),E*C.wear*q.k*lethalOf(F),"clash",o.i,{logE:E});}
 /* spinner hits: whenever the disc's zone touches another bot and the disc is up to speed */
 function spinnerHits(F,o){const w=o.b.weapon,wp=o.wp;if(!(w.type==="spinner"||w.type==="saw")||!(w.inertia>0)||!o.fx.weaponOk||o.air)return;
   if(o.inverted&&!o.b.height.drivesInverted)return;
