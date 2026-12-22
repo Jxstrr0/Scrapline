@@ -468,3 +468,10 @@ Balance, win % against the other test builds before and after (`fight-test all`,
 - Named opponents: the all-round spinners gained most and were cut back (`damageBy`); Topfdeckel, Stoßzahn, Lindwurm, Rammbock and Mühlstein are still 9 to 16 points stronger, Feierabend, Krebsgang, Tausendfüßler and Ringelnatter 10 to 15 weaker.
 - `REPAIR_COST` lowered so the career's repair bills stay about where they were.
 - `tools/fight-test.js`: the minibot check leaves out dents from the arena's pusher, which are nobody's.
+
+## 0.1.81.1: replay codes and the daily record checked by kind (December security round, 22 December 2026)
+
+For players: a damaged or made-up replay code says it doesn't look right, instead of freezing the page.
+
+- `rcOk` (`src/app/daily.js`): a bot's inputs can't claim more steps than the fight has (`inputs[].n`; a 769-character code could ask for billions and kill the tab), and team, damage, driver, rules and version must be the right kind of value (`rcBotOk`). Saved highlights go through the same check.
+- `dlState`: a bent `S.daily` starts again instead of stopping the Daily page.
