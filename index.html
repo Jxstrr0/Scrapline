@@ -7485,7 +7485,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.81.0";
+const VERSION="0.1.81.1";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
@@ -10944,7 +10944,10 @@ function dlPick(day){let h=2166136261;const s="scr-daily:"+day;for(let i=0;i<s.l
     home=SIM.CLASSES[cls].arenaId,away=SIM.ARENA_IDS.filter(a=>a!==home&&a!=="box");
   const opp=ops.length?SIM.rPick(r,ops):SIM.rPick(r,SIM.TEST_BUILDS.filter(t=>t.id!=="sloppy")).id,arena=r()<0.6||!away.length?home:SIM.rPick(r,away);
   return{day,cls,opp,arena,seed:(Math.floor(r()*0x7fffffff)>>>0)||1};}
-const dlState=()=>{if(!buObjS(S.daily))S.daily={last:null,streak:0,top:0,best:null,tries:0};return S.daily;};
+/* a save can come from anyone (0.1.81.1): anything here that isn't the kind of value dlEnd writes starts again */
+const dlState=()=>{const D=buObjS(S.daily)?S.daily:(S.daily={}),day=v=>typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v),B=D.best;
+  if(!day(D.last))D.last=null;for(const k of ["streak","top","tries"])if(!buNum(D[k])||D[k]<0)D[k]=0;
+  if(B!==null&&!(buObjS(B)&&buNum(B.score)&&typeof B.txt==="string"&&(B.bring==null||typeof B.bring==="string")))D.best=null;return D;};
 /* what you can bring for the day's class: your fitted bot (this mode's garage), your designs, the starting points */
 function dlBrings(cls){const out=[],b=S.bots[cls];
   if(b&&buObjS(b.cfg))out.push({id:"fit",name:"Your fitted bot",cfg:b.cfg});
@@ -10989,11 +10992,15 @@ const RC_MSG={empty:"Paste a replay code into the box first.",damaged:"That code
   bad:"That code opened, but the fight inside doesn't look right."};
 function rcCode(log){const d={v:RC_V,ver:VERSION,seed:log.seed,arena:log.arena,rules:log.rules||{},steps:log.steps,bots:log.bots,inputs:log.inputs||{}};
   const body=buZip(new TextEncoder().encode(JSON.stringify(d)));return RC_PREFIX+body+buSum(body);}
-/* tblGet: the arena and each class must be the tables' own entries (state.js) */
-function rcOk(d){if(!buObj(d)||d.v!==RC_V||!buNum(d.seed)||!tblGet(SIM.ARENAS,d.arena)||!buObj(d.rules)||!buNum(d.steps)||d.steps<1||d.steps>60*600||!buObj(d.inputs))return false;
+/* tblGet: the arena and each class must be the tables' own entries (state.js). The rest is checked by kind (0.1.81.1): n is
+   how many inputs a code says it holds, and the sim makes room for that many, so it can't be more than the fight has steps */
+function rcBotOk(b){const D=b.driver,num=(o,k)=>o[k]==null||buNum(o[k]);
+  if(b.team!=null&&!buNum(b.team)||!(b.damage==null||buObj(b.damage)&&Object.keys(b.damage).every(k=>num(b.damage,k))))return false;
+  return D==null||buObj(D)&&num(D,"skill")&&(D.style==null||typeof D.style==="string");}
+function rcOk(d){if(!buObj(d)||d.v!==RC_V||!buNum(d.seed)||!tblGet(SIM.ARENAS,d.arena)||!buObj(d.rules)||["roundS","koS","capJ"].some(k=>d.rules[k]!=null&&!(buNum(d.rules[k])&&d.rules[k]>0))||!(d.ver==null||typeof d.ver==="string")||!buNum(d.steps)||d.steps<1||d.steps>60*600||!buObj(d.inputs))return false;
   if(!Array.isArray(d.bots)||d.bots.length<2||d.bots.length>6)return false;
-  for(const b of d.bots){if(!buObj(b)||!buObj(b.cfg)||!tblGet(SIM.CLASSES,b.cfg.cls)||SIM.unknownIds(b.cfg).length||(b.name!=null&&typeof b.name!=="string"))return false;}
-  for(const k in d.inputs){const p=d.inputs[k];if(!buObj(p)||!buNum(p.n)||typeof p.d!=="string")return false;}
+  for(const b of d.bots){if(!buObj(b)||!buObj(b.cfg)||!tblGet(SIM.CLASSES,b.cfg.cls)||SIM.unknownIds(b.cfg).length||(b.name!=null&&typeof b.name!=="string")||!rcBotOk(b))return false;}
+  for(const k in d.inputs){const p=d.inputs[k];if(!buObj(p)||!Number.isInteger(p.n)||p.n<0||p.n>d.steps+1||typeof p.d!=="string")return false;}
   return true;}
 function rcRead(text){const s=String(text==null?"":text).replace(/[\s​-‍⁠﻿]+/g,"");if(!s)throw new Error("empty");
   const m=/SCRRP(\d+):/.exec(s);if(!m)throw new Error(/SCR\d+:/.test(s)?"save":"notcode");
