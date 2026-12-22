@@ -503,6 +503,7 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 .fovtop{position:absolute;z-index:2;inset:0 0 auto 0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#090B0Dcc,#090B0D00)}
 .fclock{font:700 20px var(--mono);font-variant-numeric:tabular-nums;color:var(--read);min-width:3.2em}
 .fnote{flex:1;font-size:13px;color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:379px){.fnote{white-space:normal;line-height:1.15}}   /* beside a replay's three buttons it takes two lines (0.1.80) */
 .fbtn{min-height:40px;min-width:48px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:#1D2226d9;color:var(--ink);font-size:14px;font-weight:600}
 .fbtn[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--acc)}
 @media (max-width:520px){   /* 0.1.51: while the clock is held (the intro, the first-fight tip) the note gets a line of its own, so it is never cut off */
@@ -2383,8 +2384,8 @@ function newFight(opts){opts=opts||{};const seed=(opts.seed>>>0)||1,specs=(opts.
 /* ---- the log ---- */
 const r2=v=>Math.round(v*100)/100;
 /* where things happened, for a view to flash (newFight({fx:true}) only; the view drains it; never in the log) */
-/* the vis's events (only with fx on); a hit or hazard carries what it damaged from damageBot (F.fxHit): keys, the parts it hurt, and d, the share of the bot's health it took */
-function fxPush(F,e){if(!F.fxq)return;const h=F.fxHit;F.fxHit=null;if(h&&e.v===h.v){e.keys=h.keys;e.d=h.d;}F.fxq.push(e);if(F.fxq.length>64)F.fxq.shift();}
+/* the vis's events (only with fx on); a hit or hazard carries what it damaged from damageBot (F.fxHit): keys, the parts it hurt, d, the share of the bot's health it took, and a, the bot that did it (none: -1) */
+function fxPush(F,e){if(!F.fxq)return;const h=F.fxHit;F.fxHit=null;if(h&&e.v===h.v){e.keys=h.keys;e.d=h.d;e.a=h.a;}F.fxq.push(e);if(F.fxq.length>64)F.fxq.shift();}
 /* failure flags carried in from an earlier round (a best of three): a bent disc, a smoking battery, a failsafe cell
    keeping a dead battery going, a dead speed-controller side. Only the ones set, or null */
 function carryFlags(f){if(!f||typeof f!=="object")return null;const o={};if(f.bent)o.bent=true;if(f.smoke)o.smoke=true;if(f.cell)o.cell=true;
@@ -2436,7 +2437,7 @@ function damageBot(F,o,face,E,kind,att,opts){opts=opts||{};F.fxHit=null;if(E<=0|
     logIt(F,{k:"fail",v:o.i,what:"esc",side:o.flags.esc});}
   o.fx=damageEffects(o.b,st,o.flags);
   if(s0>=0){const keys=res.parts.filter(p=>p.dmg>0).map(p=>p.key);if(res.plate>0&&FACES.includes(face))keys.push("armour_"+face);if(res.through>0)keys.push("chassis");
-    F.fxHit={v:o.i,keys,d:damageShare(o.b,st)-s0};}
+    F.fxHit={v:o.i,a:att,keys,d:damageShare(o.b,st)-s0};}
   const e=logHit(F,kind,kind==="land"?-1:att,o.i,kind==="land"?(opts.inverted?"top":"under"):face,opts.logE!=null?opts.logE:E,res,bay);
   if(kind==="land")e.inv=opts.inverted?1:0;if(!e.x)delete e.x;if(opts.gl)e.gl=1;if(!e.p)delete e.p;if(opts.tag)Object.assign(e,opts.tag);
   let broke=0;for(const p of res.parts)if(p.destroyed){broke++;logIt(F,{k:"fail",v:o.i,what:"part",key:p.key});}
@@ -4383,7 +4384,7 @@ function makeMats(tier){
     hazOn:new THREE.MeshBasicMaterial({color:C(0xe2a93b)}),
     crowd:new THREE.MeshBasicMaterial({color:0xffffff}),
     blur:new THREE.MeshBasicMaterial({color:C(0xc9ced4),transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}),
-    spark:new THREE.PointsMaterial({color:C(0xffd59a),size:lite?3:4,sizeAttenuation:false,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}),
+    spark:new THREE.MeshBasicMaterial({color:C(0xffe2b4),vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false}),
     smoke:new THREE.MeshBasicMaterial({color:C(0x8a8a86),transparent:true,opacity:.35,depthWrite:false}),
     team:BOT_TEAM.map(h=>lite?matte(h,.5):surfMat(S.paint,C(h),0,true))
   };
@@ -5576,7 +5577,7 @@ function buildSpinner(g,b,k){const M=V.mats,w=b.weapon,id=w.id,{P,pal,hl,H,clr,b
     const y0=wd?(id==="under"?dy:k.boxTop-wd):clr+bodyH*0.05,y1=wd?(id==="under"?clr+wd:dy):dy;   /* the post, from the well's floor (the recess's roof) to the disc */
     if(y1-y0>1e-4&&(wd||id==="hsp"))spMesh(g,[new THREE.CylinderGeometry(r*0.2,r*0.2,y1-y0,lite?8:16).translate(mount[0],(y0+y1)/2,mount[1])],pal.frame);
     spBlur(g,new THREE.RingGeometry(r*0.55,r*1.01,n).rotateX(-Math.PI/2),mount[0],dy+thick*0.8,mount[1]);}
-  else{spin.userData.axis="x";   /* on its side: the vertical disc, the drum, the eggbeater, the drisk and the saw */
+  else{spin.userData.axis="x";spin.userData.turn=id==="saw"?-1:1;   /* on its side: the vertical disc, the drum, the eggbeater, the drisk and the saw */
     const wide=id==="drum"||id==="beater",width=wide?Math.min(b.widthM*0.7,Math.max(r*2,b.widthM*0.5)):id==="drisk"?r*0.9:Math.max(0.005*len,r*0.14);
     const cyH=id==="saw"?H+r*0.6:r+Math.max(0.001,(b.height.frontEdgeMm||2)/1000);
     spin.position.set(mount[0],cyH,mount[1]);
@@ -5587,22 +5588,23 @@ function buildSpinner(g,b,k){const M=V.mats,w=b.weapon,id=w.id,{P,pal,hl,H,clr,b
     const bl=wide||id==="drisk"?new THREE.CylinderGeometry(r,r,width*(wide?0.94:1),n,1,true).rotateZ(Math.PI/2):new THREE.RingGeometry(r*0.55,r*1.01,n).rotateY(Math.PI/2);
     spBlur(g,bl,mount[0],cyH,mount[1]);}}
 
-/* ---- the discs and drums. Outlines are [u, forward] (axis y: u to the right) or [forward, up] (axis x), and turn is the way
-   the weapon spins in them: 1 anticlockwise, -1 clockwise (vis/arena.js: a vertical weapon's top comes forward) ---- */
-/* a point at radius q and angle a, measured the way the weapon turns */
-function spPt(q,a,turn){return[q*Math.cos(a),turn*q*Math.sin(a)];}
+/* ---- the discs and drums. Outlines are [u, forward] (axis y: u to the right) or [forward, up] (axis x). They
+   turn anticlockwise in them, so a vertical weapon comes up at the front, the way the sim throws. Only the saw goes the other
+   way (spin.userData.turn -1): its underside pulls back ---- */
+/* a point at radius q and angle a, measured the way the weapon turns (the saw negates it) */
+function spPt(q,a){return[q*Math.cos(a),q*Math.sin(a)];}
 /* a disc: one plate that climbs to each tooth and drops off its hooked face, slots cut through it, a thicker bright block at each tooth */
-function spDisc(S,t,axis){const {M,r,nT,n,bev,spin,lite,len}=S,turn=axis==="x"?-1:1,A0=axis==="x"?-1.9:0.35,TP=2*Math.PI/nT,sp=Math.min(TP*0.55,1.5),rb=0.79,o=[],blocks=[],holes=[];
-  const add=(q,a)=>o.push(spPt(q*r,A0+a,turn));
+function spDisc(S,t,axis){const {M,r,nT,n,bev,spin,lite,len}=S,A0=axis==="x"?1.9:0.35,TP=2*Math.PI/nT,sp=Math.min(TP*0.55,1.5),rb=0.79,o=[],blocks=[],holes=[];
+  const add=(q,a)=>o.push(spPt(q*r,A0+a));
   for(let i=0;i<nT;i++){const a0=i*TP,a1=a0+TP,st=Math.max(2,Math.round(n*(TP-0.4-sp)/(2*Math.PI))),up=lite?4:8;
     add(rb*0.82,a0+0.03);add(rb*0.86,a0+0.15);add(rb*0.96,a0+0.28);
     for(let j=0;j<=st;j++)add(rb,a0+0.4+(TP-0.4-sp)*j/st);
     for(let j=1;j<=up;j++){const u=j/up;add(rb+(0.985-rb)*u*u*(3-2*u),a1-sp+(sp-0.1)*u);}
     add(1,a1-0.02);add(1,a1+0.02);add(0.86,a1-0.01);
-    blocks.push(spCut([[0.62,-0.3],[0.8,-0.44],[0.94,-0.4],[1,-0.16],[1,0.03],[0.84,-0.012],[0.62,0]].map(q=>spPt(q[0]*r,A0+a1+q[1],turn)),t*1.5,axis,bev));}
+    blocks.push(spCut([[0.62,-0.3],[0.8,-0.44],[0.94,-0.4],[1,-0.16],[1,0.03],[0.84,-0.012],[0.62,0]].map(q=>spPt(q[0]*r,A0+a1+q[1])),t*1.5,axis,bev));}
   const m=lite?4:nT===3||nT===5?nT:6,h=lite?2:5;
   for(let i=0;i<m;i++){const c=A0+(i+0.5)*2*Math.PI/m,d=Math.PI/m*0.62,q=[];
-    for(let j=0;j<=h;j++)q.push(spPt(r*0.63,c-d+2*d*j/h,turn));for(let j=h;j>=0;j--)q.push(spPt(r*0.41,c-d*0.8+1.6*d*j/h,turn));holes.push(q);}
+    for(let j=0;j<=h;j++)q.push(spPt(r*0.63,c-d+2*d*j/h));for(let j=h;j>=0;j--)q.push(spPt(r*0.41,c-d*0.8+1.6*d*j/h));holes.push(q);}
   spMesh(spin,[spCut(o,t,axis,bev,holes),...blocks],M.disc,"weapon",r,axis);
   spHub(S,axis,axis==="x"?t/2+0.0012*len:t*0.7,0.3,0.17);}
 /* the hub: a dark flange with an accent cap and, on Full and Ultra, a ring of bolts; hh half its height, q0 and q1 the two radii over r */
@@ -5619,13 +5621,13 @@ function spDrum(S,W){const {M,pal,r,nT,n,bev,spin,lite}=S,h=W/2,q=0.77*r,c=0.05*
   const L=[],Q=[];for(let i=0;i<nT;i++){const a=Math.PI/2+i*2*Math.PI/nT;
     for(const [x,w] of i%2?[[-0.36,0.22],[0,0.22],[0.36,0.22]]:[[-0.24,0.36],[0.24,0.36]]){
       L.push(spCut(spTooth([[-0.3,0.68],[-0.3,0.82],[-0.04,1],[0.2,0.98],[0.14,0.68]],a,r),w*W,"x",bev).translate(x*W,0,0));
-      if(!lite)Q.push(new THREE.CylinderGeometry(r*0.05,r*0.05,r*0.03,6).translate(0,r*0.925,r*0.14).rotateX(-(a-Math.PI/2)).translate(x*W,0,0));}}
+      if(!lite)Q.push(new THREE.CylinderGeometry(r*0.05,r*0.05,r*0.03,6).translate(0,r*0.925,-r*0.14).rotateX(-(a-Math.PI/2)).translate(x*W,0,0));}}
   spMesh(spin,L,M.disc,"weapon",r,"x");if(Q.length)spMesh(spin,Q,M.steel,"weapon");}
-/* a tooth's outline [ahead, out] (over r; ahead is the way it turns) at the angle a of a weapon on its side, as [forward, up] */
-function spTooth(o,a,r){const c=Math.cos(a),s=Math.sin(a);return o.map(q=>[(q[1]*c+q[0]*s)*r,(q[1]*s-q[0]*c)*r]);}
+/* a tooth's outline [ahead, out] (over r; ahead is the way it turns, up at the front, as the sim throws) at the angle a of a weapon on its side, as [forward, up] */
+function spTooth(o,a,r){const c=Math.cos(a),s=Math.sin(a);return o.map(q=>[(q[1]*c-q[0]*s)*r,(q[1]*s+q[0]*c)*r]);}
 /* the eggbeater: two cheeks with an arm to each bar, open between them; one bar gets a counterweight across from it */
 function spBeater(S,W){const {M,pal,r,nT,bev,spin,lite}=S,h=W/2,ct=Math.max(0.09*r,0.05*W),o=[],bars=[],TP=2*Math.PI/nT;
-  for(let i=0;i<nT;i++){const a=Math.PI/2-i*TP,at=(q,d)=>o.push([Math.cos(a-d)*q*r,Math.sin(a-d)*q*r]);
+  for(let i=0;i<nT;i++){const a=Math.PI/2+i*TP,at=(q,d)=>o.push(spPt(q*r,a+d));
     at(0.95,-0.2);at(0.99,0);at(0.96,0.17);const d=Math.min(0.75,TP*0.32);
     at(0.55,d);if(nT===1){at(0.42,1.6);at(0.62,2.5);at(0.66,Math.PI);at(0.62,-2.5);at(0.42,-1.6);}else at(nT===2?0.36:0.46,TP/2);
     at(0.55,TP-d);
@@ -5635,17 +5637,17 @@ function spBeater(S,W){const {M,pal,r,nT,bev,spin,lite}=S,h=W/2,ct=Math.max(0.09
   spMesh(spin,[-1,1].map(s=>spRod(0.2*r,0.12*r,lite?8:20,"x").translate(s*(h-ct),0,0)),pal.hub,"weapon");}
 /* the drisk: two hooked plates either side of a solid core, a disc almost as thick as its radius */
 function spDrisk(S,W){const {M,r,nT,n,bev,spin,lite}=S,TP=2*Math.PI/nT,o=[],t=W*0.34,rb=0.82,L=[];
-  for(let i=0;i<nT;i++){const st=Math.max(3,Math.round(n*0.6/nT)),sp=Math.min(TP*0.5,1.1),at=(q,a)=>o.push(spPt(q*r,-1.9+i*TP+a,-1));
+  for(let i=0;i<nT;i++){const st=Math.max(3,Math.round(n*0.6/nT)),sp=Math.min(TP*0.5,1.1),at=(q,a)=>o.push(spPt(q*r,1.9+i*TP+a));
     at(0.72,0.05);at(0.76,0.2);for(let j=0;j<=st;j++)at(rb,0.36+(TP-0.36-sp)*j/st);
     at(rb+0.05,TP-sp*0.7);at(0.95,TP-sp*0.35);at(1,TP-0.1);at(1,TP+0.03);
-    L.push(spCut([[0.7,-0.42],[0.96,-0.42],[1.0,-0.14],[1.0,0.032],[0.72,0.03]].map(q=>spPt(q[0]*r,-1.9+(i+1)*TP+q[1],-1)),W,"x",bev));}
+    L.push(spCut([[0.7,-0.42],[0.96,-0.42],[1.0,-0.14],[1.0,0.032],[0.72,0.03]].map(q=>spPt(q[0]*r,1.9+(i+1)*TP+q[1])),W,"x",bev));}
   spMesh(spin,[-1,1].map(s=>spCut(o,t,"x",bev).translate(s*(W-t)/2*0.96,0,0)).concat([spRod(0.74*r,W*0.4,lite?12:n,"x")]),M.steel,"weapon");
   spMesh(spin,L,M.disc,"weapon",r,"x");
   spHub(S,"x",W/2+0.0004*S.len,0.46,0.26);}
 /* the saw: a thin blade of raked teeth with a gullet each, slotted, between two flanges */
 function spSaw(S,t){const {M,r,spin,lite,len}=S,N=lite?14:28,o=[],holes=[];
-  for(let i=0;i<N;i++){const s=2*Math.PI/N,a=i*s;for(const [q,d] of lite?[[0.86,0.1],[1,1]]:[[0.86,0.06],[0.85,0.26],[0.92,0.55],[1,0.98]])o.push(spPt(q*r,a+d*s,-1));}
-  if(!lite)for(let i=0;i<4;i++){const c=i*Math.PI/2+0.5,q=[];for(const [e,d] of [[0.72,-0.05],[0.72,0.05],[0.42,0.32],[0.42,0.2]])q.push(spPt(e*r,c+d,-1));holes.push(q);}
+  for(let i=0;i<N;i++){const s=2*Math.PI/N,a=i*s;for(const [q,d] of lite?[[0.86,0.1],[1,1]]:[[0.86,0.06],[0.85,0.26],[0.92,0.55],[1,0.98]])o.push(spPt(q*r,-a-d*s));}
+  if(!lite)for(let i=0;i<4;i++){const c=i*Math.PI/2+0.5,q=[];for(const [e,d] of [[0.72,-0.05],[0.72,0.05],[0.42,0.32],[0.42,0.2]])q.push(spPt(e*r,c+d));holes.push(q);}
   spMesh(spin,[spCut(o,t,"x",0,holes)],M.disc,"weapon",r,"x");
   spHub(S,"x",t/2+0.0012*len,0.3,0.15);}
 
@@ -6127,6 +6129,186 @@ function crowdCheer(En){CROWD.u.value.y=Math.min(2.2,CROWD.u.value.y+Math.min(1.
 function crowdTick(dt){const u=CROWD.u.value;if(V.run.reduce){u.y=0;return;}u.x=(u.x+dt)%1000;u.y=Math.max(0,u.y*Math.exp(-dt*0.5)-dt*0.02);}
 /* show the people and hide the dots once the picture is in (every crowd in AR.kit.crowd) */
 function crowdShow(){const K=AR.kit;if(!K)return;for(const c of K.crowd)c.visible=c.userData.ppl?CROWD.ready:!CROWD.ready;}
+/* ---- vis/pose.js: where a bot is drawn and how it sits (0.1.80; the plain version was in vis/arena.js). botPose(B, dt, now)
+   runs for each bot each frame, before its wheels and weapon are animated; false when it is down the pit. Looks only: it
+   reads the sim's bot (B.o) and never changes it, so a fight, its replay and its result are the same with or without it.
+     tumble   the sim fixes how a flight ends when it starts (o.vz, o.flipNext), so the bot turns over during the flight
+              and is the right way round the moment it lands. It goes over in the direction it was thrown; a long flight
+              gets an extra turn, a short one that lands on its wheels only rocks
+     lean     a spring (B.lean: pitch, + nose up; roll, + right side up) that follows: the nose lifts under power and dips
+              under brakes; a spun-up vertical disc fights the turn and lifts the outside wheels, from the disc's own
+              numbers; the side a wedge or an arm is under rides up; a landing rocks it
+     floor    a tilted bot stands on its lowest edge, so nothing sinks into the floor
+     pit      it goes over the edge in the direction it was moving
+   Reduced motion: no extra turns, no rocking and no lean but the one a wedge or an arm gives it. ---- */
+const POSE={g:9.81,rate:12,        // an extra turn only when the flight is long enough to stay under this, rad/s
+  rock:0.45,rockAt:1,              // a flight that lands as it left rocks up to this (rad), all of it from this many body lengths up
+  spring:17,damp:0.45,             // the lean's spring: rad/s, and the share of critical damping
+  power:0.1,brake:0.06,            // nose up at full grip forwards, nose down at full grip on the brakes
+  gyro:0.3,gyroAt:0.35,            // the most a disc tips its bot, and the share of the bot's weight it must carry before it shows
+  under:0.12,held:0.35,land:1.1,   // tilts on a wedge and in an arm; a landing's rock (rad/s per m/s of fall, x 1 / sqrt len)
+  foot:0.44,pit:1.2};              // where a tilted bot stands (x its size, from the middle); how far it tips into the pit
+const PZ={y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1),a:new THREE.Vector3(),v:new THREE.Vector3(),q:new THREE.Quaternion(),e:new THREE.Euler()};
+/* a replay seek, or a new fight: nothing carried over (a seek into a flight turns over in what is left of it) */
+function poseReset(B){const o=B.o;B.fall=0;B.inv=o.inverted?1:0;B.tum=null;B.vz=0;B.pv=null;B.lean=[0,0];B.lv=[0,0];}
+/* a flight starts: its length, the axis it turns about (the bot's own frame: x right, -z ahead) and how many half turns */
+function poseLaunch(B){const o=B.o,g=POSE.g,z=Math.max(0,o.z),T=Math.max(0.05,(o.vz+Math.sqrt(o.vz*o.vz+2*g*z))/g);
+  const c=Math.cos(o.h),s=Math.sin(o.h),f=o.vx*c+o.vy*s,r=o.vx*s-o.vy*c,l=Math.hypot(f,r);
+  const ax=l>0.05?-f/l:-1,az=l>0.05?-r/l:0;   // over its leading edge: thrown forwards it goes nose down, thrown right it rolls right
+  const fast=k=>k*Math.PI/T<POSE.rate&&!V.run.reduce;let n=o.flipNext?(fast(3)?3:1):(fast(2)?2:0);
+  /* half a turn end over end leaves it facing the other way; the sim keeps its heading, so that comes back as a twist, the
+     way that takes some of its spin off */
+  let tw=n%2?-2*Math.atan2(ax,az):0;tw-=Math.round(tw/(2*Math.PI))*2*Math.PI;if(Math.abs(tw)>2&&tw*o.w>0)tw-=Math.sign(tw)*2*Math.PI;
+  const h=(z+(o.vz>0?o.vz*o.vz/(2*g):0))/(o.b.lengthM||0.1);
+  B.inv=Math.round(B.inv);B.tum={v0:o.vz,T,ax,az,n,tw,rock:n||V.run.reduce?0:POSE.rock*Math.min(1,h/POSE.rockAt)};}
+/* the tilt a bot is after, [pitch, roll], from what the sim has it doing */
+function poseWant(B,dt){const o=B.o,b=o.b;let p=0,r=0;
+  const by=o.held!=null?AR.F.bots[o.held]:o.under?AR.F.bots[o.under.by]:null;
+  if(by){const k=o.held!=null?POSE.held:POSE.under,a=Math.atan2(by.y-o.y,by.x-o.x)-o.h;return[k*Math.cos(a),-k*Math.sin(a)];}   // the side it is under rides up
+  if(V.run.reduce||o.out)return[0,0];
+  const vF=o.vx*Math.cos(o.h)+o.vy*Math.sin(o.h),full=Math.max(0.1,b.grip||0.6)*POSE.g;
+  if(B.pv!=null&&dt>0&&!o.inverted){const a=Math.max(-1,Math.min(1,(vF-B.pv)/dt/full));p=a*(a*vF>=0?POSE.power:POSE.brake);}B.pv=vF;
+  const W=b.weapon;if(W.id!=="ring"&&B.mesh.userData.spin&&B.mesh.userData.spin.userData.axis==="x"&&W.inertia>0){
+    const load=W.inertia*(o.wp.om||0)*o.w/(o.m*POSE.g*(b.trackM||b.widthM)/2),k=Math.abs(load);   // 1: the disc carries all the weight off one side
+    if(k>POSE.gyroAt)r=Math.sign(load)*Math.min(1,(k-POSE.gyroAt)/(1-POSE.gyroAt))*POSE.gyro;}
+  return[p,r];}
+function botPose(B,dt,now){const o=B.o,m=B.mesh,u=m.userData,U=AR.U,Q=PZ;if(!B.lean)poseReset(B);
+  /* falling into the pit: over the edge, down and gone in half a second */
+  if(o.out==="pit"){if(!B.fall)B.fq=m.quaternion.clone();B.fall=Math.min(1,B.fall+dt*2);m.position.y=-B.fall*3;m.visible=B.fall<1;if(B.blob)B.blob.visible=false;
+    const l=Math.hypot(o.vx,o.vy);if(l>0.02&&!V.run.reduce)m.quaternion.setFromAxisAngle(Q.a.set(-o.vy/l,0,-o.vx/l),POSE.pit*B.fall).multiply(B.fq);return false;}
+  /* the flight: a new one shows as the bot leaving the floor, or as a climb that starts again between two frames */
+  if(o.air){if(!B.tum||o.vz>B.vz+0.01)poseLaunch(B);B.vz=o.vz;}
+  else if(B.tum){const t=B.tum;B.inv=t.n?(o.inverted?1:0):B.inv;   // down: the turn is done, and the landing rocks it
+    if(!V.run.reduce){const k=Math.min(4,POSE.land*Math.abs(B.vz)/Math.sqrt(o.M.len));B.lv[0]+=k*t.ax;B.lv[1]+=k*t.az;}B.tum=null;B.pv=null;}
+  const t=B.tum,k=t?Math.min(1,Math.max(0,(t.v0-o.vz)/POSE.g/t.T)):0;
+  if(!t||!t.n)B.inv+=((o.inverted?1:0)-B.inv)*Math.min(1,dt*10);   // rolls over where it lies when it rights itself
+  const w=t?[0,0]:poseWant(B,dt),n=Math.max(1,Math.ceil(dt*60)),h=dt/n;
+  for(let i=0;i<n;i++)for(const j of [0,1]){B.lv[j]+=((w[j]-B.lean[j])*POSE.spring*POSE.spring-2*POSE.damp*POSE.spring*B.lv[j])*h;B.lean[j]+=B.lv[j]*h;}
+  /* heading, lean, the turn over, which way up, and a meltybrain's own spin (0.1.34: at its weapon's speed, capped like a disc's) */
+  if(u.melty&&!(o.fx&&o.fx.weaponOk===false))B.meltA=((B.meltA||0)+Math.min(o.wp.om,45)*dt)%(2*Math.PI);
+  const q=m.quaternion.setFromAxisAngle(Q.y,o.h-Math.PI/2+(t?t.tw*k:0));
+  q.multiply(Q.q.setFromEuler(Q.e.set(B.lean[0],0,B.lean[1])));
+  if(t)q.multiply(Q.q.setFromAxisAngle(Q.a.set(t.ax,0,t.az),t.n?t.n*Math.PI*k:t.rock*Math.sin(Math.PI*k)));
+  q.multiply(Q.q.setFromAxisAngle(Q.z,B.inv*Math.PI));if(u.melty)q.multiply(Q.q.setFromAxisAngle(Q.y,B.meltA||0));
+  /* it turns about its middle, which is never lower than its lowest edge allows */
+  const H=u.H||0.05,ex=Q.v.set(1,0,0).applyQuaternion(q).y,ey=Q.v.set(0,1,0).applyQuaternion(q).y,ez=Q.v.set(0,0,1).applyQuaternion(q).y;
+  const low=Math.abs(ey)*H/2+(Math.abs(ex)*o.b.widthM+Math.abs(ez)*o.b.lengthM)*POSE.foot,y=Math.max((o.z||0)+H/2,low);
+  Q.v.set(0,H/2,0).applyQuaternion(q);m.position.set((o.x-Q.v.x)*U,(y-Q.v.y)*U,(-o.y-Q.v.z)*U);
+  if(B.blob){const bl=B.blob,up=(o.z||0)*U;bl.visible=m.visible;bl.position.x=o.x*U;bl.position.z=-o.y*U;bl.rotation.y=o.h-Math.PI/2;bl.material.opacity=bl.userData.op/(1+up*2.5);}   // fainter the higher the bot is thrown
+  return true;}
+/* ---- vis/cam.js: the fight camera (moved out of vis/arena.js in 0.1.80). camTick(F, dt, now) runs at the end of
+   arenaTick, once the bots are where the sim says, and moves V.cam. AR.cam holds where it is (x, z, d, shake).
+     the fight view   high, tilted top-down: every fight you drive, unchanged since 0.1.50
+     ringside         (0.1.80) low, beside the bots, over the near kerb (the wall with no screen): replays and the moment of
+                      a knockout. The app asks for it (V.run.ring); a drill never has it (its rings need the high view).
+                      camRing picks the angle and AR.cam.ring holds where it is; AR.cam.mix is how far the camera has swept
+                      from the high view (0) to the low one (1). It never leaves the open side, so no screen, post or
+                      stand comes between it and the bots. Under reduced motion it cuts, keeps one angle and never circles.
+   Reads the fight, never changes it. ---- */
+/* the fight camera's feel (0.1.50): near, how much of the near side's narrowing the zoom allows for; band, how much closer
+   the bots must be before it zooms back in; out and inn, how fast it pulls out and closes in (per second); edge, the
+   margin (a share of the half screen) the bot you drive is kept inside */
+const CAM={near:0.85,band:0.14,out:4,inn:1.1,edge:0.07,fov:50};
+/* ringside: fov, a longer lens than the fight's; pitch and pitchMax, how low it sits and how far it climbs to see over the
+   near kerb or past a bot in front of the other; yaw, the furthest it goes round; edge, the margin round the bots; sweep,
+   seconds from the high view to the low one; turn, how fast it changes angle at most (radians a second); keep, how much better another angle must be (a share of its cost); hold, how long it keeps an angle at least;
+   circle, the slow drift round a knockout; low, how far down a tall screen the bots sit; band, where a finished fight sits on the screen (shares of its height kept clear
+   above and below: the stamp and the card are above it) */
+const RING={fov:42,pitch:0.2,pitchMax:0.75,yaw:0.95,edge:0.1,sweep:0.6,turn:0.8,keep:0.2,hold:2.5,circle:0.16,low:0.3,band:[0.46,0.1]};
+function camTick(F,dt,now){const U=AR.U;
+  /* camera: frame the box round the bots still in it (minibots don't count), in the band the HUD leaves clear */
+  let live=AR.bots.filter(B=>(!B.o.out||B.o.out==="pit"&&B.fall<1)&&!B.o.mini);if(!live.length)live=AR.bots.filter(B=>!B.o.out);   // a bot going down the pit stays in the frame until it is gone (0.1.80)
+  const H=F.arena.half*U,pitch=0.98,sp=Math.sin(pitch),cot=1/Math.tan(pitch),c=AR.cam;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,rM=0.3;
+  /* a thrown bot (0.1.80) shows as far up the screen as the floor cot x its height behind it: frame the top of its flight as soon as it leaves the floor */
+  const top=o=>o.air?Math.max(0,(o.z||0)+Math.max(0,o.vz||0)**2/19.62):0;
+  for(const B of live){const x=B.o.x*U,z=-B.o.y*U,r=botR(B.o)*U*1.25;rM=Math.max(rM,r);x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);z0=Math.min(z0,z-r-top(B.o)*U*cot);z1=Math.max(z1,z+r);}
+  /* a drill (0.1.47): the ring you're on, the one after it and the hold ring are in the frame too, so you can see where to go */
+  if(F.drill&&live.length){const D=F.drill,inc=(px,py,r)=>{const x=px*U,z=-py*U,q=r*U;x0=Math.min(x0,x-q);x1=Math.max(x1,x+q);z0=Math.min(z0,z-q);z1=Math.max(z1,z+q);};
+    for(let i=D.k;i<D.k+2&&i<D.steps.length;i++){const q=D.steps[i];if(q.go)inc(q.go[0],q.go[1],q.r);}if(D.zone)inc(D.zone[0],D.zone[1],D.zone[2]);
+    if(D.steps[D.k]&&D.steps[D.k].pit&&F.arena.pit){const r=F.arena.pit.rect;inc((r[0]+r[2])/2,(r[1]+r[3])/2,(r[2]-r[0])/2);}}
+  if(!live.length){x0=z0=-H;x1=z1=H;}
+  const pad=rM*1.1,minS=Math.max(2.2,rM*4.6),maxS=2*H+1.5,spX=Math.max(minS,Math.min(maxS,x1-x0+2*pad)),spZ=Math.max(minS*0.8,Math.min(maxS,z1-z0+2*pad));
+  const lim=H*0.95;let cx=Math.max(-lim,Math.min(lim,(x0+x1)/2)),cz=Math.max(-lim,Math.min(lim,(z0+z1)/2));
+  const vh=V.h||1,vw=V.w||1,ins=V.run.inset||{},it=Math.max(0,ins.t||0),ib=Math.max(0,ins.b||0),fh=Math.max(0.4,(vh-it-ib)/vh);
+  const tH=Math.tan(CAM.fov*Math.PI/360),tW=tH*vw/vh,zoom=Math.max(0.5,Math.min(2,V.run.zoom||1));
+  const cp=Math.cos(pitch),wantD=Math.max(spX/2/tW+cp*spZ/2*CAM.near,spZ*1.15*sp/2/(tH*fh))*zoom;   // 1.15: the near side looks bigger in perspective; cp*spZ/2: and it is narrower, so a wide box needs more room (0.1.50)
+  /* a calmer zoom (0.1.50): the distance it settles on follows the bots out at once, but only comes back in when they
+     are a good deal closer (CAM.band), so it stops breathing in and out with every shove */
+  if(!(c.wd>0)||wantD>c.wd||wantD<c.wd*(1-CAM.band))c.wd=wantD;
+  const kd=Math.min(1,dt*(c.wd>c.d?CAM.out:CAM.inn)),k=Math.min(1,dt*4);   // pull out quickly when they split, close in gently
+  c.d+=(c.wd-c.d)*kd;
+  cz-=((it-ib)/vh)*c.d*tH/sp;   // aim past the middle so the bots sit in the clear band, not under the cards
+  c.x+=(cx-c.x)*k;c.z+=(cz-c.z)*k;
+  /* the bot you drive is never off the screen (0.1.50; V.run.mark, live fights only): if the smoothed frame would cut it
+     off at a side, or put it under the cards or the controls, the frame moves over by just that much, this frame.
+     A point dz toward the camera from the aim sits at depth d-cp*dz, so the view is narrower there. */
+  {const me=V.run.mark!=null?AR.bots.find(B=>B.o.i===V.run.mark&&!B.o.out):null;
+    if(me){const mx=me.o.x*U,mz=-me.o.y*U,r=botR(me.o)*U*1.25,m=CAM.edge,D=c.d;
+      const dzAt=y=>-y*D*tH/(sp-y*cp*tH),yT=1-2*it/vh-m,yB=-1+2*ib/vh+m;   // how far from the aim a screen height (-1..1) is on the floor
+      if(yT>yB){const lo=dzAt(yT)+r,hi=dzAt(yB)-r;if(lo<hi){const dz=mz-c.z;if(dz<lo)c.z=mz-lo;else if(dz>hi)c.z=mz-hi;}}
+      const half=Math.max(0.05,(D-cp*(mz-c.z))*tW*(1-m)-r),dx=mx-c.x;if(dx>half)c.x=mx-half;else if(dx<-half)c.x=mx+half;}}
+  const d=c.d;
+  let sx=0,sy=0;if(c.shake>0&&!V.run.reduce){sx=(Math.sin(now*0.091)+Math.sin(now*0.137))*c.shake;sy=(Math.cos(now*0.083)+Math.sin(now*0.121))*c.shake;}
+  c.shake=Math.max(0,c.shake-dt*c.shake*6-dt*0.01);
+  /* where the high view is and what it looks at; then the low one, and how far between the two we are */
+  const P=[c.x+sx,Math.sin(pitch)*d+sy,c.z+Math.cos(pitch)*d],A=[c.x+sx*0.5,0,c.z],want=V.run.ring&&!F.drill?1:0;
+  if(c.mix==null||V.run.reduce)c.mix=want;else c.mix+=Math.max(-dt/RING.sweep,Math.min(dt/RING.sweep,want-c.mix));
+  let fov=CAM.fov;
+  if(c.mix>0){const q=camRing(F,dt),e=c.mix*c.mix*(3-2*c.mix);fov+=(RING.fov-fov)*e;
+    q.P[0]+=sx*0.5;q.P[1]+=sy*0.5;for(let i=0;i<3;i++){P[i]+=(q.P[i]-P[i])*e;A[i]+=(q.A[i]-A[i])*e;}}
+  else c.ring=null;
+  if(AR.back)AR.back.visible=c.mix>0;   // Lite's hall (vis/arena.js hallBack): drawn only while the low view can see it
+  if(V.cam.fov!==fov){V.cam.fov=fov;V.cam.updateProjectionMatrix();}
+  /* name tags keep their size on screen: 22 CSS px tall (18 in a rumble of more than two) */
+  const tagPx=AR.bots.filter(B=>B.tag).length>2?18:22,tagS=tagPx/vh*2*Math.tan(fov*Math.PI/360);for(const B of AR.bots)if(B.tag)B.tag.scale.set(tagS*B.tag.userData.asp,tagS,1);
+  V.cam.position.set(P[0],P[1],P[2]);V.cam.lookAt(A[0],A[1],A[2]);}
+
+/* the ringside camera: {P, A}, where it is and what it looks at. Yaw 0 looks straight in from the near side (+z), positive
+   from the right. The yaws it may use are the ones that see every bot through the open side; of those it takes the one that
+   needs the least distance with no bot hidden behind another, and stays put unless another is a good deal better. */
+function camRing(F,dt){const U=AR.U,H=F.arena.half*U,c=AR.cam,snap=!c.ring,L=c.ring||(c.ring={yaw:0,t:0,held:0}),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  /* who is in the picture: the bots still in it. At the end, the one that was counted out and the winner if it is near; or,
+     with the loser down the pit, the bot that put it there and the hole if it is near */
+  let on=AR.bots.filter(B=>!B.o.out&&!B.o.mini);
+  if(F.over){const last=AR.bots.filter(B=>B.o.out&&!B.o.mini).sort((a,b)=>b.o.outAt-a.o.outAt)[0];
+    if(last){const gap=B=>Math.hypot(B.o.x-last.o.x,B.o.y-last.o.y)/(botR(B.o)+botR(last.o)),by=on.sort((a,b)=>gap(a)-gap(b))[0],near=by&&gap(by)<2.2;
+      on=last.o.out==="pit"&&by?(near?[by,last]:[by]):near?[last,by]:[last];}}
+  if(!on.length)on=AR.bots.filter(B=>!B.o.mini);
+  const pts=on.map(B=>{const o=B.o,h=(B.mesh.userData.H||0.05)*U;return{x:o.x*U,y:(o.z||0)*U+h/2,z:-o.y*U,r:botR(o)*U*1.15,h};});
+  const mid=k=>(Math.min(...pts.map(p=>p[k]-p.r))+Math.max(...pts.map(p=>p[k]+p.r)))/2,to={x:mid("x"),z:mid("z"),y:Math.max(0.1,pts.reduce((a,p)=>a+p.y,0)/pts.length)};
+  const ease=(k,v,rate)=>{L[k]=snap||L[k]==null?v:L[k]+(v-L[k])*Math.min(1,dt*rate);};
+  ease("x",to.x,5);ease("y",to.y,5);ease("z",to.z,5);
+  /* the clear band of the screen, as in the fight view; a finished fight sits low, under the stamp and the card */
+  const vh=V.h||1,ins=V.run.inset||{},it=F.over?vh*RING.band[0]:Math.max(0,ins.t||0),ib=F.over?vh*RING.band[1]:Math.max(0,ins.b||0),fh=Math.max(0.3,(vh-it-ib)/vh);
+  const tall=F.over?0:clamp(vh/(V.w||1)-1,0,1)*RING.low*fh;   // on a tall screen the bots sit below the middle: the hall over them, not bare floor under them
+  const tH=Math.tan(RING.fov*Math.PI/360),tW=tH*(V.w||1)/vh,m=1-RING.edge;
+  /* the distance that holds every bot from a yaw and a pitch, aimed at (x, y, z) */
+  const need=(yaw,pit,at)=>{const s=Math.sin(yaw),k=Math.cos(yaw),sp=Math.sin(pit),cp=Math.cos(pit);let d=2;
+    for(const p of pts){const x=p.x-at.x,y=p.y-at.y,z=p.z-at.z,f=x*s+z*k,u=x*k-z*s,w=f*cp+y*sp,v=y*cp-f*sp;
+      d=Math.max(d,w+(Math.abs(u)+p.r)/(tW*m),w+(Math.abs(v)+p.h/2+p.r*sp)/(tH*fh*m));}return d;};
+  /* 0 when every bot is clear of the others from this yaw, 1 when one is right behind another */
+  const hid=yaw=>{let q=0;for(let i=0;i<pts.length;i++)for(let j=0;j<i;j++){const a=pts[i],b=pts[j],u=Math.abs((a.x-b.x)*Math.cos(yaw)-(a.z-b.z)*Math.sin(yaw));q=Math.max(q,1-u/(0.75*(a.r+b.r)));}return Math.max(0,q);};
+  /* true when a wall ram stands between a bot and the camera */
+  const ram=(yaw,d)=>{const X=to.x+Math.sin(yaw)*d,Z=to.z+Math.cos(yaw)*d,Y=to.y+d*0.2;
+    return AR.haz.some(z=>z.reach&&pts.some(p=>{for(let i=1;i<12;i++){const t=i*0.06;if(Math.abs(p.x+(X-p.x)*t-z.base.x)<z.w/2&&Math.abs(p.z+(Z-p.z)*t-z.base.z)<z.d/2&&p.y+(Y-p.y)*t<z.ht)return true;}return false;}));};
+  /* the open side: how far round it can go before a side wall comes between it and a bot (a wide screen sees further round, so it goes less far) */
+  const wide=clamp(1.3-Math.atan(tW),0.25,RING.yaw);let lo=-wide,hi=wide;
+  for(const p of pts){const g=H+0.3-p.z;hi=Math.min(hi,Math.atan2(H-0.2-p.x,g));lo=Math.max(lo,-Math.atan2(H-0.2+p.x,g));}
+  lo=Math.min(0,lo);hi=Math.max(0,hi);
+  const cost=yaw=>{const d=need(yaw,RING.pitch,to);return d+5*hid(yaw)+(ram(yaw,d)?6:0)+Math.max(0,Math.abs(to.x+Math.sin(yaw)*d)-H-1)*3;};   // the last: not in among the side stands
+  if(V.run.reduce)L.want=0;
+  else if((L.held+=dt)>RING.hold||snap){let best=0,bc=1e9;for(let i=0;i<=12;i++){const y=lo+(hi-lo)*i/12,q=cost(y);if(q<bc){bc=q;best=y;}}   // looks round only when it may move
+    if(snap||cost(clamp(L.want,lo,hi))*(1-RING.keep)>bc){L.want=best;L.held=0;}}
+  let yaw=clamp(L.want,lo,hi);
+  if(F.over&&!V.run.reduce){L.t+=dt;yaw=clamp(yaw+RING.circle*L.t*(yaw>0?-1:1),lo,hi);}   // a slow drift round the knockout
+  {const was=L.yaw,q=RING.turn*dt;ease("yaw",yaw,V.run.reduce?1e3:2.5);if(!snap&&!V.run.reduce)L.yaw=clamp(L.yaw,was-q,was+q);}
+  /* low, but over the near kerb (0.35 high) to at least the bottom third of each bot, and higher when one bot hides another */
+  let pit=RING.pitch+0.22*hid(L.yaw);for(const p of pts)pit=Math.max(pit,Math.atan2(0.35-Math.max(0,p.y-p.h/6),Math.max(0.15,(H-p.z)/Math.cos(L.yaw))));
+  ease("pit",Math.min(RING.pitchMax,pit),3);
+  const wd=need(L.yaw,L.pit,L)*clamp(V.run.zoom||1,0.5,2);ease("d",wd,wd>(L.d||0)?6:1.4);
+  const s=Math.sin(L.yaw),k=Math.cos(L.yaw),sp=Math.sin(L.pit),cp=Math.cos(L.pit),up=((it-ib)/vh+tall)*tH*L.d;   // up: slide the picture so the bots sit in the clear band
+  const A=[L.x-s*sp*up,L.y+cp*up,L.z-k*sp*up],P=[A[0]+s*cp*L.d,Math.max(0.5,A[1]+sp*L.d),A[2]+k*cp*L.d];
+  return{P,A};}
 /* ---- vis/arena.js: the arena view. setFight(F) builds the scene from a SCRAP_SIM fight the app passes in (F.arena:
    floor, walls, the pit, wall pushers and floor spinners; F.bots: a mesh per bot from its build) and each frame draws the
    bots where the sim has them. The vis reads F; it never steps it. Units: the scene is in "beetle metres x 4" (AU per sim
@@ -6145,7 +6327,7 @@ function crowdShow(){const K=AR.kit;if(!K)return;for(const c of K.crowd)c.visibl
      pit        a black hole under a hatched cover that slides away when it opens
      pusher     a slab in the wall that shoves out and lights amber while it fires
      spinner    a disc in the floor that spins and lights while it fires
-     crowd      people standing beyond the far walls (Full and Ultra only; Lite gets a plain dark backdrop): since 0.1.75 rendered
+     crowd      people standing beyond the far walls (Full and Ultra only; Lite has a painted hall instead, drawn only for the ringside camera: hallBack): since 0.1.75 rendered
                 people (vis/crowd.js crowdBand), with the old canvas texture of heads standing in until their picture lands
      props      crates and the like beyond the walls (Full and Ultra only, vis/props.js), at the workshop's half scale
      kit        on Full and Ultra the arena kit (models/arena-kit.glb, vis/props.js) swaps in for the coded kerbs, posts,
@@ -6180,7 +6362,7 @@ function arenaClear(){fxClear();for(const B of AR.bots){disposeClone(B.mesh);blo
   if(AR.lights){V.scene.remove(AR.lights);AR.lights.traverse(l=>{if(l.shadow&&l.shadow.map)l.shadow.dispose();});AR.lights=null;}   // the key light's shadow map is a GPU target
   for(const m of AR.kitMats||[])m.dispose();AR.kitMats=[];AR.kit=null;
   if(AR.floorMat){AR.floorMat.dispose();AR.floorMat=null;}for(const t of AR.floorTex)t.dispose();AR.floorTex=[];   // the floor's own material and its tile (the photo plate it starts with is M.arenaFloor's)
-  AR.g=null;AR.F=null;AR.bots=[];AR.haz=[];AR.rings=null;AR.pitCover=null;fxClear();}
+  AR.g=null;AR.F=null;AR.bots=[];AR.haz=[];AR.rings=null;AR.pitCover=null;AR.back=null;fxClear();}
 /* the dressing scale: scene units per real metre for everything outside the walls (props, stands, the flat crowd), so they
    agree with each other. Real size (AR.U) where that is small enough, else capped, so a beetle arena (4 units a metre) isn't
    ringed by giants (0.1.21.1; the props used it alone from 0.1.21.0 and the people were drawn at about a third of it) */
@@ -6212,6 +6394,33 @@ function wallBoards(g,F,H,lite){const tex=boardTex(F,lite),n=Math.max(2,2*Math.r
   const m=new THREE.MeshLambertMaterial(lite?{map:tex}:{map:tex,emissive:0x2a2a2a,emissiveMap:tex});let first=true;
   for(const [x,z,ry] of lite?[[0,-o,0]]:[[0,-o,0],[-o,0,Math.PI/2],[o,0,-Math.PI/2]]){const b=new THREE.Mesh(new THREE.PlaneGeometry(2*H,BOARD.h),m);
     b.position.set(x,BOARD.y,z);b.rotation.y=ry;b.userData.own=first;first=false;b.renderOrder=3;g.add(b);}}
+/* Lite's hall (0.1.80): what the ringside camera (vis/cam.js) sees beyond the walls, where Full and Ultra have their stands
+   and people. One painted strip round the three far sides (the near side is where the camera is): rows of people, more of
+   them where the venue has stands, the dark hall over them and a rig of lamps in the venue's own light. One mesh of six
+   triangles, unlit, one 1024 x 256 texture, and hidden (AR.back) for every fight seen from above, so it costs those nothing.
+   Seeded from the arena's id: a venue's hall is the same every visit */
+const HALL={w:14,h:7,off:2.2,rows:[2,5]};   // one repeat of the picture in scene units, how far behind the walls, the rows without and with stands
+function hallTex(F){const W=1024,Hh=256,c=document.createElement("canvas");c.width=W;c.height=Hh;const g=c.getContext("2d"),LK=arenaLook(F),A=F.arena,u=Hh/HALL.h;   // u: px per scene unit
+  let q=11;for(const ch of String(A.id||"arena"))q=(q*31+ch.charCodeAt(0))%2147483647;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+  const lamp=new THREE.Color(LK.spot).getStyle().replace(/[^0-9,]/g,""),glow=(x,y,R,a)=>{const gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,`rgba(${lamp},${a})`);gr.addColorStop(1,`rgba(${lamp},0)`);g.fillStyle=gr;g.fillRect(x-R,y-R,2*R,2*R);};
+  const sky=g.createLinearGradient(0,0,0,Hh);sky.addColorStop(0,"#0e0e0d");sky.addColorStop(0.45,"#16171a");sky.addColorStop(1,"#1b1b1c");g.fillStyle=sky;g.fillRect(0,0,W,Hh);   // its top is the clear colour, so it has no edge
+  for(let x=0;x<W;x+=128){g.fillStyle="#1d1f22";g.fillRect(x+60,Hh*0.16,7,Hh*0.84);}   // the hall's uprights
+  /* the rig: a truss with lamps on it */
+  const ty=Hh*0.2;g.strokeStyle="#2a2d31";g.lineWidth=2;g.beginPath();g.moveTo(0,ty);g.lineTo(W,ty);g.moveTo(0,ty+9);g.lineTo(W,ty+9);for(let x=0;x<W;x+=16){g.moveTo(x,ty+9);g.lineTo(x+8,ty);g.lineTo(x+16,ty+9);}g.stroke();
+  for(let x=64;x<W;x+=128){glow(x,ty+14,46,0.34);g.fillStyle=`rgb(${lamp})`;g.fillRect(x-7,ty+10,14,6);}
+  /* the people, back row first and darker: heads and shoulders, a few with their arms up */
+  const n=HALL.rows[KIT_STANDS[A.id]?1:0],s=0.42*u,DIM=new THREE.Color(0x6a6c72);   // DIM: the people sit in the dark, so the bots are what shines
+  for(let k=n-1;k>=0;k--){const y0=Hh-(0.95+k*0.5)*u,lit=0.36-k*0.05;
+    g.fillStyle=`rgb(${24-k*2},${24-k*2},${26-k*2})`;g.fillRect(0,y0+s*0.95,W,Hh);   // the step they are on
+    for(let x=(k%2)*s*0.6;x<W-s*0.5;x+=s*(1.12+r()*0.35)){if(r()<0.1)continue;const y=y0+(r()-0.5)*s*0.3,col=h=>new THREE.Color(h).lerp(DIM,0.3).multiplyScalar(lit).getStyle(),sh=col(CROWD_SHIRTS[r()*CROWD_SHIRTS.length|0]),sk=col(CROWD_SKIN[r()*CROWD_SKIN.length|0]),hr=col(CROWD_HAIR[r()*CROWD_HAIR.length|0]);
+      g.fillStyle=sh;g.beginPath();g.ellipse(x,y+s*0.78,s*0.46,s*0.5,0,Math.PI,0);g.lineTo(x+s*0.44,y+s*1.6);g.lineTo(x-s*0.44,y+s*1.6);g.fill();
+      if(r()<0.12){g.strokeStyle=sk;g.lineWidth=s*0.15;g.beginPath();g.moveTo(x-s*0.4,y+s*0.6);g.lineTo(x-s*0.5,y-s*0.3);g.moveTo(x+s*0.4,y+s*0.6);g.lineTo(x+s*0.5,y-s*0.3);g.stroke();}
+      g.fillStyle=hr;g.beginPath();g.arc(x,y-s*0.03,s*0.25,0,7);g.fill();g.fillStyle=sk;g.beginPath();g.ellipse(x,y+s*0.05,s*0.2,s*0.23,0,0,7);g.fill();}}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=THREE.RepeatWrapping;return t;}
+function hallBack(g,F,H){const o=H+HALL.off,e=H+4,P=[],T=[],I=[];let at=0;   // e: how far the sides run toward the camera
+  const path=[[-o,e],[-o,-o],[o,-o],[o,e]];path.forEach(([x,z],i)=>{if(i)at+=Math.hypot(x-path[i-1][0],z-path[i-1][1])/HALL.w;P.push(x,0,z,x,HALL.h,z);T.push(at,0,at,1);if(i){const n=i*2;I.push(n-2,n,n-1,n-1,n,n+1);}});
+  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(P,3));geo.setAttribute("uv",new THREE.Float32BufferAttribute(T,2));geo.setIndex(I);
+  const m=AR.back=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:hallTex(F)}));m.visible=false;m.userData.own=true;m.raycast=()=>{};g.add(m);}
 function buildArena(F){
   arenaClear();const M=V.mats,lite=V.tier==="lite",U=AR.U=4/F.M.len,D=AR.D=Math.min(U,ARENA_PROP_UNITS),A=F.arena,H=A.half*U,g=new THREE.Group();
   const kit=AR.kit={walls:[],posts:[],crowd:[],pit:null,floor:null,grid:null,H};
@@ -6234,6 +6443,7 @@ function buildArena(F){
     if(!near){const s=new THREE.Mesh(new THREE.BoxGeometry(w,sh,d*0.3),M.glass);s.position.set(x,kh+sh/2,z);s.renderOrder=2;g.add(s);}
     if(!near){const rail=new THREE.Mesh(new THREE.BoxGeometry(w,0.05,d),M.wall);rail.position.set(x,kh+sh,z);g.add(rail);}}
   wallBoards(g,F,H,lite);
+  if(lite)hallBack(g,F,H);
   /* posts at the corners carry the hazard lights */
   AR.lamps=[];for(const sx of [-1,1])for(const sz of [-1,1]){const ph=sz>0?kh+0.1:kh+sh+0.2,p=new THREE.Mesh(new THREE.BoxGeometry(0.2,ph,0.2),M.wall);p.position.set(sx*(H+t/2),ph/2,sz*(H+t/2));g.add(p);   // the near posts stop at the kerb
     const lamp=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.12,0.24),M.haz.clone());lamp.userData.own=true;lamp.position.set(sx*(H+t/2),ph+0.06,sz*(H+t/2));g.add(lamp);AR.lamps.push(lamp);kit.posts.push({p,lamp,near:sz>0});}
@@ -6274,7 +6484,7 @@ function buildArena(F){
   if(!lite){const sp=new THREE.SpotLight(LK.spot,1.45,0,Math.atan(1.25/2.6),0.7,0);sp.position.set(0,H*2.6,0);sp.target.position.set(0,0,0);L.add(sp,sp.target);}
   AR.lights=L;AR.g=g;AR.F=F;AR.pitOpenAt=null;
   AR.cam={x:0,z:0,d:H*3,shake:0};
-  V.scene.add(g,L);propArena(F);return g;}
+  V.scene.add(g,L);crowdShow();propArena(F);return g;}   // crowdShow: with the picture already in (every fight after the first) crowdWhen ran before AR.g was set, and the dots stayed
 
 const botR=o=>0.5*Math.hypot(o.b.widthM,o.b.lengthM);   // the body's half diagonal (o.rad reaches out to the weapon)
 /* a name tag over a bot: a sprite with the name on a dark pill and a team-coloured dot (the team's badge with a livery,
@@ -6409,26 +6619,14 @@ function hazLit(m,on){m.color.copy(on?V.mats.hazOn.color:V.mats.haz.color);if(m.
 /* the same fight again from another moment (a replay seek: the app re-runs the sim from the start): keep the scene, point
    it at the new F. Only when the arena and the bots are the same; otherwise false and the caller builds afresh. */
 function arenaRebind(F){if(!AR.F||!AR.g||AR.F.seed!==F.seed||AR.F.arena.id!==F.arena.id||AR.F.bots.length!==F.bots.length)return false;
-  AR.F=F;AR.pitOpenAt=null;AR.bots.forEach((B,i)=>{const o=F.bots[i];B.o=o;B.fall=0;B.inv=o.inverted?1:0;B.shots=o.wp.shots;B.flipT=-9;B.kshots=o.kick?o.kick.shots:0;B.kickT=-9;B.mesh.visible=true;wearClear(B);});
-  for(const c of FX.chunks){c.m.parent&&c.m.parent.remove(c.m);c.m.material.dispose();}FX.chunks=[];
+  AR.F=F;AR.pitOpenAt=null;AR.cam.ring=null;AR.bots.forEach((B,i)=>{const o=F.bots[i];B.o=o;poseReset(B);B.shots=o.wp.shots;B.flipT=-9;B.kshots=o.kick?o.kick.shots:0;B.kickT=-9;B.mesh.visible=true;wearClear(B);});
+  fxWreckClear();
   for(const n of FX.nums)fxNumDrop(n);FX.nums=[];markClear();return true;}
 /* each frame: put the bots where the sim says, animate weapons, hazards and the pit, move the camera */
-/* the fight camera's feel (0.1.50): near, how much of the near side's narrowing the zoom allows for; band, how much closer
-   the bots must be before it zooms back in; out and inn, how fast it pulls out and closes in (per second); edge, the
-   margin (a share of the half screen) the bot you drive is kept inside */
-const CAM={near:0.85,band:0.14,out:4,inn:1.1,edge:0.07};
 function arenaTick(dt,now){const F=AR.F;if(!F||!AR.g)return;const U=AR.U;crowdTick(dt);
   for(const B of AR.bots){const o=B.o,m=B.mesh,u=m.userData;
-    /* falling into the pit: sink and fade out over half a second */
     botMarks(B,dt);fwdMark(B);
-    if(o.out==="pit"){B.fall=Math.min(1,B.fall+dt*2);m.position.y=-B.fall*3;m.visible=B.fall<1;if(B.blob)B.blob.visible=false;continue;}
-    B.inv+=((o.inverted?1:0)-B.inv)*Math.min(1,dt*10);   // roll over smoothly when the sim flips it
-    m.position.set(o.x*U,(o.z||0)*U+B.inv*(u.H||0.05)*U,-o.y*U);
-    /* a meltybrain (0.1.34) turns as a whole, at its weapon's speed (capped like a disc's); o.h stays its heading */
-    if(u.melty&&!(o.fx&&o.fx.weaponOk===false))B.meltA=((B.meltA||0)+Math.min(o.wp.om,45)*dt)%(2*Math.PI);
-    m.rotation.set(0,o.h-Math.PI/2+(u.melty?B.meltA||0:0),0);m.rotateZ(B.inv*Math.PI);
-    if(B.blob){const bl=B.blob,up=(o.z||0)*U;bl.visible=m.visible;bl.position.x=m.position.x;bl.position.z=m.position.z;bl.rotation.y=o.h-Math.PI/2;bl.material.opacity=bl.userData.op/(1+up*2.5);}   // fainter the higher the bot is thrown
-    if(o.held!=null)m.rotateX(0.35);else if(o.under)m.rotateX(0.12);
+    if(!botPose(B,dt,now))continue;   // where the bot is and how it sits (vis/pose.js)
     /* the ground the bot has covered, for what rolls */
     const sp=(Math.cos(o.h)*o.vx+Math.sin(o.h)*o.vy);B.wheelA-=sp*dt/(0.028*o.M.len);
     /* everything that rolls, on every tier: a wheel or a sprocket turns at the bot's speed (kind "spr"), a belt's sections move one link and snap back */
@@ -6441,7 +6639,7 @@ function arenaTick(dt,now){const F=AR.F;if(!F||!AR.g)return;const U=AR.U;crowdTi
       for(const L of u.legs){const s=Math.sin(B.legA+L.userData.ph),H=u.H||0.05;L.position.y=Math.max(0,s)*H*0.18;L.rotation.x=Math.cos(B.legA+L.userData.ph)*0.25;}}
     /* the weapon */
     const W=o.b.weapon;
-    if(u.spin){const r=Math.min(o.wp.om,45);u.spin.rotation[u.spin.userData.axis]+=r*dt*(u.spin.userData.axis==="x"?-1:1);
+    if(u.spin){const r=Math.min(o.wp.om,45);u.spin.rotation[u.spin.userData.axis]+=r*dt*(u.spin.userData.turn||1);   // one on its side turns up at the front, the way the sim throws; the saw pulls back along its underside
       if(u.blur)u.blur.material.opacity=o.fx&&o.fx.weaponOk===false?0:0.45*Math.min(1,o.wp.om/(W.omega||1));
       u.spin.visible=!(o.fx&&o.fx.weaponOk===false&&o.st.parts.weapon<=0);}
     if(u.flip){if(o.wp.shots<B.shots)B.flipT=now;B.shots=o.wp.shots;const k=Math.max(0,1-(now-B.flipT)/350);u.flip.rotation.x=1.1*Math.sin(Math.min(1,k*1.4)*Math.PI/2);}
@@ -6469,41 +6667,7 @@ function arenaTick(dt,now){const F=AR.F;if(!F||!AR.g)return;const U=AR.U;crowdTi
   /* the pit cover slides off when it opens */
   if(AR.pitCover){const open=F.arena.pit&&F.t>=F.arena.pit.openS;if(open&&AR.pitOpenAt==null)AR.pitOpenAt=now;
     const k=AR.pitOpenAt==null?0:Math.min(1,(now-AR.pitOpenAt)/600);AR.pitCover.m.position.x=AR.pitCover.x0+AR.pitCover.w*1.05*k;AR.pitCover.m.visible=k<1;}
-  /* camera: frame the box round the bots still in it (minibots don't count), in the band the HUD leaves clear */
-  let live=AR.bots.filter(B=>!B.o.out&&!B.o.mini);if(!live.length)live=AR.bots.filter(B=>!B.o.out);
-  const H=F.arena.half*U,pitch=0.98,sp=Math.sin(pitch),c=AR.cam;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,rM=0.3;
-  for(const B of live){const x=B.o.x*U,z=-B.o.y*U,r=botR(B.o)*U*1.25;rM=Math.max(rM,r);x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);z0=Math.min(z0,z-r);z1=Math.max(z1,z+r);}
-  /* a drill (0.1.47): the ring you're on, the one after it and the hold ring are in the frame too, so you can see where to go */
-  if(F.drill&&live.length){const D=F.drill,inc=(px,py,r)=>{const x=px*U,z=-py*U,q=r*U;x0=Math.min(x0,x-q);x1=Math.max(x1,x+q);z0=Math.min(z0,z-q);z1=Math.max(z1,z+q);};
-    for(let i=D.k;i<D.k+2&&i<D.steps.length;i++){const q=D.steps[i];if(q.go)inc(q.go[0],q.go[1],q.r);}if(D.zone)inc(D.zone[0],D.zone[1],D.zone[2]);
-    if(D.steps[D.k]&&D.steps[D.k].pit&&F.arena.pit){const r=F.arena.pit.rect;inc((r[0]+r[2])/2,(r[1]+r[3])/2,(r[2]-r[0])/2);}}
-  if(!live.length){x0=z0=-H;x1=z1=H;}
-  const pad=rM*1.1,minS=Math.max(2.2,rM*4.6),maxS=2*H+1.5,spX=Math.max(minS,Math.min(maxS,x1-x0+2*pad)),spZ=Math.max(minS*0.8,Math.min(maxS,z1-z0+2*pad));
-  const lim=H*0.95;let cx=Math.max(-lim,Math.min(lim,(x0+x1)/2)),cz=Math.max(-lim,Math.min(lim,(z0+z1)/2));
-  const vh=V.h||1,vw=V.w||1,ins=V.run.inset||{},it=Math.max(0,ins.t||0),ib=Math.max(0,ins.b||0),fh=Math.max(0.4,(vh-it-ib)/vh);
-  const tH=Math.tan(V.cam.fov*Math.PI/360),tW=tH*vw/vh,zoom=Math.max(0.5,Math.min(2,V.run.zoom||1));
-  const cp=Math.cos(pitch),wantD=Math.max(spX/2/tW+cp*spZ/2*CAM.near,spZ*1.15*sp/2/(tH*fh))*zoom;   // 1.15: the near side looks bigger in perspective; cp*spZ/2: and it is narrower, so a wide box needs more room (0.1.50)
-  /* a calmer zoom (0.1.50): the distance it settles on follows the bots out at once, but only comes back in when they
-     are a good deal closer (CAM.band), so it stops breathing in and out with every shove */
-  if(!(c.wd>0)||wantD>c.wd||wantD<c.wd*(1-CAM.band))c.wd=wantD;
-  const kd=Math.min(1,dt*(c.wd>c.d?CAM.out:CAM.inn)),k=Math.min(1,dt*4);   // pull out quickly when they split, close in gently
-  c.d+=(c.wd-c.d)*kd;
-  cz-=((it-ib)/vh)*c.d*tH/sp;   // aim past the middle so the bots sit in the clear band, not under the cards
-  c.x+=(cx-c.x)*k;c.z+=(cz-c.z)*k;
-  /* the bot you drive is never off the screen (0.1.50; V.run.mark, live fights only): if the smoothed frame would cut it
-     off at a side, or put it under the cards or the controls, the frame moves over by just that much, this frame.
-     A point dz toward the camera from the aim sits at depth d-cp*dz, so the view is narrower there. */
-  {const me=V.run.mark!=null?AR.bots.find(B=>B.o.i===V.run.mark&&!B.o.out):null;
-    if(me){const mx=me.o.x*U,mz=-me.o.y*U,r=botR(me.o)*U*1.25,m=CAM.edge,D=c.d;
-      const dzAt=y=>-y*D*tH/(sp-y*cp*tH),yT=1-2*it/vh-m,yB=-1+2*ib/vh+m;   // how far from the aim a screen height (-1..1) is on the floor
-      if(yT>yB){const lo=dzAt(yT)+r,hi=dzAt(yB)-r;if(lo<hi){const dz=mz-c.z;if(dz<lo)c.z=mz-lo;else if(dz>hi)c.z=mz-hi;}}
-      const half=Math.max(0.05,(D-cp*(mz-c.z))*tW*(1-m)-r),dx=mx-c.x;if(dx>half)c.x=mx-half;else if(dx<-half)c.x=mx+half;}}
-  const d=c.d;
-  let sx=0,sy=0;if(c.shake>0&&!V.run.reduce){sx=(Math.sin(now*0.091)+Math.sin(now*0.137))*c.shake;sy=(Math.cos(now*0.083)+Math.sin(now*0.121))*c.shake;}
-  c.shake=Math.max(0,c.shake-dt*c.shake*6-dt*0.01);
-  /* name tags keep their size on screen: 22 CSS px tall (18 in a rumble of more than two) */
-  const tagPx=AR.bots.filter(B=>B.tag).length>2?18:22,tagS=tagPx/vh*2*tH;for(const B of AR.bots)if(B.tag)B.tag.scale.set(tagS*B.tag.userData.asp,tagS,1);
-  V.cam.position.set(c.x+sx,Math.sin(pitch)*d+sy,c.z+Math.cos(pitch)*d);V.cam.lookAt(c.x+sx*0.5,0,c.z);}
+  camTick(F,dt,now);}
 
 /* the forward arrow (0.1.49): a pale chevron on the floor just ahead of the bot the app names (V.run.mark: the bot you
    are driving, or null), so which end is the front is never a guess. One flat two-triangle mesh, the same on every
@@ -6528,9 +6692,15 @@ function arenaPick(px,py){if(!AR.F||!V.w)return null;const v=new THREE.Vector3(p
 /* ---- vis/fx.js: hit feedback in the arena. The app passes the sim's fx events in (SCRAP_VIS.fx([...]), from F.fxq) plus
    a "part" event when a part is destroyed; energies are divided by the class's mass multiplier, so a beetle and a
    heavyweight hit of the same weight look alike.
-     sparks   one pool of points (Lite 90, Full and Ultra 260); a hit throws 4 + energy-scaled sparks, white-hot to amber,
-              falling under gravity. On Ultra they are bright enough for the bloom to catch.
-     parts    a destroyed part's mesh is copied and flung off, spinning, then fades (at most 6 in the air)
+     sparks   one pool (Lite 90, Full and Ultra 260) drawn as streaks, one mesh and one draw call: each spark is a thin kite
+              of two triangles from where it is back along the way it came, turned to the camera. A hit throws 4 + energy-scaled
+              sparks, white-hot, cooling to red, falling and bouncing. They stream the way the weapon throws (fxDir, 0.1.80):
+              off a flat disc along its rim, up and forward off a vertical one, back off a saw or a spear; a hit with no weapon
+              behind it (a ram, a wall, a hammer) scatters them. On Ultra they are bright enough for the bloom to catch.
+     parts    (0.1.80) a destroyed part comes off whole, thrown the way of the hit, bounces off the floor and the walls,
+              lies down flat and stays there until the round ends. Bots shove it along and the open pit swallows it. It is
+              the bot's own pieces moved to the floor, so it costs no more to draw than before it broke (WRECK.max: the most
+              pieces lying about, oldest out first). Reduced motion: it drops beside the bot. A replay seek clears them
      smoke    a bot whose battery smokes trails grey puffs (Lite: fewer, larger)
      finish   {k:"finish", v}: a fight just ended with v out: a shower of sparks, a shake and the crowd up
      shake    the camera shakes in proportion to the hit (none under reduced motion: arena.js)
@@ -6542,23 +6712,21 @@ function arenaPick(px,py){if(!AR.F||!V.w)return null;const v=new THREE.Vector3(p
               small painted texture (four marks in it); when the pool is full the oldest mark is drawn over (Lite 12
               marks and a smaller texture, Full 32, Ultra 48). They stay for the round; a replay that starts over
               clears them.
-   Settings → Effects: Reduced (V.run.fxLow): a quarter of the sparks, no flying parts, at most three puffs of smoke
+   Settings → Effects: Reduced (V.run.fxLow): a quarter of the sparks, no torn-off parts, at most three puffs of smoke
    (the numbers stay: they are information, not decoration).
    Particles use no Math.random either: a small seeded generator, so a replay looks the same. ---- */
-const FX={pts:null,n:0,pos:null,vel:null,life:null,chunks:[],puffs:[],nums:[],seed:12345,smokeT:0};
+const FX={mesh:null,n:0,pos:null,vel:null,life:null,max:null,wait:null,heat:null,live:0,hit:{},chunks:[],puffs:[],nums:[],seed:12345,smokeT:0};
 const fxR=()=>(FX.seed=(FX.seed*16807)%2147483647)/2147483647;
 function fxInit(){fxClear();const lite=V.tier==="lite",n=FX.n=lite?90:260;
-  FX.pos=new Float32Array(n*3);FX.vel=new Float32Array(n*3);FX.life=new Float32Array(n);
-  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(FX.pos,3));
-  const col=new Float32Array(n*3);g.setAttribute("color",new THREE.BufferAttribute(col,3));
-  const m=V.mats.spark.clone();m.vertexColors=true;m.userData={};
-  FX.pts=new THREE.Points(g,m);FX.pts.frustumCulled=false;FX.pts.userData.own=true;FX.pts.renderOrder=3;
-  for(let i=0;i<n;i++)FX.pos[i*3+1]=-99;
-  if(AR.g)AR.g.add(FX.pts);markInit();}
-function fxClear(){for(const c of FX.chunks){if(c.m.parent)c.m.parent.remove(c.m);c.m.material.dispose();}for(const p of FX.puffs){p.m.parent&&p.m.parent.remove(p.m);p.m.geometry.dispose();}
+  FX.pos=new Float32Array(n*3);FX.vel=new Float32Array(n*3);for(const k of ["life","max","wait","heat"])FX[k]=new Float32Array(n);FX.live=0;FX.hit={};
+  const g=new THREE.BufferGeometry(),idx=[];for(const k of ["position","color"])g.setAttribute(k,new THREE.BufferAttribute(new Float32Array(n*12),3).setUsage(THREE.DynamicDrawUsage));
+  for(let i=0;i<n;i++)idx.push(i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3);g.setIndex(idx);   // tail, one side, tip, the other side
+  FX.mesh=new THREE.Mesh(g,V.mats.spark.clone());if(V.tier==="ultra")FX.mesh.material.color.multiplyScalar(SPARK.glow);FX.mesh.frustumCulled=false;FX.mesh.visible=false;FX.mesh.userData.own=true;FX.mesh.renderOrder=3;
+  if(AR.g)AR.g.add(FX.mesh);markInit();}
+function fxClear(){fxWreckClear();for(const p of FX.puffs){p.m.parent&&p.m.parent.remove(p.m);p.m.geometry.dispose();}
   for(const n of FX.nums)fxNumDrop(n);
   MARKS.mesh=null;   // its geometry, material and texture go with the arena (arenaClear)
-  FX.chunks=[];FX.puffs=[];FX.nums=[];if(FX.pts){FX.pts.geometry.dispose();FX.pts.material.dispose();if(FX.pts.parent)FX.pts.parent.remove(FX.pts);FX.pts=null;}}
+  FX.puffs=[];FX.nums=[];if(FX.mesh){FX.mesh.geometry.dispose();FX.mesh.material.dispose();if(FX.mesh.parent)FX.mesh.parent.remove(FX.mesh);FX.mesh=null;}}
 /* ---- marks on the floor ---- */
 const MARKS={n:0,i:0,mesh:null,pos:null,uv:null,minE:6};
 /* the four marks, two by two: scorch, gouge / scuff, chips. Dark with a few pale flecks; drawn once, from a fixed seed */
@@ -6588,12 +6756,32 @@ function fxMark(x,z,s,kind,a){const M=MARKS,F=AR.F;if(!M.mesh||!F)return;const U
   const C=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let k=0;k<4;k++){const dx=C[k][0],dz=C[k][1];P[i*12+k*3]=x+dx*c-dz*sn;P[i*12+k*3+1]=y;P[i*12+k*3+2]=z+dx*sn+dz*c;
     T[i*8+k*2]=u0+(dx>0?0.5-e:e);T[i*8+k*2+1]=v0+(dz<0?0.5-e:e);}
   M.mesh.geometry.attributes.position.needsUpdate=true;M.mesh.geometry.attributes.uv.needsUpdate=true;}
+/* ---- sparks ---- */
+/* width: CSS px across; trail: seconds of flight a streak shows; stream: seconds a directed hit keeps throwing them;
+   cone: how far they stray from the way they are thrown; stray: the share that goes anywhere; glow: how much brighter on
+   Ultra, which adds light up before it is encoded for the screen: the same colour came out flat orange there */
+const SPARK={glow:4,width:{lite:2.4,full:2.6,ultra:2.6},trail:0.05,stream:0.12,cone:0.32,stray:0.2};
 let fxNext=0;
-function fxSpark(x,y,z,n,speed){if(!FX.pts)return;const col=FX.pts.geometry.attributes.color.array;
-  for(let k=0;k<n;k++){const i=fxNext;fxNext=(fxNext+1)%FX.n;const a=fxR()*Math.PI*2,up=0.3+fxR()*0.9,s=speed*(0.4+fxR());
-    FX.pos[i*3]=x;FX.pos[i*3+1]=y;FX.pos[i*3+2]=z;FX.vel[i*3]=Math.cos(a)*s;FX.vel[i*3+1]=up*s;FX.vel[i*3+2]=Math.sin(a)*s;FX.life[i]=0.25+fxR()*0.45;
-    const hot=fxR();col[i*3]=1;col[i*3+1]=0.65+0.35*hot;col[i*3+2]=0.25+0.6*hot*hot;}
-  FX.pts.geometry.attributes.color.needsUpdate=true;}
+/* n sparks from a point at about this speed; d: the way they are thrown ([x, y, z], scene axes, length 1), or none to scatter */
+function fxSpark(x,y,z,n,speed,d){if(!FX.mesh)return;
+  for(let k=0;k<n;k++){const i=fxNext,j=i*3;fxNext=(fxNext+1)%FX.n;const a=fxR()*Math.PI*2,up=0.3+fxR()*0.9,s=speed*(0.4+fxR());let vx=Math.cos(a)*s,vy=up*s,vz=Math.sin(a)*s;
+    if(d&&fxR()>SPARK.stray){const q=speed*(0.9+fxR()*1.1),c=SPARK.cone*Math.sqrt(fxR()),h=(fxR()*2-1)*SPARK.cone;vx=(d[0]+Math.cos(a)*c)*q;vy=(d[1]+h)*q;vz=(d[2]+Math.sin(a)*c)*q;}
+    FX.pos[j]=x;FX.pos[j+1]=y;FX.pos[j+2]=z;FX.vel[j]=vx;FX.vel[j+1]=vy;FX.vel[j+2]=vz;
+    FX.life[i]=FX.max[i]=0.25+fxR()*0.45;FX.wait[i]=d?Math.pow(fxR(),2)*SPARK.stream:0;FX.heat[i]=fxR();}
+  FX.live=1;}
+/* the way a hit's sparks go, from the weapon behind it (e.a, the bot that landed it): a spinner's go the
+   way the sim throws the other bot. null when nothing throws them one way */
+function fxDir(e){const B=e.a>=0&&(e.k==="hit"||e.k==="flip"||e.k==="kick")?AR.bots[e.a]:null;if(!B)return null;
+  const o=B.o,W=o.b.weapon,Z=o.zone,c=Math.cos(o.h),s=Math.sin(o.h),spin=B.mesh.userData.spin;let fx=c,fy=s,up;
+  if(e.k==="kick"){fx=-c;fy=-s;up=1.4;}
+  else if(e.k==="flip")up=1.4;
+  else if(W.type==="spear"||W.type==="saw"){fx=-c;fy=-s;up=0.5;}   // back along the ram, or off the saw's underside
+  else if(W.type!=="spinner")return null;
+  else if(Z&&Z.circle||spin&&spin.userData.axis==="y"){let rx=c,ry=s;   // flat: along the rim, anticlockwise from above
+    if(Z&&Z.circle){rx=e.x-o.x-(Z.x*s+Z.y*c);ry=e.y-o.y-(Z.y*s-Z.x*c);const l=Math.hypot(rx,ry)||1;rx/=l;ry/=l;}
+    fx=0.35*rx-ry;fy=0.35*ry+rx;up=0.3;}
+  else{fx*=0.75;fy*=0.75;up=1;}   // on its side: up the front
+  const l=Math.hypot(fx,fy,up);return[fx/l,up/l,-fy/l];}
 /* events in sim coordinates: {k, x, y, E, v}; part: {k:"part", v, key} */
 function fxEvents(list){if(!AR.F||!AR.g)return;const F=AR.F,U=AR.U,mm=Math.max(F.M.mass,1e-6);
   for(const e of list){
@@ -6601,7 +6789,8 @@ function fxEvents(list){if(!AR.F||!AR.g)return;const F=AR.F,U=AR.U,mm=Math.max(F
     if(e.k==="finish"){const B=AR.bots[e.v];if(B)fxSpark(B.o.x*U,0.3,-B.o.y*U,V.run.fxLow?6:40,4);AR.cam.shake=Math.min(0.45,AR.cam.shake+0.3);crowdCheer(80);continue;}   // a knockout or the pit (app/feel.js)
     const En=(e.E||0)/mm,x=e.x*U,z=-e.y*U,big=e.k==="hit"||e.k==="flip"||e.k==="haz";
     if(e.k==="land"&&En<4)continue;
-    let n=Math.min(big?40:14,Math.round((big?4:1)+En*(big?0.35:0.12)));if(V.run.fxLow)n=Math.min(6,Math.ceil(n/4));if(n>0)fxSpark(x,big?0.25:0.08,z,n,1.5+Math.min(5,Math.sqrt(En)*0.5));
+    let n=Math.min(big?40:14,Math.round((big?4:1)+En*(big?0.35:0.12)));if(V.run.fxLow)n=Math.min(6,Math.ceil(n/4));const d=fxDir(e);if(e.v!=null)FX.hit[e.v]=d;   // a part this hit tears off goes the same way (fxChunk)
+    if(n>0)fxSpark(x,big?0.25:0.08,z,n,1.5+Math.min(5,Math.sqrt(En)*0.5),d);
     AR.cam.shake=Math.min(0.45,AR.cam.shake+Math.min(0.3,En*(big?0.004:0.0015)));
     if(big&&En>=20)crowdCheer(En);   // the crowd gets up for a big one (vis/crowd.js)
     if(En>=MARKS.minE&&(big||e.k==="land")){const sz=Math.min(1.5,0.4+Math.sqrt(En)*0.08);   // what it leaves on the floor
@@ -6628,26 +6817,68 @@ function fxNumDrop(n){n.sp.parent&&n.sp.parent.remove(n.sp);n.sp.material.map.di
 function fxNumPlace(n){const B=n.B,U=AR.U,o=B.o,tH=Math.tan(V.cam.fov*Math.PI/360),s=(V.tier==="lite"?22:24)/(V.h||1)*2*tH;
   if(B.tag)n.sp.position.copy(B.tag.position);else n.sp.position.set(o.x*U,((o.z||0)+(B.mesh.userData.H||0.05)*1.3)*U+0.3,-o.y*U);
   n.sp.scale.set(s*n.sp.userData.asp,s,1);n.sp.center.y=-1.1-(V.run.reduce?0:n.t*1.6);n.sp.material.opacity=n.t<0.6?1:Math.max(0,1-(n.t-0.6)/0.4);}
-/* a destroyed part flies off: a copy of its mesh in a world-space chunk */
+/* ---- wreckage ---- */
+/* max: the most meshes lying about (a wheel is two on Lite, three on Full); char: how much a torn-off part darkens */
+const WRECK={max:{lite:16,full:40,ultra:40},char:0.7,g:-9};
+const WK={q:new THREE.Quaternion(),id:new THREE.Quaternion(),v:new THREE.Vector3(),w:new THREE.Vector3(),m:new THREE.Matrix4(),b:new THREE.Box3()};
+function fxWreckDrop(c){if(c.m.parent)c.m.parent.remove(c.m);for(const p of c.m.children)p.material.dispose();}
+function fxWreckClear(){for(const c of FX.chunks)fxWreckDrop(c);FX.chunks=[];}
+/* a destroyed part comes off: copies of its meshes in a group whose origin is their middle, thrown the way of the hit */
 function fxChunk(i,key){const B=AR.bots[i];if(!B||V.run.fxLow)return;const ms=(B.mesh.userData.parts||{})[key];if(!ms||!ms.length)return;
-  if(FX.chunks.length>=6){const c=FX.chunks.shift();c.m.parent&&c.m.parent.remove(c.m);c.m.material.dispose();}
-  const src=ms[0],m=src.clone();m.material=src.material.clone();m.material.transparent=true;m.userData={own:true};
-  B.mesh.updateMatrixWorld(true);src.matrixWorld.decompose(m.position,m.quaternion,m.scale);   // its world size: a Blender shell is stretched to the bot
-  AR.g.add(m);const a=fxR()*Math.PI*2;FX.chunks.push({m,v:[Math.cos(a)*2.5,3+fxR()*2,Math.sin(a)*2.5],w:[fxR()*12-6,fxR()*12-6,fxR()*12-6],t:0});
-  fxSpark(m.position.x,m.position.y,m.position.z,12,3);}
-function fxTick(dt){if(!FX.pts&&!FX.chunks.length&&!FX.nums.length)return;const g=-9;
-  if(FX.pts){for(let i=0;i<FX.n;i++){if(FX.life[i]<=0)continue;FX.life[i]-=dt;const j=i*3;
-      FX.vel[j+1]+=g*dt;FX.pos[j]+=FX.vel[j]*dt;FX.pos[j+1]+=FX.vel[j+1]*dt;FX.pos[j+2]+=FX.vel[j+2]*dt;
-      if(FX.pos[j+1]<0.01){FX.pos[j+1]=0.01;FX.vel[j+1]*=-0.3;FX.vel[j]*=0.6;FX.vel[j+2]*=0.6;}
-      if(FX.life[i]<=0)FX.pos[j+1]=-99;}
-    FX.pts.geometry.attributes.position.needsUpdate=true;}
-  for(const c of FX.chunks){c.t+=dt;c.v[1]+=g*dt;c.m.position.x+=c.v[0]*dt;c.m.position.y+=c.v[1]*dt;c.m.position.z+=c.v[2]*dt;
-    if(c.m.position.y<0.05){c.m.position.y=0.05;c.v[1]*=-0.35;c.v[0]*=0.6;c.v[2]*=0.6;c.w=c.w.map(x=>x*0.6);}
-    c.m.rotation.x+=c.w[0]*dt;c.m.rotation.y+=c.w[1]*dt;c.m.rotation.z+=c.w[2]*dt;if(c.t>2)c.m.material.opacity=Math.max(0,1-(c.t-2));}
-  FX.chunks=FX.chunks.filter(c=>{if(c.t>3){c.m.parent&&c.m.parent.remove(c.m);c.m.material.dispose();return false;}return true;});
+  B.mesh.updateMatrixWorld(true);const m=new THREE.Group(),q=B.mesh.quaternion,box=new THREE.Box3(),inv=new THREE.Matrix4().makeRotationFromQuaternion(q).invert();
+  for(const src of ms){const p=src.clone(false);p.material=src.material.clone();if(src.userData.base)p.material.color.copy(src.userData.base).multiplyScalar(WRECK.char);
+    p.userData={own:true};p.visible=true;p.matrixAutoUpdate=false;p.matrix.multiplyMatrices(inv,src.matrixWorld);m.add(p);   // in the bot's axes, so a plate's thin side is one of the box's
+    if(!p.geometry.boundingBox)p.geometry.computeBoundingBox();box.union(WK.b.copy(p.geometry.boundingBox).applyMatrix4(p.matrix));}
+  const mid=box.getCenter(new THREE.Vector3()),h=box.getSize(new THREE.Vector3()).multiplyScalar(0.5).toArray();
+  for(const p of m.children){p.matrix.elements[12]-=mid.x;p.matrix.elements[13]-=mid.y;p.matrix.elements[14]-=mid.z;}
+  m.quaternion.copy(q);m.position.copy(mid).applyQuaternion(q);AR.g.add(m);
+  let n=m.children.length;for(const c of FX.chunks)n+=c.m.children.length;while(FX.chunks.length&&n>WRECK.max[V.tier]){const c=FX.chunks.shift();n-=c.m.children.length;fxWreckDrop(c);}
+  const a=fxR()*Math.PI*2,d=FX.hit[i],k=V.run.reduce?0.25:1,r=()=>(fxR()*12-6)*k;
+  FX.chunks.push({m,h,thin:h.indexOf(Math.min(...h)),v:[((d?d[0]*2.6:0)+Math.cos(a)*(d?1:2.5))*k,(3+fxR()*2)*k,((d?d[2]*2.6:0)+Math.sin(a)*(d?1:2.5))*k],w:[r(),r(),r()],down:false,still:false,lift:0.012+(FX.chunks.length%5)*0.004});
+  fxSpark(m.position.x,m.position.y,m.position.z,12,3,d);}
+/* how far a piece reaches from its middle along a world axis (0 x, 1 y, 2 z), as it is turned now */
+function wreckReach(c,ax){const e=WK.m.elements;return c.h[0]*Math.abs(e[ax])+c.h[1]*Math.abs(e[4+ax])+c.h[2]*Math.abs(e[8+ax]);}
+/* a bot on the floor shoves what lies in its way out through its nearest side */
+function wreckShove(c,dt){const p=c.m.position,U=AR.U;
+  for(const B of AR.bots){const o=B.o,u=B.mesh.userData;if(o.out||o.air||(o.z||0)*U>0.3)continue;const co=Math.cos(o.h),si=Math.sin(o.h),dx=p.x-o.x*U,dy=-p.z-o.y*U,f=dx*co+dy*si,s=dx*si-dy*co;
+    const r=Math.min(c.h[(c.thin+1)%3],c.h[(c.thin+2)%3])*0.7,pf=(u.L||0.3)*U/2+r-Math.abs(f),ps=(u.W||0.3)*U/2+r-Math.abs(s);if(pf<=0||ps<=0)continue;
+    const front=pf<ps,g=front?(f<0?-1:1):(s<0?-1:1),nx=front?co*g:si*g,ny=front?si*g:-co*g,sp=Math.min(6,Math.min(pf,ps)*12);
+    c.still=false;p.x+=nx*sp*dt;p.z-=ny*sp*dt;const vn=Math.max(0,o.vx*nx+o.vy*ny)*U;c.v[0]=nx*vn;c.v[2]=-ny*vn;}}
+function wreckTick(c,dt){const p=c.m.position,q=c.m.quaternion,v=c.v,w=c.w,A=AR.F.arena,U=AR.U,H=A.half*U;
+  if(c.down&&!c.sunk){wreckShove(c,dt);
+    if(A.pit&&AR.F.t>=A.pit.openS){const r=A.pit.rect;if(p.x>r[0]*U&&p.x<r[2]*U&&-p.z>r[1]*U&&-p.z<r[3]*U){c.sunk=true;c.down=c.still=false;}}}
+  if(c.still)return;
+  p.x+=v[0]*dt;p.z+=v[2]*dt;
+  if(c.down){   // sliding to a stop while it lies down on its broadest side
+    const f=Math.exp(-6*dt);v[0]*=f;v[2]*=f;
+    const t=WK.v.set(c.thin===0?1:0,c.thin===1?1:0,c.thin===2?1:0).applyQuaternion(q),s=t.y<0?-1:1,left=1-t.y*s;
+    q.premultiply(WK.q.setFromUnitVectors(t,WK.w.set(0,s,0)).slerp(WK.id,Math.exp(-9*dt))).normalize();
+    if(left<1e-5&&v[0]*v[0]+v[2]*v[2]<1e-3)c.still=true;}
+  else{v[1]+=WRECK.g*dt;p.y+=v[1]*dt;const l=Math.hypot(w[0],w[1],w[2]);if(l>1e-6)q.premultiply(WK.q.setFromAxisAngle(WK.v.set(w[0]/l,w[1]/l,w[2]/l),l*dt)).normalize();}
+  WK.m.makeRotationFromQuaternion(q);if(c.sunk){if(p.y<-4)c.gone=true;return;}
+  const lo=wreckReach(c,1)+c.lift;
+  if(c.down)p.y=lo;else if(p.y<lo){p.y=lo;if(v[1]>-1.4){c.down=true;v[1]=0;}else{v[1]*=-0.35;v[0]*=0.6;v[2]*=0.6;for(let i=0;i<3;i++)w[i]*=0.6;}}
+  for(const i of [0,2]){const k=i?"z":"x",m=Math.max(0,H-wreckReach(c,i));if(Math.abs(p[k])>m){p[k]=p[k]<0?-m:m;v[i]*=-0.4;}}}
+/* the streaks: move every live spark, then lay its kite from its head back along its flight, side on to the camera. It is
+   white-hot when thrown and cools to a dull red; the tail is dark, which with additive blending is clear */
+function sparkTick(dt){const g=FX.mesh.geometry,P=g.attributes.position.array,C=g.attributes.color.array,cam=V.cam.position,px=2*Math.tan(V.cam.fov*Math.PI/360)/(V.h||1)*SPARK.width[V.tier]/2;let live=0;
+  for(let i=0;i<FX.n;i++){const j=i*3,k=i*12;if(FX.life[i]<=0)continue;
+    if(FX.wait[i]>0){FX.wait[i]-=dt;live++;for(let c=0;c<12;c+=3){P[k+c]=FX.pos[j];P[k+c+1]=-99;P[k+c+2]=FX.pos[j+2];}continue;}
+    FX.life[i]-=dt;if(FX.life[i]<=0){P.fill(0,k,k+12);continue;}live++;
+    FX.vel[j+1]-=9*dt;FX.pos[j]+=FX.vel[j]*dt;FX.pos[j+1]+=FX.vel[j+1]*dt;FX.pos[j+2]+=FX.vel[j+2]*dt;
+    if(FX.pos[j+1]<0.01){FX.pos[j+1]=0.01;FX.vel[j+1]*=-0.3;FX.vel[j]*=0.6;FX.vel[j+2]*=0.6;}
+    const x=FX.pos[j],y=FX.pos[j+1],z=FX.pos[j+2],vx=FX.vel[j],vy=FX.vel[j+1],vz=FX.vel[j+2],sp=Math.hypot(vx,vy,vz)||1,cx=cam.x-x,cy=cam.y-y,cz=cam.z-z,w=px*Math.hypot(cx,cy,cz);
+    let sx=vy*cz-vz*cy,sy=vz*cx-vx*cz,sz=vx*cy-vy*cx;const sl=Math.hypot(sx,sy,sz)||1;sx*=w/sl;sy*=w/sl;sz*=w/sl;
+    const L=Math.max(3*w,Math.min(sp*SPARK.trail,sp*(FX.max[i]-FX.life[i])))/sp,tx=vx*L,ty=vy*L,tz=vz*L,f=0.25,e=w/sp;   // never longer than it has flown; the kite is widest a quarter of the way back
+    P[k]=x-tx;P[k+1]=Math.max(0.01,y-ty);P[k+2]=z-tz;P[k+3]=x-tx*f+sx;P[k+4]=y-ty*f+sy;P[k+5]=z-tz*f+sz;P[k+6]=x+vx*e;P[k+7]=y+vy*e;P[k+8]=z+vz*e;P[k+9]=x-tx*f-sx;P[k+10]=y-ty*f-sy;P[k+11]=z-tz*f-sz;
+    const t=FX.life[i]/FX.max[i],h=t*(0.6+0.4*FX.heat[i]),r=Math.min(1,0.25+1.5*t),gr=r*(0.18+0.8*h),b=r*(0.03+0.8*h*h);
+    for(let c=3;c<12;c+=3){C[k+c]=r;C[k+c+1]=gr;C[k+c+2]=b;}C[k]=r*0.12;C[k+1]=gr*0.05;C[k+2]=0;}
+  FX.live=live;FX.mesh.visible=live>0;g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true;}
+function fxTick(dt){FX.hit={};if(FX.mesh&&FX.live)sparkTick(dt);
+  if(AR.F&&FX.chunks.length){for(const c of FX.chunks){wreckTick(c,dt);if(c.gone)fxWreckDrop(c);}FX.chunks=FX.chunks.filter(c=>!c.gone);}
   /* smoke from a bot whose battery is smoking */
   FX.smokeT-=dt;if(AR.F&&FX.smokeT<=0){const lite=V.tier==="lite";FX.smokeT=lite?0.35:0.15;
-    for(const B of AR.bots)if(B.o.flags&&B.o.flags.smoke&&!B.o.out&&FX.puffs.length<(V.run.fxLow?3:lite?8:24)){const r=(lite?0.25:0.16)*(0.8+fxR()*0.5),m=new THREE.Mesh(new THREE.SphereGeometry(r,6,4),V.mats.smoke);
+    for(const B of AR.bots)if(B.o.flags&&B.o.flags.smoke&&!B.o.out&&FX.puffs.length<(V.run.fxLow?3:lite?8:24)){const r=(lite?0.25:0.16)*(0.8+fxR()*0.5),m=new THREE.Mesh(new THREE.SphereGeometry(r,lite?6:12,lite?4:8),V.mats.smoke);
       m.position.set(B.mesh.position.x,B.mesh.position.y+0.4,B.mesh.position.z);AR.g.add(m);FX.puffs.push({m,t:0});}}
   for(const p of FX.puffs){p.t+=dt;p.m.position.y+=dt*0.8;p.m.scale.setScalar(1+p.t*1.5);}
   FX.puffs=FX.puffs.filter(p=>{if(p.t>1.6){p.m.parent&&p.m.parent.remove(p.m);p.m.geometry.dispose();return false;}return true;});
@@ -6840,7 +7071,7 @@ function frame(now){
   resize(false);
   if(V.view==="arena"&&AR.g){arenaTick(dt,now);fxTick(dt);}
   else{const u=V.bot&&V.bot.userData;V.ang+=dt*TAU*1.6*(V.run.spin||0);   // a slow idle spin on the bench
-    if(u&&u.disc)u.disc.rotation.y=V.ang;else if(u&&u.spin)u.spin.rotation[u.spin.userData.axis]=V.ang;
+    if(u&&u.disc)u.disc.rotation.y=V.ang;else if(u&&u.spin)u.spin.rotation[u.spin.userData.axis]=V.ang*(u.spin.userData.turn||1);
     placeCam();}
   if(V.comp)V.comp.render();else V.r.render(V.scene,V.cam);
   V.frames++;
@@ -7100,7 +7331,7 @@ return{
   /* a sponsor's logo (0.1.54, vis/marks.js) as an <svg> string px square, in black or white to suit its colour; "" if none */
   logo(id,colour,px){return logoSvg("s_"+id,logoInk(colour),px||24);},
   /* {spin, reduce (no camera shake), fxLow (Settings → Effects: Reduced: a few sparks, no flying parts, light smoke),
-     paused (draw nothing: the app has covered the canvas, 0.1.62)} */
+     paused (draw nothing: the app has covered the canvas, 0.1.62), ring (the low ringside camera, vis/cam.js, 0.1.80)} */
   setRun(o){Object.assign(V.run,o||{});},
   /* "workshop" or "arena" */
   setView(name){V.view=name==="arena"?"arena":"workshop";if(started)showView();},
@@ -7134,7 +7365,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.79.0";
+const VERSION="0.1.80.0";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
@@ -9414,7 +9645,7 @@ const CONTROLS={read:ctlRead,mount:ctlMount,unmount:ctlUnmount};
    What the driver should feel, laid over the fight by app/fight.js. Looks, sound and timing only: the sim is never
    touched, so a fight, its replay and its result are the same with or without this file.
      the finish    a stamp (Knockout, In the pit, Time) and a wash of colour the moment a fight ends, held for a beat
-                   before the result card (FEEL.beat). The result itself is already recorded: only the card waits, and a tap
+                   before the result card (FEEL.beat), a knockout or the pit from ringside (V.run.ring, vis/cam.js). The result itself is already recorded: only the card waits, and a tap
                    brings it now. Off for a replay, a drill and a stopped fight.
      the count-out the last FEEL.countS seconds of a bot being counted out, big under the bot cards, with a drum on each
      the last ten  the round clock turns red and ticks
@@ -9436,6 +9667,7 @@ function flFinish(F){if(!flBeats(F))return 0;const ms=FEEL.beat[F.reason],el=$("
   d.innerHTML=`<b>${F.reason==="ko"?"Knockout":F.reason==="pit"?"In the pit":"Time"}</b><span>${big?esc(win.name)+" wins":"It goes to the judges"}</span>`;el.appendChild(d);
   if(big){const o=F.bots.filter(o=>!o.mini&&o.team!==F.winner&&o.out).sort((a,b)=>b.outAt-a.outAt)[0];
     if(o&&!FT.view2d)SCRAP_VIS.fx([{k:"finish",v:o.i}]);
+    if(!FT.rp&&!reduced())SCRAP_VIS.setRun({ring:true});   // down to ringside for the finish; the next fight starts high again (ftEnter)
     if(!FT.rp)buzz(mine?[40,60,40,60,120]:[160]);}
   else if(!FT.rp)buzz([20,40,20]);
   return ms;}
@@ -9785,7 +10017,7 @@ function ftEnter(){const F=FT.F;FT.on=true;if(window.SCRAP_VIS)SCRAP_VIS.setRun(
   const old=$("fov");if(old)old.remove();
   const el=document.createElement("div");el.id="fov";el.className="fov";
   el.innerHTML=`<div class="fovtop"><span class="fclock readout" id="fClock" role="timer" aria-label="Round clock">${ftT(F.rules.roundS)}</span><span class="fnote" id="fNote" role="status" aria-live="polite"></span>
-      ${ftGL()?`<button type="button" class="fbtn${tip&&tip.map?" nudge":""}" data-fv="2d" aria-pressed="${FT.view2d}">2D</button>`:""}<button type="button" class="fbtn" data-fv="skip" id="fSkip" hidden>Skip intro</button>${FT.rp?'<button type="button" class="fbtn" data-fv="results">Close</button>':'<button type="button" class="fbtn" data-fv="pause" aria-pressed="false">Pause</button>'}</div>
+      ${ftGL()?`<button type="button" class="fbtn${tip&&tip.map?" nudge":""}" data-fv="2d" aria-pressed="${FT.view2d}">2D</button>`:""}${FT.rp&&ftGL()&&!F.drill?`<button type="button" class="fbtn" data-fv="ring" id="fRing" aria-pressed="${FT.ring!==false}"${FT.view2d?" hidden":""}>Ringside</button>`:""}<button type="button" class="fbtn" data-fv="skip" id="fSkip" hidden>Skip intro</button>${FT.rp?'<button type="button" class="fbtn" data-fv="results">Close</button>':'<button type="button" class="fbtn" data-fv="pause" aria-pressed="false">Pause</button>'}</div>
     <div class="fbots${F.bots.filter(o=>!o.mini).length>2?" many":""}" id="fBots">${F.bots.filter(o=>!o.mini).map((o,n)=>`<div class="fbot${n%2?" r":""}" data-i="${o.i}" style="--tc:${ftTeamCol(o)}"><canvas class="fmap" aria-hidden="true"></canvas><div class="fbinfo"><b>${o.livery?lvBadge(o.livery,18,"in"):""}${esc(o.name)}</b>
       ${ftArmed(o)?'<span class="fbl">Weapon</span><span class="fbar"><i data-b="w"></i></span>':'<span class="fbl" data-nil="1">Weapon</span><span class="fnil">none</span>'}<span class="fbl">Drive</span><span class="fbar"><i data-b="dr"></i></span><span class="fbl">Battery</span><span class="fbar"><i data-b="bat"></i></span>
       <small data-b="worst"></small><small class="fbst" data-b="st"></small></div></div>`).join("")}</div>
@@ -9803,7 +10035,7 @@ function ftEnter(){const F=FT.F;FT.on=true;if(window.SCRAP_VIS)SCRAP_VIS.setRun(
   const pos=$("fRpPos");if(pos){pos.addEventListener("pointerup",()=>{if(FT.rp)FT.rp.drag=false;});pos.addEventListener("blur",()=>{if(FT.rp)FT.rp.drag=false;});
     pos.addEventListener("input",()=>{FT.rp.drag=true;$("fRpT").textContent=ftT(Math.max(0,FT.F.rules.roundS-pos.value/SIM.STEP_HZ));});
     pos.addEventListener("change",()=>{FT.rp.drag=false;ftSeek(+pos.value);});}
-  SCRAP_VIS.setRun({reduce:reduced(),fxLow:fxLow(),mark:FT.you&&!FT.rp?0:null});   // mark: the forward arrow on the bot you drive (vis/arena.js fwdMark)
+  SCRAP_VIS.setRun({reduce:reduced(),fxLow:fxLow(),mark:FT.you&&!FT.rp?0:null,ring:!!FT.rp&&FT.ring!==false});   // mark: the forward arrow on the bot you drive (vis/arena.js fwdMark); ring: a replay is seen from the low ringside camera (vis/cam.js) until Ringside is switched off
   if(ftGL()){SCRAP_VIS.setFight(F);SCRAP_VIS.setView("arena");}
   if(FT.you){CONTROLS.mount(el);if(FT.F&&FT.F.bots[0])ctlButtons(FT.F.bots[0],false);}   // 0.1.57: the buttons fit the bot from the first frame (no Weapon on a pusher)
   if(tip){const ok=el.querySelector("[data-fv=tipok]");if(ok&&tip.drive)ok.focus({preventScroll:true});}
@@ -9854,8 +10086,9 @@ function ftOvClick(e){const b=e.target.closest("[data-fv]");if(!b)return;const a
   else if(a==="rlnext"){const e=$("fEnd");if(e)e.hidden=true;rlNext();}
   else if(a==="rlagain")rlAgain();
   else if(a==="rpslow"){FT.rpAuto=FT.rpAuto===false;b.setAttribute("aria-pressed",FT.rpAuto!==false);}
+  else if(a==="ring"){FT.ring=FT.ring===false;b.setAttribute("aria-pressed",FT.ring);SCRAP_VIS.setRun({ring:FT.ring});}   // like Slow-mo: kept for the visit, not saved
   else if(a==="results")ftExit();
-  else if(a==="2d"){if(!ftTips().map)ftTipDone(false);FT.view2d=!FT.view2d;ST().map2d=FT.view2d;save();b.setAttribute("aria-pressed",FT.view2d);$("fCv").hidden=!FT.view2d;ftInsets();if(FT.view2d)DEBUGVIEW.draw($("fCv"),F,[],performance.now());}}
+  else if(a==="2d"){if(!ftTips().map)ftTipDone(false);FT.view2d=!FT.view2d;ST().map2d=FT.view2d;save();b.setAttribute("aria-pressed",FT.view2d);$("fCv").hidden=!FT.view2d;if($("fRing"))$("fRing").hidden=FT.view2d;ftInsets();if(FT.view2d)DEBUGVIEW.draw($("fCv"),F,[],performance.now());}}
 const ftSpLbl=v=>(v===0.5?"½":v===0.25?"¼":v)+"×";
 /* the strip per bot, the clock and the notes, a few times a second */
 function ftOverlay(){const F=FT.F;if(!F||!FT.on)return;

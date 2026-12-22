@@ -132,6 +132,7 @@ Commit this file as `docs/SCRAPLINE-PLAN.md` in the `Scrapline` repo so every se
 | Auto-drive edge and what next (after 0.1.68, Kelbo) | Asked by popup. **Small edge** (over leaving it, or a clear edge of 0.1): named opponents, rivals and event fields 0.05 lower (0.1.68.1). **Next: Kelbo's polish list** (over a living league table, or sparring your own past bots): Kelbo plays and sends a list; only those get built (0.1.69). |
 | The piston spear (0.1.64, Kelbo) | Three questions by popup (12 November), Kelbo took each recommendation. **Power: gas, like the flipper** (limited shots, a short recharge; the alternatives were electric with endless softer stabs, or gas with many soft shots). **A hit: pierce and shove** (through part of the armour, like the crusher's point, and a shove back; the alternatives were mostly shove, or pure pierce). **Unlock: after the drill press** (the flipper's tool; the alternatives were an R&D project, or from the start). |
 | Career on the first start screen (0.1.76.6, Kelbo) | Asked whether a first visit's Career should start the career in one tap or open the Career tab with its Start a career card (the 0.1.73.0 flow). **Kelbo: one tap** (11 December 2026). Later visits and the Career tab are unchanged: starting over still asks first. |
+| Visuals and physics further (0.1.80, Kelbo) | Kelbo asked how to push both further (22 December 2026) and took the whole list pitched: tumbling bots, streaming sparks with wreckage that stays, a ringside camera, weapon clash, bending damage. **Two stages:** the looks first, then the physics with a rebalance. A full 3D physics engine was advised against (section 18). |
 ---
 
 ## 2. Direction
@@ -551,4 +552,6 @@ Multiplayer, real leagues or TV brands, full 3D physics, human injury or crowd h
 - [x] 0.1.68.3: a restored backup is cleaned before it is shown (security test, 19 November)
 - [x] 0.1.68.4: a save that names an event, class or project the game doesn't have opens instead of stopping on an error (`crSaveGuard`)
 - [x] 0.1.68.5: a save keeps only the fields the game has; anything else in a save, slot or backup code is left behind (`saveTrim`)
+- [x] 0.1.80.0: visuals and physics, stage 1 (looks only): bots tumble and lean, sparks stream, wreckage stays, a ringside camera for replays and knockouts
+- [ ] Visuals and physics, stage 2 (the sim): weapon clash, bent wheels and plates, every class rebalanced; live only on Kelbo's OK after the before/after numbers
 - [ ] Later: more of the polish pass, from Kelbo's list

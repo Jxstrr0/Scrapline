@@ -116,7 +116,7 @@ function frame(now){
   resize(false);
   if(V.view==="arena"&&AR.g){arenaTick(dt,now);fxTick(dt);}
   else{const u=V.bot&&V.bot.userData;V.ang+=dt*TAU*1.6*(V.run.spin||0);   // a slow idle spin on the bench
-    if(u&&u.disc)u.disc.rotation.y=V.ang;else if(u&&u.spin)u.spin.rotation[u.spin.userData.axis]=V.ang;
+    if(u&&u.disc)u.disc.rotation.y=V.ang;else if(u&&u.spin)u.spin.rotation[u.spin.userData.axis]=V.ang*(u.spin.userData.turn||1);
     placeCam();}
   if(V.comp)V.comp.render();else V.r.render(V.scene,V.cam);
   V.frames++;

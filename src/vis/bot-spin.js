@@ -22,7 +22,7 @@ function buildSpinner(g,b,k){const M=V.mats,w=b.weapon,id=w.id,{P,pal,hl,H,clr,b
     const y0=wd?(id==="under"?dy:k.boxTop-wd):clr+bodyH*0.05,y1=wd?(id==="under"?clr+wd:dy):dy;   /* the post, from the well's floor (the recess's roof) to the disc */
     if(y1-y0>1e-4&&(wd||id==="hsp"))spMesh(g,[new THREE.CylinderGeometry(r*0.2,r*0.2,y1-y0,lite?8:16).translate(mount[0],(y0+y1)/2,mount[1])],pal.frame);
     spBlur(g,new THREE.RingGeometry(r*0.55,r*1.01,n).rotateX(-Math.PI/2),mount[0],dy+thick*0.8,mount[1]);}
-  else{spin.userData.axis="x";   /* on its side: the vertical disc, the drum, the eggbeater, the drisk and the saw */
+  else{spin.userData.axis="x";spin.userData.turn=id==="saw"?-1:1;   /* on its side: the vertical disc, the drum, the eggbeater, the drisk and the saw */
     const wide=id==="drum"||id==="beater",width=wide?Math.min(b.widthM*0.7,Math.max(r*2,b.widthM*0.5)):id==="drisk"?r*0.9:Math.max(0.005*len,r*0.14);
     const cyH=id==="saw"?H+r*0.6:r+Math.max(0.001,(b.height.frontEdgeMm||2)/1000);
     spin.position.set(mount[0],cyH,mount[1]);
@@ -33,22 +33,23 @@ function buildSpinner(g,b,k){const M=V.mats,w=b.weapon,id=w.id,{P,pal,hl,H,clr,b
     const bl=wide||id==="drisk"?new THREE.CylinderGeometry(r,r,width*(wide?0.94:1),n,1,true).rotateZ(Math.PI/2):new THREE.RingGeometry(r*0.55,r*1.01,n).rotateY(Math.PI/2);
     spBlur(g,bl,mount[0],cyH,mount[1]);}}
 
-/* ---- the discs and drums. Outlines are [u, forward] (axis y: u to the right) or [forward, up] (axis x), and turn is the way
-   the weapon spins in them: 1 anticlockwise, -1 clockwise (vis/arena.js: a vertical weapon's top comes forward) ---- */
-/* a point at radius q and angle a, measured the way the weapon turns */
-function spPt(q,a,turn){return[q*Math.cos(a),turn*q*Math.sin(a)];}
+/* ---- the discs and drums. Outlines are [u, forward] (axis y: u to the right) or [forward, up] (axis x). They
+   turn anticlockwise in them, so a vertical weapon comes up at the front, the way the sim throws. Only the saw goes the other
+   way (spin.userData.turn -1): its underside pulls back ---- */
+/* a point at radius q and angle a, measured the way the weapon turns (the saw negates it) */
+function spPt(q,a){return[q*Math.cos(a),q*Math.sin(a)];}
 /* a disc: one plate that climbs to each tooth and drops off its hooked face, slots cut through it, a thicker bright block at each tooth */
-function spDisc(S,t,axis){const {M,r,nT,n,bev,spin,lite,len}=S,turn=axis==="x"?-1:1,A0=axis==="x"?-1.9:0.35,TP=2*Math.PI/nT,sp=Math.min(TP*0.55,1.5),rb=0.79,o=[],blocks=[],holes=[];
-  const add=(q,a)=>o.push(spPt(q*r,A0+a,turn));
+function spDisc(S,t,axis){const {M,r,nT,n,bev,spin,lite,len}=S,A0=axis==="x"?1.9:0.35,TP=2*Math.PI/nT,sp=Math.min(TP*0.55,1.5),rb=0.79,o=[],blocks=[],holes=[];
+  const add=(q,a)=>o.push(spPt(q*r,A0+a));
   for(let i=0;i<nT;i++){const a0=i*TP,a1=a0+TP,st=Math.max(2,Math.round(n*(TP-0.4-sp)/(2*Math.PI))),up=lite?4:8;
     add(rb*0.82,a0+0.03);add(rb*0.86,a0+0.15);add(rb*0.96,a0+0.28);
     for(let j=0;j<=st;j++)add(rb,a0+0.4+(TP-0.4-sp)*j/st);
     for(let j=1;j<=up;j++){const u=j/up;add(rb+(0.985-rb)*u*u*(3-2*u),a1-sp+(sp-0.1)*u);}
     add(1,a1-0.02);add(1,a1+0.02);add(0.86,a1-0.01);
-    blocks.push(spCut([[0.62,-0.3],[0.8,-0.44],[0.94,-0.4],[1,-0.16],[1,0.03],[0.84,-0.012],[0.62,0]].map(q=>spPt(q[0]*r,A0+a1+q[1],turn)),t*1.5,axis,bev));}
+    blocks.push(spCut([[0.62,-0.3],[0.8,-0.44],[0.94,-0.4],[1,-0.16],[1,0.03],[0.84,-0.012],[0.62,0]].map(q=>spPt(q[0]*r,A0+a1+q[1])),t*1.5,axis,bev));}
   const m=lite?4:nT===3||nT===5?nT:6,h=lite?2:5;
   for(let i=0;i<m;i++){const c=A0+(i+0.5)*2*Math.PI/m,d=Math.PI/m*0.62,q=[];
-    for(let j=0;j<=h;j++)q.push(spPt(r*0.63,c-d+2*d*j/h,turn));for(let j=h;j>=0;j--)q.push(spPt(r*0.41,c-d*0.8+1.6*d*j/h,turn));holes.push(q);}
+    for(let j=0;j<=h;j++)q.push(spPt(r*0.63,c-d+2*d*j/h));for(let j=h;j>=0;j--)q.push(spPt(r*0.41,c-d*0.8+1.6*d*j/h));holes.push(q);}
   spMesh(spin,[spCut(o,t,axis,bev,holes),...blocks],M.disc,"weapon",r,axis);
   spHub(S,axis,axis==="x"?t/2+0.0012*len:t*0.7,0.3,0.17);}
 /* the hub: a dark flange with an accent cap and, on Full and Ultra, a ring of bolts; hh half its height, q0 and q1 the two radii over r */
@@ -65,13 +66,13 @@ function spDrum(S,W){const {M,pal,r,nT,n,bev,spin,lite}=S,h=W/2,q=0.77*r,c=0.05*
   const L=[],Q=[];for(let i=0;i<nT;i++){const a=Math.PI/2+i*2*Math.PI/nT;
     for(const [x,w] of i%2?[[-0.36,0.22],[0,0.22],[0.36,0.22]]:[[-0.24,0.36],[0.24,0.36]]){
       L.push(spCut(spTooth([[-0.3,0.68],[-0.3,0.82],[-0.04,1],[0.2,0.98],[0.14,0.68]],a,r),w*W,"x",bev).translate(x*W,0,0));
-      if(!lite)Q.push(new THREE.CylinderGeometry(r*0.05,r*0.05,r*0.03,6).translate(0,r*0.925,r*0.14).rotateX(-(a-Math.PI/2)).translate(x*W,0,0));}}
+      if(!lite)Q.push(new THREE.CylinderGeometry(r*0.05,r*0.05,r*0.03,6).translate(0,r*0.925,-r*0.14).rotateX(-(a-Math.PI/2)).translate(x*W,0,0));}}
   spMesh(spin,L,M.disc,"weapon",r,"x");if(Q.length)spMesh(spin,Q,M.steel,"weapon");}
-/* a tooth's outline [ahead, out] (over r; ahead is the way it turns) at the angle a of a weapon on its side, as [forward, up] */
-function spTooth(o,a,r){const c=Math.cos(a),s=Math.sin(a);return o.map(q=>[(q[1]*c+q[0]*s)*r,(q[1]*s-q[0]*c)*r]);}
+/* a tooth's outline [ahead, out] (over r; ahead is the way it turns, up at the front, as the sim throws) at the angle a of a weapon on its side, as [forward, up] */
+function spTooth(o,a,r){const c=Math.cos(a),s=Math.sin(a);return o.map(q=>[(q[1]*c-q[0]*s)*r,(q[1]*s+q[0]*c)*r]);}
 /* the eggbeater: two cheeks with an arm to each bar, open between them; one bar gets a counterweight across from it */
 function spBeater(S,W){const {M,pal,r,nT,bev,spin,lite}=S,h=W/2,ct=Math.max(0.09*r,0.05*W),o=[],bars=[],TP=2*Math.PI/nT;
-  for(let i=0;i<nT;i++){const a=Math.PI/2-i*TP,at=(q,d)=>o.push([Math.cos(a-d)*q*r,Math.sin(a-d)*q*r]);
+  for(let i=0;i<nT;i++){const a=Math.PI/2+i*TP,at=(q,d)=>o.push(spPt(q*r,a+d));
     at(0.95,-0.2);at(0.99,0);at(0.96,0.17);const d=Math.min(0.75,TP*0.32);
     at(0.55,d);if(nT===1){at(0.42,1.6);at(0.62,2.5);at(0.66,Math.PI);at(0.62,-2.5);at(0.42,-1.6);}else at(nT===2?0.36:0.46,TP/2);
     at(0.55,TP-d);
@@ -81,17 +82,17 @@ function spBeater(S,W){const {M,pal,r,nT,bev,spin,lite}=S,h=W/2,ct=Math.max(0.09
   spMesh(spin,[-1,1].map(s=>spRod(0.2*r,0.12*r,lite?8:20,"x").translate(s*(h-ct),0,0)),pal.hub,"weapon");}
 /* the drisk: two hooked plates either side of a solid core, a disc almost as thick as its radius */
 function spDrisk(S,W){const {M,r,nT,n,bev,spin,lite}=S,TP=2*Math.PI/nT,o=[],t=W*0.34,rb=0.82,L=[];
-  for(let i=0;i<nT;i++){const st=Math.max(3,Math.round(n*0.6/nT)),sp=Math.min(TP*0.5,1.1),at=(q,a)=>o.push(spPt(q*r,-1.9+i*TP+a,-1));
+  for(let i=0;i<nT;i++){const st=Math.max(3,Math.round(n*0.6/nT)),sp=Math.min(TP*0.5,1.1),at=(q,a)=>o.push(spPt(q*r,1.9+i*TP+a));
     at(0.72,0.05);at(0.76,0.2);for(let j=0;j<=st;j++)at(rb,0.36+(TP-0.36-sp)*j/st);
     at(rb+0.05,TP-sp*0.7);at(0.95,TP-sp*0.35);at(1,TP-0.1);at(1,TP+0.03);
-    L.push(spCut([[0.7,-0.42],[0.96,-0.42],[1.0,-0.14],[1.0,0.032],[0.72,0.03]].map(q=>spPt(q[0]*r,-1.9+(i+1)*TP+q[1],-1)),W,"x",bev));}
+    L.push(spCut([[0.7,-0.42],[0.96,-0.42],[1.0,-0.14],[1.0,0.032],[0.72,0.03]].map(q=>spPt(q[0]*r,1.9+(i+1)*TP+q[1])),W,"x",bev));}
   spMesh(spin,[-1,1].map(s=>spCut(o,t,"x",bev).translate(s*(W-t)/2*0.96,0,0)).concat([spRod(0.74*r,W*0.4,lite?12:n,"x")]),M.steel,"weapon");
   spMesh(spin,L,M.disc,"weapon",r,"x");
   spHub(S,"x",W/2+0.0004*S.len,0.46,0.26);}
 /* the saw: a thin blade of raked teeth with a gullet each, slotted, between two flanges */
 function spSaw(S,t){const {M,r,spin,lite,len}=S,N=lite?14:28,o=[],holes=[];
-  for(let i=0;i<N;i++){const s=2*Math.PI/N,a=i*s;for(const [q,d] of lite?[[0.86,0.1],[1,1]]:[[0.86,0.06],[0.85,0.26],[0.92,0.55],[1,0.98]])o.push(spPt(q*r,a+d*s,-1));}
-  if(!lite)for(let i=0;i<4;i++){const c=i*Math.PI/2+0.5,q=[];for(const [e,d] of [[0.72,-0.05],[0.72,0.05],[0.42,0.32],[0.42,0.2]])q.push(spPt(e*r,c+d,-1));holes.push(q);}
+  for(let i=0;i<N;i++){const s=2*Math.PI/N,a=i*s;for(const [q,d] of lite?[[0.86,0.1],[1,1]]:[[0.86,0.06],[0.85,0.26],[0.92,0.55],[1,0.98]])o.push(spPt(q*r,-a-d*s));}
+  if(!lite)for(let i=0;i<4;i++){const c=i*Math.PI/2+0.5,q=[];for(const [e,d] of [[0.72,-0.05],[0.72,0.05],[0.42,0.32],[0.42,0.2]])q.push(spPt(e*r,c+d));holes.push(q);}
   spMesh(spin,[spCut(o,t,"x",0,holes)],M.disc,"weapon",r,"x");
   spHub(S,"x",t/2+0.0012*len,0.3,0.15);}
 
