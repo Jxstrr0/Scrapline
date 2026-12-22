@@ -16,7 +16,7 @@
      pit        a black hole under a hatched cover that slides away when it opens
      pusher     a slab in the wall that shoves out and lights amber while it fires
      spinner    a disc in the floor that spins and lights while it fires
-     crowd      people standing beyond the far walls (Full and Ultra only; Lite gets a plain dark backdrop): since 0.1.75 rendered
+     crowd      people standing beyond the far walls (Full and Ultra only; Lite has a painted hall instead, drawn only for the ringside camera: hallBack): since 0.1.75 rendered
                 people (vis/crowd.js crowdBand), with the old canvas texture of heads standing in until their picture lands
      props      crates and the like beyond the walls (Full and Ultra only, vis/props.js), at the workshop's half scale
      kit        on Full and Ultra the arena kit (models/arena-kit.glb, vis/props.js) swaps in for the coded kerbs, posts,
@@ -51,7 +51,7 @@ function arenaClear(){fxClear();for(const B of AR.bots){disposeClone(B.mesh);blo
   if(AR.lights){V.scene.remove(AR.lights);AR.lights.traverse(l=>{if(l.shadow&&l.shadow.map)l.shadow.dispose();});AR.lights=null;}   // the key light's shadow map is a GPU target
   for(const m of AR.kitMats||[])m.dispose();AR.kitMats=[];AR.kit=null;
   if(AR.floorMat){AR.floorMat.dispose();AR.floorMat=null;}for(const t of AR.floorTex)t.dispose();AR.floorTex=[];   // the floor's own material and its tile (the photo plate it starts with is M.arenaFloor's)
-  AR.g=null;AR.F=null;AR.bots=[];AR.haz=[];AR.rings=null;AR.pitCover=null;fxClear();}
+  AR.g=null;AR.F=null;AR.bots=[];AR.haz=[];AR.rings=null;AR.pitCover=null;AR.back=null;fxClear();}
 /* the dressing scale: scene units per real metre for everything outside the walls (props, stands, the flat crowd), so they
    agree with each other. Real size (AR.U) where that is small enough, else capped, so a beetle arena (4 units a metre) isn't
    ringed by giants (0.1.21.1; the props used it alone from 0.1.21.0 and the people were drawn at about a third of it) */
@@ -83,6 +83,33 @@ function wallBoards(g,F,H,lite){const tex=boardTex(F,lite),n=Math.max(2,2*Math.r
   const m=new THREE.MeshLambertMaterial(lite?{map:tex}:{map:tex,emissive:0x2a2a2a,emissiveMap:tex});let first=true;
   for(const [x,z,ry] of lite?[[0,-o,0]]:[[0,-o,0],[-o,0,Math.PI/2],[o,0,-Math.PI/2]]){const b=new THREE.Mesh(new THREE.PlaneGeometry(2*H,BOARD.h),m);
     b.position.set(x,BOARD.y,z);b.rotation.y=ry;b.userData.own=first;first=false;b.renderOrder=3;g.add(b);}}
+/* Lite's hall (0.1.80): what the ringside camera (vis/cam.js) sees beyond the walls, where Full and Ultra have their stands
+   and people. One painted strip round the three far sides (the near side is where the camera is): rows of people, more of
+   them where the venue has stands, the dark hall over them and a rig of lamps in the venue's own light. One mesh of six
+   triangles, unlit, one 1024 x 256 texture, and hidden (AR.back) for every fight seen from above, so it costs those nothing.
+   Seeded from the arena's id: a venue's hall is the same every visit */
+const HALL={w:14,h:7,off:2.2,rows:[2,5]};   // one repeat of the picture in scene units, how far behind the walls, the rows without and with stands
+function hallTex(F){const W=1024,Hh=256,c=document.createElement("canvas");c.width=W;c.height=Hh;const g=c.getContext("2d"),LK=arenaLook(F),A=F.arena,u=Hh/HALL.h;   // u: px per scene unit
+  let q=11;for(const ch of String(A.id||"arena"))q=(q*31+ch.charCodeAt(0))%2147483647;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+  const lamp=new THREE.Color(LK.spot).getStyle().replace(/[^0-9,]/g,""),glow=(x,y,R,a)=>{const gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,`rgba(${lamp},${a})`);gr.addColorStop(1,`rgba(${lamp},0)`);g.fillStyle=gr;g.fillRect(x-R,y-R,2*R,2*R);};
+  const sky=g.createLinearGradient(0,0,0,Hh);sky.addColorStop(0,"#0e0e0d");sky.addColorStop(0.45,"#16171a");sky.addColorStop(1,"#1b1b1c");g.fillStyle=sky;g.fillRect(0,0,W,Hh);   // its top is the clear colour, so it has no edge
+  for(let x=0;x<W;x+=128){g.fillStyle="#1d1f22";g.fillRect(x+60,Hh*0.16,7,Hh*0.84);}   // the hall's uprights
+  /* the rig: a truss with lamps on it */
+  const ty=Hh*0.2;g.strokeStyle="#2a2d31";g.lineWidth=2;g.beginPath();g.moveTo(0,ty);g.lineTo(W,ty);g.moveTo(0,ty+9);g.lineTo(W,ty+9);for(let x=0;x<W;x+=16){g.moveTo(x,ty+9);g.lineTo(x+8,ty);g.lineTo(x+16,ty+9);}g.stroke();
+  for(let x=64;x<W;x+=128){glow(x,ty+14,46,0.34);g.fillStyle=`rgb(${lamp})`;g.fillRect(x-7,ty+10,14,6);}
+  /* the people, back row first and darker: heads and shoulders, a few with their arms up */
+  const n=HALL.rows[KIT_STANDS[A.id]?1:0],s=0.42*u,DIM=new THREE.Color(0x6a6c72);   // DIM: the people sit in the dark, so the bots are what shines
+  for(let k=n-1;k>=0;k--){const y0=Hh-(0.95+k*0.5)*u,lit=0.36-k*0.05;
+    g.fillStyle=`rgb(${24-k*2},${24-k*2},${26-k*2})`;g.fillRect(0,y0+s*0.95,W,Hh);   // the step they are on
+    for(let x=(k%2)*s*0.6;x<W-s*0.5;x+=s*(1.12+r()*0.35)){if(r()<0.1)continue;const y=y0+(r()-0.5)*s*0.3,col=h=>new THREE.Color(h).lerp(DIM,0.3).multiplyScalar(lit).getStyle(),sh=col(CROWD_SHIRTS[r()*CROWD_SHIRTS.length|0]),sk=col(CROWD_SKIN[r()*CROWD_SKIN.length|0]),hr=col(CROWD_HAIR[r()*CROWD_HAIR.length|0]);
+      g.fillStyle=sh;g.beginPath();g.ellipse(x,y+s*0.78,s*0.46,s*0.5,0,Math.PI,0);g.lineTo(x+s*0.44,y+s*1.6);g.lineTo(x-s*0.44,y+s*1.6);g.fill();
+      if(r()<0.12){g.strokeStyle=sk;g.lineWidth=s*0.15;g.beginPath();g.moveTo(x-s*0.4,y+s*0.6);g.lineTo(x-s*0.5,y-s*0.3);g.moveTo(x+s*0.4,y+s*0.6);g.lineTo(x+s*0.5,y-s*0.3);g.stroke();}
+      g.fillStyle=hr;g.beginPath();g.arc(x,y-s*0.03,s*0.25,0,7);g.fill();g.fillStyle=sk;g.beginPath();g.ellipse(x,y+s*0.05,s*0.2,s*0.23,0,0,7);g.fill();}}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=THREE.RepeatWrapping;return t;}
+function hallBack(g,F,H){const o=H+HALL.off,e=H+4,P=[],T=[],I=[];let at=0;   // e: how far the sides run toward the camera
+  const path=[[-o,e],[-o,-o],[o,-o],[o,e]];path.forEach(([x,z],i)=>{if(i)at+=Math.hypot(x-path[i-1][0],z-path[i-1][1])/HALL.w;P.push(x,0,z,x,HALL.h,z);T.push(at,0,at,1);if(i){const n=i*2;I.push(n-2,n,n-1,n-1,n,n+1);}});
+  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(P,3));geo.setAttribute("uv",new THREE.Float32BufferAttribute(T,2));geo.setIndex(I);
+  const m=AR.back=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:hallTex(F)}));m.visible=false;m.userData.own=true;m.raycast=()=>{};g.add(m);}
 function buildArena(F){
   arenaClear();const M=V.mats,lite=V.tier==="lite",U=AR.U=4/F.M.len,D=AR.D=Math.min(U,ARENA_PROP_UNITS),A=F.arena,H=A.half*U,g=new THREE.Group();
   const kit=AR.kit={walls:[],posts:[],crowd:[],pit:null,floor:null,grid:null,H};
@@ -105,6 +132,7 @@ function buildArena(F){
     if(!near){const s=new THREE.Mesh(new THREE.BoxGeometry(w,sh,d*0.3),M.glass);s.position.set(x,kh+sh/2,z);s.renderOrder=2;g.add(s);}
     if(!near){const rail=new THREE.Mesh(new THREE.BoxGeometry(w,0.05,d),M.wall);rail.position.set(x,kh+sh,z);g.add(rail);}}
   wallBoards(g,F,H,lite);
+  if(lite)hallBack(g,F,H);
   /* posts at the corners carry the hazard lights */
   AR.lamps=[];for(const sx of [-1,1])for(const sz of [-1,1]){const ph=sz>0?kh+0.1:kh+sh+0.2,p=new THREE.Mesh(new THREE.BoxGeometry(0.2,ph,0.2),M.wall);p.position.set(sx*(H+t/2),ph/2,sz*(H+t/2));g.add(p);   // the near posts stop at the kerb
     const lamp=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.12,0.24),M.haz.clone());lamp.userData.own=true;lamp.position.set(sx*(H+t/2),ph+0.06,sz*(H+t/2));g.add(lamp);AR.lamps.push(lamp);kit.posts.push({p,lamp,near:sz>0});}
@@ -145,7 +173,7 @@ function buildArena(F){
   if(!lite){const sp=new THREE.SpotLight(LK.spot,1.45,0,Math.atan(1.25/2.6),0.7,0);sp.position.set(0,H*2.6,0);sp.target.position.set(0,0,0);L.add(sp,sp.target);}
   AR.lights=L;AR.g=g;AR.F=F;AR.pitOpenAt=null;
   AR.cam={x:0,z:0,d:H*3,shake:0};
-  V.scene.add(g,L);propArena(F);return g;}
+  V.scene.add(g,L);crowdShow();propArena(F);return g;}   // crowdShow: with the picture already in (every fight after the first) crowdWhen ran before AR.g was set, and the dots stayed
 
 const botR=o=>0.5*Math.hypot(o.b.widthM,o.b.lengthM);   // the body's half diagonal (o.rad reaches out to the weapon)
 /* a name tag over a bot: a sprite with the name on a dark pill and a team-coloured dot (the team's badge with a livery,
@@ -280,7 +308,7 @@ function hazLit(m,on){m.color.copy(on?V.mats.hazOn.color:V.mats.haz.color);if(m.
 /* the same fight again from another moment (a replay seek: the app re-runs the sim from the start): keep the scene, point
    it at the new F. Only when the arena and the bots are the same; otherwise false and the caller builds afresh. */
 function arenaRebind(F){if(!AR.F||!AR.g||AR.F.seed!==F.seed||AR.F.arena.id!==F.arena.id||AR.F.bots.length!==F.bots.length)return false;
-  AR.F=F;AR.pitOpenAt=null;AR.bots.forEach((B,i)=>{const o=F.bots[i];B.o=o;poseReset(B);B.shots=o.wp.shots;B.flipT=-9;B.kshots=o.kick?o.kick.shots:0;B.kickT=-9;B.mesh.visible=true;wearClear(B);});
+  AR.F=F;AR.pitOpenAt=null;AR.cam.ring=null;AR.bots.forEach((B,i)=>{const o=F.bots[i];B.o=o;poseReset(B);B.shots=o.wp.shots;B.flipT=-9;B.kshots=o.kick?o.kick.shots:0;B.kickT=-9;B.mesh.visible=true;wearClear(B);});
   fxWreckClear();
   for(const n of FX.nums)fxNumDrop(n);FX.nums=[];markClear();return true;}
 /* each frame: put the bots where the sim says, animate weapons, hazards and the pit, move the camera */

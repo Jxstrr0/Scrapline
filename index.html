@@ -503,6 +503,7 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 .fovtop{position:absolute;z-index:2;inset:0 0 auto 0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#090B0Dcc,#090B0D00)}
 .fclock{font:700 20px var(--mono);font-variant-numeric:tabular-nums;color:var(--read);min-width:3.2em}
 .fnote{flex:1;font-size:13px;color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:379px){.fnote{white-space:normal;line-height:1.15}}   /* beside a replay's three buttons it takes two lines (0.1.80) */
 .fbtn{min-height:40px;min-width:48px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:#1D2226d9;color:var(--ink);font-size:14px;font-weight:600}
 .fbtn[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--acc)}
 @media (max-width:520px){   /* 0.1.51: while the clock is held (the intro, the first-fight tip) the note gets a line of its own, so it is never cut off */
@@ -6195,17 +6196,32 @@ function botPose(B,dt,now){const o=B.o,m=B.mesh,u=m.userData,U=AR.U,Q=PZ;if(!B.l
   Q.v.set(0,H/2,0).applyQuaternion(q);m.position.set((o.x-Q.v.x)*U,(y-Q.v.y)*U,(-o.y-Q.v.z)*U);
   if(B.blob){const bl=B.blob,up=(o.z||0)*U;bl.visible=m.visible;bl.position.x=o.x*U;bl.position.z=-o.y*U;bl.rotation.y=o.h-Math.PI/2;bl.material.opacity=bl.userData.op/(1+up*2.5);}   // fainter the higher the bot is thrown
   return true;}
-/* ---- vis/cam.js: the fight camera (moved out of vis/arena.js, unchanged, in 0.1.80). camTick(F, dt, now) runs at the end of
-   arenaTick, once the bots are where the sim says, and moves V.cam. AR.cam holds where it is (x, z, d, shake). ---- */
+/* ---- vis/cam.js: the fight camera (moved out of vis/arena.js in 0.1.80). camTick(F, dt, now) runs at the end of
+   arenaTick, once the bots are where the sim says, and moves V.cam. AR.cam holds where it is (x, z, d, shake).
+     the fight view   high, tilted top-down: every fight you drive, unchanged since 0.1.50
+     ringside         (0.1.80) low, beside the bots, over the near kerb (the wall with no screen): replays and the moment of
+                      a knockout. The app asks for it (V.run.ring); a drill never has it (its rings need the high view).
+                      camRing picks the angle and AR.cam.ring holds where it is; AR.cam.mix is how far the camera has swept
+                      from the high view (0) to the low one (1). It never leaves the open side, so no screen, post or
+                      stand comes between it and the bots. Under reduced motion it cuts, keeps one angle and never circles.
+   Reads the fight, never changes it. ---- */
 /* the fight camera's feel (0.1.50): near, how much of the near side's narrowing the zoom allows for; band, how much closer
    the bots must be before it zooms back in; out and inn, how fast it pulls out and closes in (per second); edge, the
    margin (a share of the half screen) the bot you drive is kept inside */
-const CAM={near:0.85,band:0.14,out:4,inn:1.1,edge:0.07};
+const CAM={near:0.85,band:0.14,out:4,inn:1.1,edge:0.07,fov:50};
+/* ringside: fov, a longer lens than the fight's; pitch and pitchMax, how low it sits and how far it climbs to see over the
+   near kerb or past a bot in front of the other; yaw, the furthest it goes round; edge, the margin round the bots; sweep,
+   seconds from the high view to the low one; turn, how fast it changes angle at most (radians a second); keep, how much better another angle must be (a share of its cost); hold, how long it keeps an angle at least;
+   circle, the slow drift round a knockout; low, how far down a tall screen the bots sit; band, where a finished fight sits on the screen (shares of its height kept clear
+   above and below: the stamp and the card are above it) */
+const RING={fov:42,pitch:0.2,pitchMax:0.75,yaw:0.95,edge:0.1,sweep:0.6,turn:0.8,keep:0.2,hold:2.5,circle:0.16,low:0.3,band:[0.46,0.1]};
 function camTick(F,dt,now){const U=AR.U;
   /* camera: frame the box round the bots still in it (minibots don't count), in the band the HUD leaves clear */
-  let live=AR.bots.filter(B=>!B.o.out&&!B.o.mini);if(!live.length)live=AR.bots.filter(B=>!B.o.out);
-  const H=F.arena.half*U,pitch=0.98,sp=Math.sin(pitch),c=AR.cam;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,rM=0.3;
-  for(const B of live){const x=B.o.x*U,z=-B.o.y*U,r=botR(B.o)*U*1.25;rM=Math.max(rM,r);x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);z0=Math.min(z0,z-r);z1=Math.max(z1,z+r);}
+  let live=AR.bots.filter(B=>(!B.o.out||B.o.out==="pit"&&B.fall<1)&&!B.o.mini);if(!live.length)live=AR.bots.filter(B=>!B.o.out);   // a bot going down the pit stays in the frame until it is gone (0.1.80)
+  const H=F.arena.half*U,pitch=0.98,sp=Math.sin(pitch),cot=1/Math.tan(pitch),c=AR.cam;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,rM=0.3;
+  /* a thrown bot (0.1.80) shows as far up the screen as the floor cot x its height behind it: frame the top of its flight as soon as it leaves the floor */
+  const top=o=>o.air?Math.max(0,(o.z||0)+Math.max(0,o.vz||0)**2/19.62):0;
+  for(const B of live){const x=B.o.x*U,z=-B.o.y*U,r=botR(B.o)*U*1.25;rM=Math.max(rM,r);x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);z0=Math.min(z0,z-r-top(B.o)*U*cot);z1=Math.max(z1,z+r);}
   /* a drill (0.1.47): the ring you're on, the one after it and the hold ring are in the frame too, so you can see where to go */
   if(F.drill&&live.length){const D=F.drill,inc=(px,py,r)=>{const x=px*U,z=-py*U,q=r*U;x0=Math.min(x0,x-q);x1=Math.max(x1,x+q);z0=Math.min(z0,z-q);z1=Math.max(z1,z+q);};
     for(let i=D.k;i<D.k+2&&i<D.steps.length;i++){const q=D.steps[i];if(q.go)inc(q.go[0],q.go[1],q.r);}if(D.zone)inc(D.zone[0],D.zone[1],D.zone[2]);
@@ -6214,7 +6230,7 @@ function camTick(F,dt,now){const U=AR.U;
   const pad=rM*1.1,minS=Math.max(2.2,rM*4.6),maxS=2*H+1.5,spX=Math.max(minS,Math.min(maxS,x1-x0+2*pad)),spZ=Math.max(minS*0.8,Math.min(maxS,z1-z0+2*pad));
   const lim=H*0.95;let cx=Math.max(-lim,Math.min(lim,(x0+x1)/2)),cz=Math.max(-lim,Math.min(lim,(z0+z1)/2));
   const vh=V.h||1,vw=V.w||1,ins=V.run.inset||{},it=Math.max(0,ins.t||0),ib=Math.max(0,ins.b||0),fh=Math.max(0.4,(vh-it-ib)/vh);
-  const tH=Math.tan(V.cam.fov*Math.PI/360),tW=tH*vw/vh,zoom=Math.max(0.5,Math.min(2,V.run.zoom||1));
+  const tH=Math.tan(CAM.fov*Math.PI/360),tW=tH*vw/vh,zoom=Math.max(0.5,Math.min(2,V.run.zoom||1));
   const cp=Math.cos(pitch),wantD=Math.max(spX/2/tW+cp*spZ/2*CAM.near,spZ*1.15*sp/2/(tH*fh))*zoom;   // 1.15: the near side looks bigger in perspective; cp*spZ/2: and it is narrower, so a wide box needs more room (0.1.50)
   /* a calmer zoom (0.1.50): the distance it settles on follows the bots out at once, but only comes back in when they
      are a good deal closer (CAM.band), so it stops breathing in and out with every shove */
@@ -6234,9 +6250,65 @@ function camTick(F,dt,now){const U=AR.U;
   const d=c.d;
   let sx=0,sy=0;if(c.shake>0&&!V.run.reduce){sx=(Math.sin(now*0.091)+Math.sin(now*0.137))*c.shake;sy=(Math.cos(now*0.083)+Math.sin(now*0.121))*c.shake;}
   c.shake=Math.max(0,c.shake-dt*c.shake*6-dt*0.01);
+  /* where the high view is and what it looks at; then the low one, and how far between the two we are */
+  const P=[c.x+sx,Math.sin(pitch)*d+sy,c.z+Math.cos(pitch)*d],A=[c.x+sx*0.5,0,c.z],want=V.run.ring&&!F.drill?1:0;
+  if(c.mix==null||V.run.reduce)c.mix=want;else c.mix+=Math.max(-dt/RING.sweep,Math.min(dt/RING.sweep,want-c.mix));
+  let fov=CAM.fov;
+  if(c.mix>0){const q=camRing(F,dt),e=c.mix*c.mix*(3-2*c.mix);fov+=(RING.fov-fov)*e;
+    q.P[0]+=sx*0.5;q.P[1]+=sy*0.5;for(let i=0;i<3;i++){P[i]+=(q.P[i]-P[i])*e;A[i]+=(q.A[i]-A[i])*e;}}
+  else c.ring=null;
+  if(AR.back)AR.back.visible=c.mix>0;   // Lite's hall (vis/arena.js hallBack): drawn only while the low view can see it
+  if(V.cam.fov!==fov){V.cam.fov=fov;V.cam.updateProjectionMatrix();}
   /* name tags keep their size on screen: 22 CSS px tall (18 in a rumble of more than two) */
-  const tagPx=AR.bots.filter(B=>B.tag).length>2?18:22,tagS=tagPx/vh*2*tH;for(const B of AR.bots)if(B.tag)B.tag.scale.set(tagS*B.tag.userData.asp,tagS,1);
-  V.cam.position.set(c.x+sx,Math.sin(pitch)*d+sy,c.z+Math.cos(pitch)*d);V.cam.lookAt(c.x+sx*0.5,0,c.z);}
+  const tagPx=AR.bots.filter(B=>B.tag).length>2?18:22,tagS=tagPx/vh*2*Math.tan(fov*Math.PI/360);for(const B of AR.bots)if(B.tag)B.tag.scale.set(tagS*B.tag.userData.asp,tagS,1);
+  V.cam.position.set(P[0],P[1],P[2]);V.cam.lookAt(A[0],A[1],A[2]);}
+
+/* the ringside camera: {P, A}, where it is and what it looks at. Yaw 0 looks straight in from the near side (+z), positive
+   from the right. The yaws it may use are the ones that see every bot through the open side; of those it takes the one that
+   needs the least distance with no bot hidden behind another, and stays put unless another is a good deal better. */
+function camRing(F,dt){const U=AR.U,H=F.arena.half*U,c=AR.cam,snap=!c.ring,L=c.ring||(c.ring={yaw:0,t:0,held:0}),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  /* who is in the picture: the bots still in it. At the end, the one that was counted out and the winner if it is near; or,
+     with the loser down the pit, the bot that put it there and the hole if it is near */
+  let on=AR.bots.filter(B=>!B.o.out&&!B.o.mini);
+  if(F.over){const last=AR.bots.filter(B=>B.o.out&&!B.o.mini).sort((a,b)=>b.o.outAt-a.o.outAt)[0];
+    if(last){const gap=B=>Math.hypot(B.o.x-last.o.x,B.o.y-last.o.y)/(botR(B.o)+botR(last.o)),by=on.sort((a,b)=>gap(a)-gap(b))[0],near=by&&gap(by)<2.2;
+      on=last.o.out==="pit"&&by?(near?[by,last]:[by]):near?[last,by]:[last];}}
+  if(!on.length)on=AR.bots.filter(B=>!B.o.mini);
+  const pts=on.map(B=>{const o=B.o,h=(B.mesh.userData.H||0.05)*U;return{x:o.x*U,y:(o.z||0)*U+h/2,z:-o.y*U,r:botR(o)*U*1.15,h};});
+  const mid=k=>(Math.min(...pts.map(p=>p[k]-p.r))+Math.max(...pts.map(p=>p[k]+p.r)))/2,to={x:mid("x"),z:mid("z"),y:Math.max(0.1,pts.reduce((a,p)=>a+p.y,0)/pts.length)};
+  const ease=(k,v,rate)=>{L[k]=snap||L[k]==null?v:L[k]+(v-L[k])*Math.min(1,dt*rate);};
+  ease("x",to.x,5);ease("y",to.y,5);ease("z",to.z,5);
+  /* the clear band of the screen, as in the fight view; a finished fight sits low, under the stamp and the card */
+  const vh=V.h||1,ins=V.run.inset||{},it=F.over?vh*RING.band[0]:Math.max(0,ins.t||0),ib=F.over?vh*RING.band[1]:Math.max(0,ins.b||0),fh=Math.max(0.3,(vh-it-ib)/vh);
+  const tall=F.over?0:clamp(vh/(V.w||1)-1,0,1)*RING.low*fh;   // on a tall screen the bots sit below the middle: the hall over them, not bare floor under them
+  const tH=Math.tan(RING.fov*Math.PI/360),tW=tH*(V.w||1)/vh,m=1-RING.edge;
+  /* the distance that holds every bot from a yaw and a pitch, aimed at (x, y, z) */
+  const need=(yaw,pit,at)=>{const s=Math.sin(yaw),k=Math.cos(yaw),sp=Math.sin(pit),cp=Math.cos(pit);let d=2;
+    for(const p of pts){const x=p.x-at.x,y=p.y-at.y,z=p.z-at.z,f=x*s+z*k,u=x*k-z*s,w=f*cp+y*sp,v=y*cp-f*sp;
+      d=Math.max(d,w+(Math.abs(u)+p.r)/(tW*m),w+(Math.abs(v)+p.h/2+p.r*sp)/(tH*fh*m));}return d;};
+  /* 0 when every bot is clear of the others from this yaw, 1 when one is right behind another */
+  const hid=yaw=>{let q=0;for(let i=0;i<pts.length;i++)for(let j=0;j<i;j++){const a=pts[i],b=pts[j],u=Math.abs((a.x-b.x)*Math.cos(yaw)-(a.z-b.z)*Math.sin(yaw));q=Math.max(q,1-u/(0.75*(a.r+b.r)));}return Math.max(0,q);};
+  /* true when a wall ram stands between a bot and the camera */
+  const ram=(yaw,d)=>{const X=to.x+Math.sin(yaw)*d,Z=to.z+Math.cos(yaw)*d,Y=to.y+d*0.2;
+    return AR.haz.some(z=>z.reach&&pts.some(p=>{for(let i=1;i<12;i++){const t=i*0.06;if(Math.abs(p.x+(X-p.x)*t-z.base.x)<z.w/2&&Math.abs(p.z+(Z-p.z)*t-z.base.z)<z.d/2&&p.y+(Y-p.y)*t<z.ht)return true;}return false;}));};
+  /* the open side: how far round it can go before a side wall comes between it and a bot (a wide screen sees further round, so it goes less far) */
+  const wide=clamp(1.3-Math.atan(tW),0.25,RING.yaw);let lo=-wide,hi=wide;
+  for(const p of pts){const g=H+0.3-p.z;hi=Math.min(hi,Math.atan2(H-0.2-p.x,g));lo=Math.max(lo,-Math.atan2(H-0.2+p.x,g));}
+  lo=Math.min(0,lo);hi=Math.max(0,hi);
+  const cost=yaw=>{const d=need(yaw,RING.pitch,to);return d+5*hid(yaw)+(ram(yaw,d)?6:0)+Math.max(0,Math.abs(to.x+Math.sin(yaw)*d)-H-1)*3;};   // the last: not in among the side stands
+  if(V.run.reduce)L.want=0;
+  else if((L.held+=dt)>RING.hold||snap){let best=0,bc=1e9;for(let i=0;i<=12;i++){const y=lo+(hi-lo)*i/12,q=cost(y);if(q<bc){bc=q;best=y;}}   // looks round only when it may move
+    if(snap||cost(clamp(L.want,lo,hi))*(1-RING.keep)>bc){L.want=best;L.held=0;}}
+  let yaw=clamp(L.want,lo,hi);
+  if(F.over&&!V.run.reduce){L.t+=dt;yaw=clamp(yaw+RING.circle*L.t*(yaw>0?-1:1),lo,hi);}   // a slow drift round the knockout
+  {const was=L.yaw,q=RING.turn*dt;ease("yaw",yaw,V.run.reduce?1e3:2.5);if(!snap&&!V.run.reduce)L.yaw=clamp(L.yaw,was-q,was+q);}
+  /* low, but over the near kerb (0.35 high) to at least the bottom third of each bot, and higher when one bot hides another */
+  let pit=RING.pitch+0.22*hid(L.yaw);for(const p of pts)pit=Math.max(pit,Math.atan2(0.35-Math.max(0,p.y-p.h/6),Math.max(0.15,(H-p.z)/Math.cos(L.yaw))));
+  ease("pit",Math.min(RING.pitchMax,pit),3);
+  const wd=need(L.yaw,L.pit,L)*clamp(V.run.zoom||1,0.5,2);ease("d",wd,wd>(L.d||0)?6:1.4);
+  const s=Math.sin(L.yaw),k=Math.cos(L.yaw),sp=Math.sin(L.pit),cp=Math.cos(L.pit),up=((it-ib)/vh+tall)*tH*L.d;   // up: slide the picture so the bots sit in the clear band
+  const A=[L.x-s*sp*up,L.y+cp*up,L.z-k*sp*up],P=[A[0]+s*cp*L.d,Math.max(0.5,A[1]+sp*L.d),A[2]+k*cp*L.d];
+  return{P,A};}
 /* ---- vis/arena.js: the arena view. setFight(F) builds the scene from a SCRAP_SIM fight the app passes in (F.arena:
    floor, walls, the pit, wall pushers and floor spinners; F.bots: a mesh per bot from its build) and each frame draws the
    bots where the sim has them. The vis reads F; it never steps it. Units: the scene is in "beetle metres x 4" (AU per sim
@@ -6255,7 +6327,7 @@ function camTick(F,dt,now){const U=AR.U;
      pit        a black hole under a hatched cover that slides away when it opens
      pusher     a slab in the wall that shoves out and lights amber while it fires
      spinner    a disc in the floor that spins and lights while it fires
-     crowd      people standing beyond the far walls (Full and Ultra only; Lite gets a plain dark backdrop): since 0.1.75 rendered
+     crowd      people standing beyond the far walls (Full and Ultra only; Lite has a painted hall instead, drawn only for the ringside camera: hallBack): since 0.1.75 rendered
                 people (vis/crowd.js crowdBand), with the old canvas texture of heads standing in until their picture lands
      props      crates and the like beyond the walls (Full and Ultra only, vis/props.js), at the workshop's half scale
      kit        on Full and Ultra the arena kit (models/arena-kit.glb, vis/props.js) swaps in for the coded kerbs, posts,
@@ -6290,7 +6362,7 @@ function arenaClear(){fxClear();for(const B of AR.bots){disposeClone(B.mesh);blo
   if(AR.lights){V.scene.remove(AR.lights);AR.lights.traverse(l=>{if(l.shadow&&l.shadow.map)l.shadow.dispose();});AR.lights=null;}   // the key light's shadow map is a GPU target
   for(const m of AR.kitMats||[])m.dispose();AR.kitMats=[];AR.kit=null;
   if(AR.floorMat){AR.floorMat.dispose();AR.floorMat=null;}for(const t of AR.floorTex)t.dispose();AR.floorTex=[];   // the floor's own material and its tile (the photo plate it starts with is M.arenaFloor's)
-  AR.g=null;AR.F=null;AR.bots=[];AR.haz=[];AR.rings=null;AR.pitCover=null;fxClear();}
+  AR.g=null;AR.F=null;AR.bots=[];AR.haz=[];AR.rings=null;AR.pitCover=null;AR.back=null;fxClear();}
 /* the dressing scale: scene units per real metre for everything outside the walls (props, stands, the flat crowd), so they
    agree with each other. Real size (AR.U) where that is small enough, else capped, so a beetle arena (4 units a metre) isn't
    ringed by giants (0.1.21.1; the props used it alone from 0.1.21.0 and the people were drawn at about a third of it) */
@@ -6322,6 +6394,33 @@ function wallBoards(g,F,H,lite){const tex=boardTex(F,lite),n=Math.max(2,2*Math.r
   const m=new THREE.MeshLambertMaterial(lite?{map:tex}:{map:tex,emissive:0x2a2a2a,emissiveMap:tex});let first=true;
   for(const [x,z,ry] of lite?[[0,-o,0]]:[[0,-o,0],[-o,0,Math.PI/2],[o,0,-Math.PI/2]]){const b=new THREE.Mesh(new THREE.PlaneGeometry(2*H,BOARD.h),m);
     b.position.set(x,BOARD.y,z);b.rotation.y=ry;b.userData.own=first;first=false;b.renderOrder=3;g.add(b);}}
+/* Lite's hall (0.1.80): what the ringside camera (vis/cam.js) sees beyond the walls, where Full and Ultra have their stands
+   and people. One painted strip round the three far sides (the near side is where the camera is): rows of people, more of
+   them where the venue has stands, the dark hall over them and a rig of lamps in the venue's own light. One mesh of six
+   triangles, unlit, one 1024 x 256 texture, and hidden (AR.back) for every fight seen from above, so it costs those nothing.
+   Seeded from the arena's id: a venue's hall is the same every visit */
+const HALL={w:14,h:7,off:2.2,rows:[2,5]};   // one repeat of the picture in scene units, how far behind the walls, the rows without and with stands
+function hallTex(F){const W=1024,Hh=256,c=document.createElement("canvas");c.width=W;c.height=Hh;const g=c.getContext("2d"),LK=arenaLook(F),A=F.arena,u=Hh/HALL.h;   // u: px per scene unit
+  let q=11;for(const ch of String(A.id||"arena"))q=(q*31+ch.charCodeAt(0))%2147483647;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+  const lamp=new THREE.Color(LK.spot).getStyle().replace(/[^0-9,]/g,""),glow=(x,y,R,a)=>{const gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,`rgba(${lamp},${a})`);gr.addColorStop(1,`rgba(${lamp},0)`);g.fillStyle=gr;g.fillRect(x-R,y-R,2*R,2*R);};
+  const sky=g.createLinearGradient(0,0,0,Hh);sky.addColorStop(0,"#0e0e0d");sky.addColorStop(0.45,"#16171a");sky.addColorStop(1,"#1b1b1c");g.fillStyle=sky;g.fillRect(0,0,W,Hh);   // its top is the clear colour, so it has no edge
+  for(let x=0;x<W;x+=128){g.fillStyle="#1d1f22";g.fillRect(x+60,Hh*0.16,7,Hh*0.84);}   // the hall's uprights
+  /* the rig: a truss with lamps on it */
+  const ty=Hh*0.2;g.strokeStyle="#2a2d31";g.lineWidth=2;g.beginPath();g.moveTo(0,ty);g.lineTo(W,ty);g.moveTo(0,ty+9);g.lineTo(W,ty+9);for(let x=0;x<W;x+=16){g.moveTo(x,ty+9);g.lineTo(x+8,ty);g.lineTo(x+16,ty+9);}g.stroke();
+  for(let x=64;x<W;x+=128){glow(x,ty+14,46,0.34);g.fillStyle=`rgb(${lamp})`;g.fillRect(x-7,ty+10,14,6);}
+  /* the people, back row first and darker: heads and shoulders, a few with their arms up */
+  const n=HALL.rows[KIT_STANDS[A.id]?1:0],s=0.42*u,DIM=new THREE.Color(0x6a6c72);   // DIM: the people sit in the dark, so the bots are what shines
+  for(let k=n-1;k>=0;k--){const y0=Hh-(0.95+k*0.5)*u,lit=0.36-k*0.05;
+    g.fillStyle=`rgb(${24-k*2},${24-k*2},${26-k*2})`;g.fillRect(0,y0+s*0.95,W,Hh);   // the step they are on
+    for(let x=(k%2)*s*0.6;x<W-s*0.5;x+=s*(1.12+r()*0.35)){if(r()<0.1)continue;const y=y0+(r()-0.5)*s*0.3,col=h=>new THREE.Color(h).lerp(DIM,0.3).multiplyScalar(lit).getStyle(),sh=col(CROWD_SHIRTS[r()*CROWD_SHIRTS.length|0]),sk=col(CROWD_SKIN[r()*CROWD_SKIN.length|0]),hr=col(CROWD_HAIR[r()*CROWD_HAIR.length|0]);
+      g.fillStyle=sh;g.beginPath();g.ellipse(x,y+s*0.78,s*0.46,s*0.5,0,Math.PI,0);g.lineTo(x+s*0.44,y+s*1.6);g.lineTo(x-s*0.44,y+s*1.6);g.fill();
+      if(r()<0.12){g.strokeStyle=sk;g.lineWidth=s*0.15;g.beginPath();g.moveTo(x-s*0.4,y+s*0.6);g.lineTo(x-s*0.5,y-s*0.3);g.moveTo(x+s*0.4,y+s*0.6);g.lineTo(x+s*0.5,y-s*0.3);g.stroke();}
+      g.fillStyle=hr;g.beginPath();g.arc(x,y-s*0.03,s*0.25,0,7);g.fill();g.fillStyle=sk;g.beginPath();g.ellipse(x,y+s*0.05,s*0.2,s*0.23,0,0,7);g.fill();}}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=THREE.RepeatWrapping;return t;}
+function hallBack(g,F,H){const o=H+HALL.off,e=H+4,P=[],T=[],I=[];let at=0;   // e: how far the sides run toward the camera
+  const path=[[-o,e],[-o,-o],[o,-o],[o,e]];path.forEach(([x,z],i)=>{if(i)at+=Math.hypot(x-path[i-1][0],z-path[i-1][1])/HALL.w;P.push(x,0,z,x,HALL.h,z);T.push(at,0,at,1);if(i){const n=i*2;I.push(n-2,n,n-1,n-1,n,n+1);}});
+  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(P,3));geo.setAttribute("uv",new THREE.Float32BufferAttribute(T,2));geo.setIndex(I);
+  const m=AR.back=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:hallTex(F)}));m.visible=false;m.userData.own=true;m.raycast=()=>{};g.add(m);}
 function buildArena(F){
   arenaClear();const M=V.mats,lite=V.tier==="lite",U=AR.U=4/F.M.len,D=AR.D=Math.min(U,ARENA_PROP_UNITS),A=F.arena,H=A.half*U,g=new THREE.Group();
   const kit=AR.kit={walls:[],posts:[],crowd:[],pit:null,floor:null,grid:null,H};
@@ -6344,6 +6443,7 @@ function buildArena(F){
     if(!near){const s=new THREE.Mesh(new THREE.BoxGeometry(w,sh,d*0.3),M.glass);s.position.set(x,kh+sh/2,z);s.renderOrder=2;g.add(s);}
     if(!near){const rail=new THREE.Mesh(new THREE.BoxGeometry(w,0.05,d),M.wall);rail.position.set(x,kh+sh,z);g.add(rail);}}
   wallBoards(g,F,H,lite);
+  if(lite)hallBack(g,F,H);
   /* posts at the corners carry the hazard lights */
   AR.lamps=[];for(const sx of [-1,1])for(const sz of [-1,1]){const ph=sz>0?kh+0.1:kh+sh+0.2,p=new THREE.Mesh(new THREE.BoxGeometry(0.2,ph,0.2),M.wall);p.position.set(sx*(H+t/2),ph/2,sz*(H+t/2));g.add(p);   // the near posts stop at the kerb
     const lamp=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.12,0.24),M.haz.clone());lamp.userData.own=true;lamp.position.set(sx*(H+t/2),ph+0.06,sz*(H+t/2));g.add(lamp);AR.lamps.push(lamp);kit.posts.push({p,lamp,near:sz>0});}
@@ -6384,7 +6484,7 @@ function buildArena(F){
   if(!lite){const sp=new THREE.SpotLight(LK.spot,1.45,0,Math.atan(1.25/2.6),0.7,0);sp.position.set(0,H*2.6,0);sp.target.position.set(0,0,0);L.add(sp,sp.target);}
   AR.lights=L;AR.g=g;AR.F=F;AR.pitOpenAt=null;
   AR.cam={x:0,z:0,d:H*3,shake:0};
-  V.scene.add(g,L);propArena(F);return g;}
+  V.scene.add(g,L);crowdShow();propArena(F);return g;}   // crowdShow: with the picture already in (every fight after the first) crowdWhen ran before AR.g was set, and the dots stayed
 
 const botR=o=>0.5*Math.hypot(o.b.widthM,o.b.lengthM);   // the body's half diagonal (o.rad reaches out to the weapon)
 /* a name tag over a bot: a sprite with the name on a dark pill and a team-coloured dot (the team's badge with a livery,
@@ -6519,7 +6619,7 @@ function hazLit(m,on){m.color.copy(on?V.mats.hazOn.color:V.mats.haz.color);if(m.
 /* the same fight again from another moment (a replay seek: the app re-runs the sim from the start): keep the scene, point
    it at the new F. Only when the arena and the bots are the same; otherwise false and the caller builds afresh. */
 function arenaRebind(F){if(!AR.F||!AR.g||AR.F.seed!==F.seed||AR.F.arena.id!==F.arena.id||AR.F.bots.length!==F.bots.length)return false;
-  AR.F=F;AR.pitOpenAt=null;AR.bots.forEach((B,i)=>{const o=F.bots[i];B.o=o;poseReset(B);B.shots=o.wp.shots;B.flipT=-9;B.kshots=o.kick?o.kick.shots:0;B.kickT=-9;B.mesh.visible=true;wearClear(B);});
+  AR.F=F;AR.pitOpenAt=null;AR.cam.ring=null;AR.bots.forEach((B,i)=>{const o=F.bots[i];B.o=o;poseReset(B);B.shots=o.wp.shots;B.flipT=-9;B.kshots=o.kick?o.kick.shots:0;B.kickT=-9;B.mesh.visible=true;wearClear(B);});
   fxWreckClear();
   for(const n of FX.nums)fxNumDrop(n);FX.nums=[];markClear();return true;}
 /* each frame: put the bots where the sim says, animate weapons, hazards and the pit, move the camera */
@@ -7231,7 +7331,7 @@ return{
   /* a sponsor's logo (0.1.54, vis/marks.js) as an <svg> string px square, in black or white to suit its colour; "" if none */
   logo(id,colour,px){return logoSvg("s_"+id,logoInk(colour),px||24);},
   /* {spin, reduce (no camera shake), fxLow (Settings → Effects: Reduced: a few sparks, no flying parts, light smoke),
-     paused (draw nothing: the app has covered the canvas, 0.1.62)} */
+     paused (draw nothing: the app has covered the canvas, 0.1.62), ring (the low ringside camera, vis/cam.js, 0.1.80)} */
   setRun(o){Object.assign(V.run,o||{});},
   /* "workshop" or "arena" */
   setView(name){V.view=name==="arena"?"arena":"workshop";if(started)showView();},
@@ -9545,7 +9645,7 @@ const CONTROLS={read:ctlRead,mount:ctlMount,unmount:ctlUnmount};
    What the driver should feel, laid over the fight by app/fight.js. Looks, sound and timing only: the sim is never
    touched, so a fight, its replay and its result are the same with or without this file.
      the finish    a stamp (Knockout, In the pit, Time) and a wash of colour the moment a fight ends, held for a beat
-                   before the result card (FEEL.beat). The result itself is already recorded: only the card waits, and a tap
+                   before the result card (FEEL.beat), a knockout or the pit from ringside (V.run.ring, vis/cam.js). The result itself is already recorded: only the card waits, and a tap
                    brings it now. Off for a replay, a drill and a stopped fight.
      the count-out the last FEEL.countS seconds of a bot being counted out, big under the bot cards, with a drum on each
      the last ten  the round clock turns red and ticks
@@ -9567,6 +9667,7 @@ function flFinish(F){if(!flBeats(F))return 0;const ms=FEEL.beat[F.reason],el=$("
   d.innerHTML=`<b>${F.reason==="ko"?"Knockout":F.reason==="pit"?"In the pit":"Time"}</b><span>${big?esc(win.name)+" wins":"It goes to the judges"}</span>`;el.appendChild(d);
   if(big){const o=F.bots.filter(o=>!o.mini&&o.team!==F.winner&&o.out).sort((a,b)=>b.outAt-a.outAt)[0];
     if(o&&!FT.view2d)SCRAP_VIS.fx([{k:"finish",v:o.i}]);
+    if(!FT.rp&&!reduced())SCRAP_VIS.setRun({ring:true});   // down to ringside for the finish; the next fight starts high again (ftEnter)
     if(!FT.rp)buzz(mine?[40,60,40,60,120]:[160]);}
   else if(!FT.rp)buzz([20,40,20]);
   return ms;}
@@ -9916,7 +10017,7 @@ function ftEnter(){const F=FT.F;FT.on=true;if(window.SCRAP_VIS)SCRAP_VIS.setRun(
   const old=$("fov");if(old)old.remove();
   const el=document.createElement("div");el.id="fov";el.className="fov";
   el.innerHTML=`<div class="fovtop"><span class="fclock readout" id="fClock" role="timer" aria-label="Round clock">${ftT(F.rules.roundS)}</span><span class="fnote" id="fNote" role="status" aria-live="polite"></span>
-      ${ftGL()?`<button type="button" class="fbtn${tip&&tip.map?" nudge":""}" data-fv="2d" aria-pressed="${FT.view2d}">2D</button>`:""}<button type="button" class="fbtn" data-fv="skip" id="fSkip" hidden>Skip intro</button>${FT.rp?'<button type="button" class="fbtn" data-fv="results">Close</button>':'<button type="button" class="fbtn" data-fv="pause" aria-pressed="false">Pause</button>'}</div>
+      ${ftGL()?`<button type="button" class="fbtn${tip&&tip.map?" nudge":""}" data-fv="2d" aria-pressed="${FT.view2d}">2D</button>`:""}${FT.rp&&ftGL()&&!F.drill?`<button type="button" class="fbtn" data-fv="ring" id="fRing" aria-pressed="${FT.ring!==false}"${FT.view2d?" hidden":""}>Ringside</button>`:""}<button type="button" class="fbtn" data-fv="skip" id="fSkip" hidden>Skip intro</button>${FT.rp?'<button type="button" class="fbtn" data-fv="results">Close</button>':'<button type="button" class="fbtn" data-fv="pause" aria-pressed="false">Pause</button>'}</div>
     <div class="fbots${F.bots.filter(o=>!o.mini).length>2?" many":""}" id="fBots">${F.bots.filter(o=>!o.mini).map((o,n)=>`<div class="fbot${n%2?" r":""}" data-i="${o.i}" style="--tc:${ftTeamCol(o)}"><canvas class="fmap" aria-hidden="true"></canvas><div class="fbinfo"><b>${o.livery?lvBadge(o.livery,18,"in"):""}${esc(o.name)}</b>
       ${ftArmed(o)?'<span class="fbl">Weapon</span><span class="fbar"><i data-b="w"></i></span>':'<span class="fbl" data-nil="1">Weapon</span><span class="fnil">none</span>'}<span class="fbl">Drive</span><span class="fbar"><i data-b="dr"></i></span><span class="fbl">Battery</span><span class="fbar"><i data-b="bat"></i></span>
       <small data-b="worst"></small><small class="fbst" data-b="st"></small></div></div>`).join("")}</div>
@@ -9934,7 +10035,7 @@ function ftEnter(){const F=FT.F;FT.on=true;if(window.SCRAP_VIS)SCRAP_VIS.setRun(
   const pos=$("fRpPos");if(pos){pos.addEventListener("pointerup",()=>{if(FT.rp)FT.rp.drag=false;});pos.addEventListener("blur",()=>{if(FT.rp)FT.rp.drag=false;});
     pos.addEventListener("input",()=>{FT.rp.drag=true;$("fRpT").textContent=ftT(Math.max(0,FT.F.rules.roundS-pos.value/SIM.STEP_HZ));});
     pos.addEventListener("change",()=>{FT.rp.drag=false;ftSeek(+pos.value);});}
-  SCRAP_VIS.setRun({reduce:reduced(),fxLow:fxLow(),mark:FT.you&&!FT.rp?0:null});   // mark: the forward arrow on the bot you drive (vis/arena.js fwdMark)
+  SCRAP_VIS.setRun({reduce:reduced(),fxLow:fxLow(),mark:FT.you&&!FT.rp?0:null,ring:!!FT.rp&&FT.ring!==false});   // mark: the forward arrow on the bot you drive (vis/arena.js fwdMark); ring: a replay is seen from the low ringside camera (vis/cam.js) until Ringside is switched off
   if(ftGL()){SCRAP_VIS.setFight(F);SCRAP_VIS.setView("arena");}
   if(FT.you){CONTROLS.mount(el);if(FT.F&&FT.F.bots[0])ctlButtons(FT.F.bots[0],false);}   // 0.1.57: the buttons fit the bot from the first frame (no Weapon on a pusher)
   if(tip){const ok=el.querySelector("[data-fv=tipok]");if(ok&&tip.drive)ok.focus({preventScroll:true});}
@@ -9985,8 +10086,9 @@ function ftOvClick(e){const b=e.target.closest("[data-fv]");if(!b)return;const a
   else if(a==="rlnext"){const e=$("fEnd");if(e)e.hidden=true;rlNext();}
   else if(a==="rlagain")rlAgain();
   else if(a==="rpslow"){FT.rpAuto=FT.rpAuto===false;b.setAttribute("aria-pressed",FT.rpAuto!==false);}
+  else if(a==="ring"){FT.ring=FT.ring===false;b.setAttribute("aria-pressed",FT.ring);SCRAP_VIS.setRun({ring:FT.ring});}   // like Slow-mo: kept for the visit, not saved
   else if(a==="results")ftExit();
-  else if(a==="2d"){if(!ftTips().map)ftTipDone(false);FT.view2d=!FT.view2d;ST().map2d=FT.view2d;save();b.setAttribute("aria-pressed",FT.view2d);$("fCv").hidden=!FT.view2d;ftInsets();if(FT.view2d)DEBUGVIEW.draw($("fCv"),F,[],performance.now());}}
+  else if(a==="2d"){if(!ftTips().map)ftTipDone(false);FT.view2d=!FT.view2d;ST().map2d=FT.view2d;save();b.setAttribute("aria-pressed",FT.view2d);$("fCv").hidden=!FT.view2d;if($("fRing"))$("fRing").hidden=FT.view2d;ftInsets();if(FT.view2d)DEBUGVIEW.draw($("fCv"),F,[],performance.now());}}
 const ftSpLbl=v=>(v===0.5?"½":v===0.25?"¼":v)+"×";
 /* the strip per bot, the clock and the notes, a few times a second */
 function ftOverlay(){const F=FT.F;if(!F||!FT.on)return;

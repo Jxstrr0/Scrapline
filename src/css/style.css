@@ -484,6 +484,7 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 .fovtop{position:absolute;z-index:2;inset:0 0 auto 0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#090B0Dcc,#090B0D00)}
 .fclock{font:700 20px var(--mono);font-variant-numeric:tabular-nums;color:var(--read);min-width:3.2em}
 .fnote{flex:1;font-size:13px;color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:379px){.fnote{white-space:normal;line-height:1.15}}   /* beside a replay's three buttons it takes two lines (0.1.80) */
 .fbtn{min-height:40px;min-width:48px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:#1D2226d9;color:var(--ink);font-size:14px;font-weight:600}
 .fbtn[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--acc)}
 @media (max-width:520px){   /* 0.1.51: while the clock is held (the intro, the first-fight tip) the note gets a line of its own, so it is never cut off */
