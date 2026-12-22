@@ -475,3 +475,10 @@ For players: a damaged or made-up replay code says it doesn't look right, instea
 
 - `rcOk` (`src/app/daily.js`): a bot's inputs can't claim more steps than the fight has (`inputs[].n`; a 769-character code could ask for billions and kill the tab), and team, damage, driver, rules and version must be the right kind of value (`rcBotOk`). Saved highlights go through the same check.
 - `dlState`: a bent `S.daily` starts again instead of stopping the Daily page.
+
+## 0.1.81.2: a Weapon press before the bell no longer switches it off (AI playtest, 22 December 2026)
+
+For players: tapping Weapon during the intro no longer starts the fight with your weapon off.
+
+- `ctlPress` (`src/app/controls.js`): the Weapon button and Space count only while the round clock runs, not during the intro (`FT.hold`), the first-fight tip (`FT.tipHold`) or a pause. The press used to be kept for the first live step, where it switched a spinner off or spent a flipper's shot. A new fight also starts with no press waiting, and a gamepad button held through the intro doesn't count as one.
+- The sim is untouched, so replays and codes play as before.
