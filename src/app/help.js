@@ -1,6 +1,7 @@
 /* ===================== app/help.js: the tutorial, the bot card, trophy cards =====================
    The tutorial (Kelbo, PR 9: coached, on a loaner). PEW's First Fire pattern: a spotlight on the real control and a card
-   that waits for you to use it. Fit the starter wedge, run the impact test, spar one club bot, read the post-mortem.
+   that waits for you to use it. Since 0.1.79 the fight comes first: Fight now on the offer goes straight into the arena in
+   the loaner wedge, coached a line at a time (flCoach, app/feel.js); then the post-mortem, a spinner to load and fit, and the bench.
    It runs on a borrowed beetle: tutStart() snapshots the whole game, clears the career, bots, staff and sponsors, and
    sets TUT_ON so save() writes nothing (state.js); tutStop() puts the snapshot back, keeping this phone's settings.
    Closing the page mid-tutorial loses nothing: storage never saw the loaner. Offered once after the intro; Settings
@@ -115,32 +116,32 @@ document.addEventListener("click",e=>{let x;
   if((x=e.target.closest("[data-tp]"))){tpOpen(+x.dataset.tp);return;}
   if((x=e.target.closest("[data-tpc]"))&&TPC.canvas){const t=TPC.t;phoSave(TPC.canvas,`scrapline-trophy-${phoSlug(t.name)}-${t.y}.png`,`${t.name} · Scrapline`,x.dataset.tpc==="share");return;}
   if((x=e.target.closest("[data-bc]"))){bcClick(x.dataset.bc);return;}
-  if((x=e.target.closest("[data-tut]"))){const a=x.dataset.tut;closeSheet();if(a==="go")tutStart();else{ST().tutDone=true;save();}}});
+  if((x=e.target.closest("[data-tut]"))){const a=x.dataset.tut;closeSheet();if(a==="go")tutStart(true);else{ST().tutDone=true;save();}}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="bcName"){e.preventDefault();bcClick("redraw");}});
 $("cardOpen").addEventListener("click",bcOpen);
 
 /* ---- the tutorial ---- */
 const TUT={bak:null,ft:null,cls:null,i:-1,timer:0,shown:-1,scrolled:-1};
-const tutWedge=()=>Object.assign({},SIM.TEST_BUILDS.find(t=>t.id==="wedge").cfg,{cls:"beetle"});
-const tutIsWedge=cfg=>!!cfg&&cfg.cls==="beetle"&&SIM.sameParts(SIM.normCfg(cfg),SIM.normCfg(tutWedge()));
+const tutCfg=id=>Object.assign({},SIM.TEST_BUILDS.find(t=>t.id===id).cfg,{cls:"beetle"});
+const tutIsSpin=cfg=>!!cfg&&cfg.cls==="beetle"&&SIM.sameParts(SIM.normCfg(cfg),SIM.normCfg(tutCfg("vsp")));
 const TUT_OPP="feierabend";
 /* each step: the tab it lives on, the control it points at (sel), its words, and done() (it moves on by itself when that
    turns true) or a Next button (n) */
 const TUT_STEPS=[
-  {tab:"build",t:"A loaner beetle",x:()=>"This is a borrowed beetleweight with nothing fitted yet. Nothing you do in the next few minutes touches your own workshop: it all goes back at the end.",n:"Start"},
-  {tab:"build",open:"designs",sel:'[data-load="t:wedge"]',t:"Load the starter wedge",x:()=>"Under Designs, the Starting points are proven builds. Load the Wedge into your draft: a steel box with a hardened front plate and a lot of push.",done:()=>tutIsWedge(draft())||tutIsWedge(bBot().cfg)},
-  {tab:"build",sel:'#fitBar [data-act="fit"]',t:"Fit it",x:()=>"A draft is only a plan until it's fitted. Tap Fit, then Fit again on the bill. In a career this is where you pay.",done:()=>tutIsWedge(bBot().cfg)},
-  {tab:"bench",sel:'[data-test="impact"] [data-run]',t:"Run the impact test",x:()=>"The bench hits each side of the bot with a test spinner and measures what gets through. Run the impact test.",done:()=>bnDone(bBot("beetle")).indexOf("impact")>=0},
-  {tab:"bench",sel:'[data-test="impact"]',t:"Read it",x:()=>"Each side shows how much it soaked up before something behind it broke. The weakest side is where a good opponent aims. A wedge's front is its strong side: keep it pointed at them.",n:"Next"},
-  {tab:"fight",pre:tutFightPrep,sel:'[data-ft="go"]',t:"Spar a club bot",x:()=>`${SIM.OPPONENTS.find(o=>o.id===TUT_OPP).name} is a careful club bot. Tap Fight and drive: ${ST().controls==="tactical"?"tap the floor to go there, tap them to attack":ST().stick==="seat"?"the stick steers from the bot's seat, so up drives toward its front":"push the stick the way you want to go on the screen"}. The wedge has no weapon, so shove them into the wall and keep your front on them. Ninety seconds.`,done:()=>FT.rounds.length>0&&!FT.on},
-  {tab:"fight",sel:"#rpCard",t:"Read the post-mortem",x:()=>"Every fight ends with this: the hits on a timeline, the damage map, the chain of causes, and one change to try. In a career, the repair bill under it is real money.",n:"Next"},
-  {t:"That's the loop",x:()=>"Build it, prove it on the bench, fight, read why, build better. The loaner goes back now and your workshop is as you left it. The Career tab starts the real thing; Settings has this tutorial again.",n:"Back to my workshop",last:true}];
+  {tab:"fight",pre:tutFightPrep,sel:'[data-ft="go"]',t:"Your first fight",x:()=>`This borrowed beetleweight is a wedge: a steel box with a hardened front and a lot of push. ${SIM.OPPONENTS.find(o=>o.id===TUT_OPP).name} is a careful club bot. Tap Fight.`,done:()=>FT.rounds.length>0&&!FT.on},
+  {tab:"fight",sel:"#rpCard",t:"Read the post-mortem",x:()=>"Every fight ends with this: what hit you and when, what broke, why, and one change to try. In a career, the repair bill under it is real money.",n:"Next"},
+  {tab:"build",open:"designs",sel:'[data-load="t:vsp"]',t:"Give it some teeth",x:()=>"Time for a bot that hits back. Under Designs, the Starting points are proven builds. Load the Vertical spinner into your draft.",done:()=>tutIsSpin(draft())||tutIsSpin(bBot().cfg)},
+  {tab:"build",sel:'#fitBar [data-act="fit"]',t:"Fit it",x:()=>"A draft is only a plan until it's fitted. Tap Fit, then Fit again on the bill. In a career this is where you pay.",done:()=>tutIsSpin(bBot().cfg)},
+  {tab:"bench",sel:'[data-test="impact"] [data-run]',t:"Find its weak side",x:()=>"The bench hits each side of the bot with a test spinner and measures what gets through. Run the impact test.",done:()=>bnDone(bBot("beetle")).indexOf("impact")>=0},
+  {tab:"bench",sel:'[data-test="impact"]',t:"Read it",x:()=>"Each side shows how much it soaked up before something behind it broke. The weakest side is where a good opponent aims, so keep it turned away from them.",n:"Next"},
+  {t:"That's the loop",x:()=>"Fight, read why, build better, prove it on the bench, fight again. The loaner goes back now and your workshop is as you left it. The Career tab starts the real thing; Settings has this tutorial again.",n:"Back to my workshop",last:true}];
 function tutFightPrep(){FT.sub="spar";FT.open=null;FT.opp=TUT_OPP;FT.mode="duel";FT.style="you";FT.arena="auto";FT.F=null;FT.rounds=[];FT.bout=null;}   // a spar from earlier steps doesn't count
-function tutStart(){if(TUT_ON||FT.on)return;closeSheet();if(typeof introOn==="function"&&introOn())introClose();   /* Run the tutorial from the start screen's Help */
+function tutStart(fight){if(TUT_ON||FT.on)return;closeSheet();if(typeof introOn==="function"&&introOn())introClose();   /* Run the tutorial from the start screen's Help */
   TUT.bak=snapshot();TUT.cls=ST().buildCls;TUT.ft={opp:FT.opp,mode:FT.mode,style:FT.style,arena:FT.arena,speed:FT.speed};TUT_ON=true;
   S.career=null;S.bots={};S.parked={};S.mode="sandbox";S.staff=[];S.sponsors=[];S.lastFight=null;ST().buildCls="beetle";
+  bBot("beetle").cfg=SIM.normCfg(tutCfg("wedge"));   // the loaner comes fitted
   B.open={designs:true};B.sel=null;B.delKey=null;FT.F=null;FT.rounds=[];FT.bout=null;if(typeof crReset==="function")crReset();
-  hud();tmPaint();tutCoach();tutGo(0);
+  hud();tmPaint();tutCoach();tutGo(0);if(fight)ftStart();
   TUT.timer=setInterval(tutTick,300);}
 /* end it: the snapshot comes back, with this phone's settings as they are now */
 function tutStop(){if(!TUT_ON)return;clearInterval(TUT.timer);TUT.timer=0;const keep=ST();
@@ -182,7 +183,7 @@ function tutPlace(){const st=TUT_STEPS[TUT.i],spot=$("coachSpot"),box=$("coachBo
   else{spot.style.display="none";box.style.top="auto";box.style.bottom="calc(var(--tabh) + 16px + env(safe-area-inset-bottom,0px))";}}
 /* after the intro, once: the offer */
 function tutOffer(){if(ST().tutDone||TUT_ON)return;
-  openSheet("Your first fight",`<p>A coached first fight, about five minutes: fit a starter wedge, test it on the bench, spar a club bot and read why it went the way it did.</p>
-    <p class="hint">It runs on a loaner bot, so it changes nothing in your workshop. Not now costs nothing: Settings has it again any time.</p>
-    <div class="row"><button type="button" class="btn pri" data-tut="go">Show me</button><button type="button" class="btn" data-tut="skip">Not now</button></div>`);}
+  openSheet("Your first fight",`<p>Ninety seconds in the arena on a borrowed bot, with someone in your ear. Then a quick look at why it went the way it did, and how to build a better one.</p>
+    <p class="hint">It's a loaner, so nothing in your workshop changes. Settings has this again any time.</p>
+    <div class="row"><button type="button" class="btn pri" data-tut="go">Fight now</button><button type="button" class="btn" data-tut="skip">Not now</button></div>`);}
 </script>

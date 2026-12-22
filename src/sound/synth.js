@@ -8,6 +8,7 @@
                          are duller, "haz" adds a thump. At most ~14 a second.
      whine(i, w, d)      bot i's motors: w the weapon's share of full speed (a rising saw whine), d the drive's share of
                          top speed (a low hum). Smoothed, so the app can call it a few times a second.
+     drum(e), tick()     the count-out's drum and the clock's last ten seconds (0.1.79, app/feel.js)
      stop()              fade everything out (a fight ends, the tab is left, Settings turns sound off), then suspend
      voiceBus()          for SCRAP_VOICE (sound/voice.js): {ctx, out}, out a gain straight to the speakers (the voices skip the
                          clangs' compressor), waking a suspended context; null before the first tap
@@ -109,6 +110,11 @@ function whine(i,ws,ds){if(!awake())return;const m=motor(i),t=ctx.currentTime,k=
   ws=Math.max(0,Math.min(1,ws||0));ds=Math.max(0,Math.min(1,ds||0));
   m.w.frequency.setTargetAtTime(90+ws*820+i*23,t,0.15);m.wg.gain.setTargetAtTime(ws>0.02?0.035*k*(0.3+0.7*ws):0,t,0.12);
   m.d.frequency.setTargetAtTime(55+ds*90+i*7,t,0.1);m.dg.gain.setTargetAtTime(ds>0.05?0.05*k*ds:0,t,0.1);}
+/* the count-out's drum (e 0..1: harder as it runs down) and the clock's last ten seconds, made in code, every tier (app/feel.js) */
+function drum(e){if(!awake())return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(96,t);o.frequency.exponentialRampToValueAtTime(42,t+0.18);
+  g.gain.setValueAtTime(0.35+0.45*e,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.32);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.34);}
+function tick(){if(!awake())return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type="square";o.frequency.value=1250;
+  g.gain.setValueAtTime(0.06,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.05);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.06);}
 function nap(){sleepT=0;if(!ctx||ctx.state!=="running")return;const w=Math.max(vUntil,FX.until)-ctx.currentTime;   // a voice or a stinger still going: wait for it
   if(w>0){sleepT=setTimeout(nap,w*1000+300);return;}ctx.suspend().catch(()=>{});}
 function stop(){if(!ctx)return;const t=ctx.currentTime;for(const m of motors)if(m){m.wg.gain.setTargetAtTime(0,t,0.08);m.dg.gain.setTargetAtTime(0,t,0.08);}
@@ -120,6 +126,6 @@ function talk(until){if(!ctx)return;const t=ctx.currentTime;vUntil=Math.max(vUnt
 const gesture=()=>unlock();
 for(const ev of ["pointerdown","touchend","click","keydown"])window.addEventListener(ev,gesture,{passive:true});
 function samples(on){SAMP.on=!!on;sampLoad();if(on&&FX.want)prep();}
-return{get ready(){return!!ctx&&ctx.state==="running";},get loaded(){return Object.keys(SAMP.buf).length;},unlock,hit,whine,stop,samples,voiceBus,talk,sfx,prep,crowd};
+return{get ready(){return!!ctx&&ctx.state==="running";},get loaded(){return Object.keys(SAMP.buf).length;},unlock,hit,drum,tick,whine,stop,samples,voiceBus,talk,sfx,prep,crowd};
 })();
 </script>

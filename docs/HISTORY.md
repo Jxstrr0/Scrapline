@@ -416,3 +416,11 @@ For players: every robot has a new look, in its team's colours.
 - **Weapons, fronts and backs** are drawn in code on every tier, so each fits its bot and has nothing to download: `models/bot-weapons.glb`, `bot-attach.glb` and `bot-odd.glb` and their scripts are gone. A shell spinner wears the team's colour and badge. Teeth, forks and jaws end where the sim says they do; a disc was drawn 14% past it and a drum 27%.
 - **Fixed:** a shell or ring spinner never turned in a fight, and on Full and Ultra it was not drawn at all (it had no spin axis, so `wearTick` made its rotation not a number).
 - `src/vis/bot.js` is split into seven files, one per part. How the bots should look, the triangle budget and how to draw them all with `tools/bot-shots.js`: `docs/BOT-LOOK.md`.
+
+## 0.1.79.0: the finish, the count-out and a first fight that starts with a fight (Kelbo, 22 December 2026)
+
+- **The finish.** When a fight ends the screen gets a stamp (Knockout, In the pit or Time) and a wash of colour, held for 1.5 s (0.8 s at time) before the result card; a tap brings the card at once. The result is recorded first, so closing the page in that beat loses nothing. Not in replays, drills or a stopped fight. A judges' decision with the voices on is held the way it was.
+- **The count-out.** The last five seconds of a bot being counted out show big under the bot cards with a drum on each, in replays too. The round clock turns red and ticks for its last ten seconds.
+- **Torn off.** A destroyed weapon, motor, wheel or plate gets a line ("Their weapon is out"), and in a live fight the picture stops for 90 ms (never with Motion reduced).
+- **The tutorial.** Seven steps, the fight first: Fight now on the offer goes straight into the arena in a fitted loaner wedge, with only the countdown before the bell. Four coaching lines wait for you to do them (`FL_COACH`). Then the post-mortem, loading and fitting the Vertical spinner, and the impact test. No support line on a tutorial win.
+- `app/feel.js` is new; `SCRAP_VIS.fx` takes `{k:"finish", v}`; `SCRAP_SOUND` has `drum` and `tick`. No sim change, no save change.

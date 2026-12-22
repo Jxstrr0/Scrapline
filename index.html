@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel=manifest href=manifest.webmanifest><meta name=theme-color content="#121518"><meta name=description content="Scrapline: design a fighting robot under a weight limit, prove it on the bench, fight it, patch it in the pit, read the post-mortem and build better. From a plywood box in the Haldis to the Scrapline Open."><link rel=apple-touch-icon href=icons/apple-touch-icon.png><link rel=icon href=icons/icon-192.png type=image/png sizes=192x192><link rel=canonical href=https://scrapline.longlight.games/><meta property=og:type content=website><meta property=og:site_name content="Longlight Interactive"><meta property=og:title content="Scrapline"><meta property=og:description content="Build a combat robot under the weight limit and fight it in the arena. A free browser game from Longlight Interactive."><meta property=og:url content=https://scrapline.longlight.games/><meta property=og:image content=https://scrapline.longlight.games/og.jpg><meta property=og:image:width content=1280><meta property=og:image:height content=960><meta property=og:image:alt content="Scrapline: a robot in the arena"><meta name=twitter:card content=summary_large_image><meta name=apple-mobile-web-app-capable content=yes><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content="Scrapline"><meta name=apple-mobile-web-app-status-bar-style content=black><link rel=preconnect href=https://cdnjs.cloudflare.com><link rel=preload as=script crossorigin=anonymous integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><style>:root{color-scheme:dark;box-sizing:border-box}body{margin:0;padding:0;font:16px -apple-system,BlinkMacSystemFont,sans-serif;background:#121518;color:#ECEFF1}[hidden]:not([hidden=until-found i]){display:none!important}#boot{position:fixed;inset:0;z-index:99999;background:#121518;color:#ECEFF1;display:flex;align-items:center;justify-content:center;padding:24px;font-family:"Space Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;transition:opacity .35s ease}#boot.done{opacity:0;pointer-events:none}#boot .ldx{width:min(320px,100%)}#boot h1{margin:0 0 6px;font-size:36px;font-weight:700;letter-spacing:.01em;line-height:1}#boot .ldsub{margin:0 0 22px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#FFC21A}#boot .ldbar{height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}#boot .ldbar i{display:block;height:100%;background:#FFC21A;transform-origin:0 50%;transform:scaleX(.04);transition:transform .9s cubic-bezier(.2,.7,.2,1)}#boot.err .ldbar i{background:#E5484D}#boot .ldmsg{margin:12px 0 0;font-size:12px;letter-spacing:.04em;color:#A2AAB1}#boot .ldrl{margin-top:14px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:600}#boot .ldrl[hidden]{display:none}@media (prefers-reduced-motion:reduce){#boot,#boot .ldbar i{transition:none}}</style>
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel=manifest href=manifest.webmanifest><meta name=theme-color content="#121518"><meta name=description content="Scrapline: design a fighting robot under a weight limit, prove it on the bench, fight it, patch it in the pit, read the post-mortem and build better. From a plywood box in the Haldis to the Scrapline Open."><link rel=apple-touch-icon href=icons/apple-touch-icon.png><link rel=icon href=icons/icon-192.png type=image/png sizes=192x192><link rel=canonical href=https://scrapline.longlight.games/><meta property=og:type content=website><meta property=og:site_name content="Longlight Interactive"><meta property=og:title content="Scrapline"><meta property=og:description content="Build a combat robot under the weight limit and fight it in the arena. A free browser game from Longlight Interactive."><meta property=og:url content=https://scrapline.longlight.games/><meta property=og:image content=https://scrapline.longlight.games/og.jpg><meta property=og:image:width content=1280><meta property=og:image:height content=960><meta property=og:image:alt content="Scrapline: a hammer robot swings at a yellow robot with a spinning disc"><meta name=twitter:card content=summary_large_image><meta name=apple-mobile-web-app-capable content=yes><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content="Scrapline"><meta name=apple-mobile-web-app-status-bar-style content=black><link rel=preconnect href=https://cdnjs.cloudflare.com><link rel=preload as=script crossorigin=anonymous integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><style>:root{color-scheme:dark;box-sizing:border-box}body{margin:0;padding:0;font:16px -apple-system,BlinkMacSystemFont,sans-serif;background:#121518;color:#ECEFF1}[hidden]:not([hidden=until-found i]){display:none!important}#boot{position:fixed;inset:0;z-index:99999;background:#121518;color:#ECEFF1;display:flex;align-items:center;justify-content:center;padding:24px;font-family:"Space Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;transition:opacity .35s ease}#boot.done{opacity:0;pointer-events:none}#boot .ldx{width:min(320px,100%)}#boot h1{margin:0 0 6px;font-size:36px;font-weight:700;letter-spacing:.01em;line-height:1}#boot .ldsub{margin:0 0 22px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#FFC21A}#boot .ldbar{height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}#boot .ldbar i{display:block;height:100%;background:#FFC21A;transform-origin:0 50%;transform:scaleX(.04);transition:transform .9s cubic-bezier(.2,.7,.2,1)}#boot.err .ldbar i{background:#E5484D}#boot .ldmsg{margin:12px 0 0;font-size:12px;letter-spacing:.04em;color:#A2AAB1}#boot .ldrl{margin-top:14px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:600}#boot .ldrl[hidden]{display:none}@media (prefers-reduced-motion:reduce){#boot,#boot .ldbar i{transition:none}}</style>
 <title>Scrapline</title>
 </head><body>
 <div id="boot" role="status" aria-live="polite"><div class="ldx"><h1>Scrapline</h1><p class="ldsub">Combat robot builder</p><div class="ldbar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><i></i></div><p class="ldmsg">Loading…</p><button type="button" class="ldrl" hidden>Reload</button></div></div>
@@ -577,6 +577,31 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 html.reduce .fbtn.nudge{animation:none}
 @media (prefers-reduced-motion:reduce){.fbtn.nudge{animation:none}}
 @media (prefers-reduced-transparency:reduce){.ftip{background:#1D2226}}
+/* the moments (0.1.79, app/feel.js): the finish stamp, the count-out, what came off, the coaching line */
+.fclock.last{color:var(--crit-t)}
+.fstamp,.fcount,.fcall,.fcoach{position:absolute;z-index:3;left:0;right:0;margin:0;text-align:center;pointer-events:none;color:#ECEFF1;text-shadow:0 2px 10px #000c}
+.fov.beat{pointer-events:auto}.fov.beat .fbtn{visibility:hidden}
+.fstamp{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(ellipse at center,#090B0Db8 0,#090B0D40 60%,#090B0D00)}
+.fstamp.won{box-shadow:inset 0 0 90px #FFC21A4d}.fstamp.lost{box-shadow:inset 0 0 120px #E5484D80}
+.fstamp b{font:900 clamp(38px,13vw,84px)/1 var(--font);text-transform:uppercase;letter-spacing:.01em;padding:.12em .3em .16em;color:#121518;background:#FFC21A;transform:rotate(-4deg);text-shadow:none;animation:fStamp .22s cubic-bezier(.2,.9,.3,1.2) both}
+.fstamp.lost b{color:#fff;background:#B3282D}.fstamp:not(.won):not(.lost) b{color:#121518;background:#ECEFF1}
+.fstamp span{font-size:18px;font-weight:700}
+.fcount{top:calc(var(--fbt,176px) + 14px)}
+.fcount b{display:block;font:700 64px/1 var(--mono);color:#FFC21A;animation:fPop .25s ease-out both}
+.fcount.me b,.fcall.me{color:#FF8F93}
+.fcount span{font-size:15px;font-weight:700}
+.fcall{top:calc(var(--fbt,176px) + 14px);font-size:20px;font-weight:700;color:#FFC21A;animation:fPop .2s ease-out both}
+.fcount~.fcall,.fcall:has(~.fcount){top:calc(var(--fbt,176px) + 108px)}
+.fcoach{left:50%;right:auto;transform:translateX(-50%);top:calc(var(--fbt,176px) + 12px);width:min(340px,calc(100% - 32px));padding:10px 14px;border-radius:10px;border-left:4px solid #FFC21A;background:#121518e6;font-size:16px;font-weight:600;line-height:1.35;text-shadow:none;text-align:left}
+.fcoach.new{animation:fNote .3s ease-out}
+.fcoach~.fcall,.fcall:has(~.fcoach),.fcoach~.fcount,.fcount:has(~.fcoach){top:calc(var(--fbt,176px) + 84px)}
+@keyframes fStamp{from{transform:rotate(-4deg) scale(2.2);opacity:0}}
+@keyframes fPop{from{transform:scale(1.5);opacity:0}}
+@keyframes fNote{from{background:#FFC21A;color:#121518}}
+@media (max-height:560px) and (orientation:landscape){.fcount{top:64px}.fcount b{font-size:44px}.fov .fcall.fcall,.fov .fcoach{top:128px}}
+html.reduce .fstamp b,html.reduce .fcount b,html.reduce .fcall{animation:fcFade .2s both}html.reduce .fcoach.new{animation:none}
+@keyframes fcFade{from{opacity:0}}
+@media (prefers-reduced-transparency:reduce){.fcoach{background:#121518}}
 .fend b{display:block;font-size:22px;margin-bottom:4px}
 .fend p{margin:0 0 14px;color:var(--muted)}
 /* the pit window (app/pit.js) over the arena, and the replay bar */
@@ -3658,6 +3683,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=SCRAP_SIM;
                          are duller, "haz" adds a thump. At most ~14 a second.
      whine(i, w, d)      bot i's motors: w the weapon's share of full speed (a rising saw whine), d the drive's share of
                          top speed (a low hum). Smoothed, so the app can call it a few times a second.
+     drum(e), tick()     the count-out's drum and the clock's last ten seconds (0.1.79, app/feel.js)
      stop()              fade everything out (a fight ends, the tab is left, Settings turns sound off), then suspend
      voiceBus()          for SCRAP_VOICE (sound/voice.js): {ctx, out}, out a gain straight to the speakers (the voices skip the
                          clangs' compressor), waking a suspended context; null before the first tap
@@ -3759,6 +3785,11 @@ function whine(i,ws,ds){if(!awake())return;const m=motor(i),t=ctx.currentTime,k=
   ws=Math.max(0,Math.min(1,ws||0));ds=Math.max(0,Math.min(1,ds||0));
   m.w.frequency.setTargetAtTime(90+ws*820+i*23,t,0.15);m.wg.gain.setTargetAtTime(ws>0.02?0.035*k*(0.3+0.7*ws):0,t,0.12);
   m.d.frequency.setTargetAtTime(55+ds*90+i*7,t,0.1);m.dg.gain.setTargetAtTime(ds>0.05?0.05*k*ds:0,t,0.1);}
+/* the count-out's drum (e 0..1: harder as it runs down) and the clock's last ten seconds, made in code, every tier (app/feel.js) */
+function drum(e){if(!awake())return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(96,t);o.frequency.exponentialRampToValueAtTime(42,t+0.18);
+  g.gain.setValueAtTime(0.35+0.45*e,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.32);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.34);}
+function tick(){if(!awake())return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type="square";o.frequency.value=1250;
+  g.gain.setValueAtTime(0.06,t);g.gain.exponentialRampToValueAtTime(0.0005,t+0.05);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.06);}
 function nap(){sleepT=0;if(!ctx||ctx.state!=="running")return;const w=Math.max(vUntil,FX.until)-ctx.currentTime;   // a voice or a stinger still going: wait for it
   if(w>0){sleepT=setTimeout(nap,w*1000+300);return;}ctx.suspend().catch(()=>{});}
 function stop(){if(!ctx)return;const t=ctx.currentTime;for(const m of motors)if(m){m.wg.gain.setTargetAtTime(0,t,0.08);m.dg.gain.setTargetAtTime(0,t,0.08);}
@@ -3770,7 +3801,7 @@ function talk(until){if(!ctx)return;const t=ctx.currentTime;vUntil=Math.max(vUnt
 const gesture=()=>unlock();
 for(const ev of ["pointerdown","touchend","click","keydown"])window.addEventListener(ev,gesture,{passive:true});
 function samples(on){SAMP.on=!!on;sampLoad();if(on&&FX.want)prep();}
-return{get ready(){return!!ctx&&ctx.state==="running";},get loaded(){return Object.keys(SAMP.buf).length;},unlock,hit,whine,stop,samples,voiceBus,talk,sfx,prep,crowd};
+return{get ready(){return!!ctx&&ctx.state==="running";},get loaded(){return Object.keys(SAMP.buf).length;},unlock,hit,drum,tick,whine,stop,samples,voiceBus,talk,sfx,prep,crowd};
 })();
 </script>
 <script>
@@ -6501,6 +6532,7 @@ function arenaPick(px,py){if(!AR.F||!V.w)return null;const v=new THREE.Vector3(p
               falling under gravity. On Ultra they are bright enough for the bloom to catch.
      parts    a destroyed part's mesh is copied and flung off, spinning, then fades (at most 6 in the air)
      smoke    a bot whose battery smokes trails grey puffs (Lite: fewer, larger)
+     finish   {k:"finish", v}: a fight just ended with v out: a shower of sparks, a shake and the crowd up
      shake    the camera shakes in proportion to the hit (none under reduced motion: arena.js)
      flash    the parts a hit damaged flash white-hot (the whole bot when none of them is drawn; arena.js botMarks)
      numbers  a hit or hazard floats the share of the bot's health it took ("-4%") up from its name tag, for a second
@@ -6566,6 +6598,7 @@ function fxSpark(x,y,z,n,speed){if(!FX.pts)return;const col=FX.pts.geometry.attr
 function fxEvents(list){if(!AR.F||!AR.g)return;const F=AR.F,U=AR.U,mm=Math.max(F.M.mass,1e-6);
   for(const e of list){
     if(e.k==="part"){fxChunk(e.v,e.key);continue;}
+    if(e.k==="finish"){const B=AR.bots[e.v];if(B)fxSpark(B.o.x*U,0.3,-B.o.y*U,V.run.fxLow?6:40,4);AR.cam.shake=Math.min(0.45,AR.cam.shake+0.3);crowdCheer(80);continue;}   // a knockout or the pit (app/feel.js)
     const En=(e.E||0)/mm,x=e.x*U,z=-e.y*U,big=e.k==="hit"||e.k==="flip"||e.k==="haz";
     if(e.k==="land"&&En<4)continue;
     let n=Math.min(big?40:14,Math.round((big?4:1)+En*(big?0.35:0.12)));if(V.run.fxLow)n=Math.min(6,Math.ceil(n/4));if(n>0)fxSpark(x,big?0.25:0.08,z,n,1.5+Math.min(5,Math.sqrt(En)*0.5));
@@ -7101,7 +7134,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.78.0";
+const VERSION="0.1.79.0";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
@@ -9377,6 +9410,73 @@ function ctlPoint(o,sx,sy){const m=Math.min(1,Math.hypot(sx,sy));if(m<0.05)retur
   return{steer:Math.max(-1,Math.min(1,-2.2*err)),throttle:m*(a<0.4?1:a<1.3?Math.cos(a):0)};}
 const SIM_wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;};
 const CONTROLS={read:ctlRead,mount:ctlMount,unmount:ctlUnmount};
+/* ===================== app/feel.js: the moments that matter in a fight (0.1.79) =====================
+   What the driver should feel, laid over the fight by app/fight.js. Looks, sound and timing only: the sim is never
+   touched, so a fight, its replay and its result are the same with or without this file.
+     the finish    a stamp (Knockout, In the pit, Time) and a wash of colour the moment a fight ends, held for a beat
+                   before the result card (FEEL.beat). The result itself is already recorded: only the card waits, and a tap
+                   brings it now. Off for a replay, a drill and a stopped fight.
+     the count-out the last FEEL.countS seconds of a bot being counted out, big under the bot cards, with a drum on each
+     the last ten  the round clock turns red and ticks
+     torn off      a weapon, wheel or plate destroyed gets a line ("Their weapon is out") and, in a live fight, the
+                   picture stops dead for FEEL.stopMs
+     coaching      the tutorial's first fight: one line at a time that waits for you to do it (FL_COACH)
+   Motion reduced: no stop, no shake, and the stamp and the count fade in instead of landing. */
+const FEEL={beat:{ko:1500,pit:1500,judges:800,draw:800},countS:5,lastS:10,stopMs:90,callMs:1500,callGap:900,coachS:2};
+const FL={stopT:0,callT:0,cnt:"",tick:0,coach:-1,coachT:-9,t:0};
+function flReset(){clearTimeout(FL.t);Object.assign(FL,{stopT:0,callT:0,cnt:"",tick:0,coach:-1,coachT:-9,t:0});}
+const flSnd=()=>ST().sound!==false;
+const flLive=()=>!FT.rp||!!FT.watch;   // a watched sim plays like a live bout
+
+/* the finish: stamps it and returns how long the card should wait (0: no beat) */
+const flBeats=F=>FEEL.beat[F.reason]>0&&!F.drill&&flLive()&&FT.on&&!!$("fov");
+function flFinish(F){if(!flBeats(F))return 0;const ms=FEEL.beat[F.reason],el=$("fov");
+  const me=F.bots[0].team,win=F.winner==null?null:F.bots.find(o=>o.team===F.winner),mine=!!win&&win.team===me,big=F.reason==="ko"||F.reason==="pit";
+  const d=document.createElement("div");d.className="fstamp "+(!big?"":mine?"won":"lost");d.setAttribute("aria-hidden","true");   // the card that follows says it to a screen reader
+  d.innerHTML=`<b>${F.reason==="ko"?"Knockout":F.reason==="pit"?"In the pit":"Time"}</b><span>${big?esc(win.name)+" wins":"It goes to the judges"}</span>`;el.appendChild(d);
+  if(big){const o=F.bots.filter(o=>!o.mini&&o.team!==F.winner&&o.out).sort((a,b)=>b.outAt-a.outAt)[0];
+    if(o&&!FT.view2d)SCRAP_VIS.fx([{k:"finish",v:o.i}]);
+    if(!FT.rp)buzz(mine?[40,60,40,60,120]:[160]);}
+  else if(!FT.rp)buzz([20,40,20]);
+  return ms;}
+function flClear(){const el=$("fov");if(el)el.querySelectorAll(".fstamp,.fcount,.fcall,.fcoach").forEach(x=>x.remove());}
+
+/* a few times a second, from ftOverlay: the count-out, the last ten seconds and the coaching */
+function flTick(F){const el=$("fov");if(!el)return;const run=!F.over&&!FT.paused&&!FT.hold&&!FT.tipHold;
+  let o=null;if(!F.over)for(const b of F.bots)if(!b.mini&&!b.out&&b.immobileS>=F.rules.koS-FEEL.countS&&(!o||b.immobileS>o.immobileS))o=b;
+  const n=o?Math.max(1,Math.ceil(F.rules.koS-o.immobileS)):0,key=o?o.i+":"+n:"";
+  if(key!==FL.cnt){FL.cnt=key;const old=el.querySelector(".fcount");if(old)old.remove();
+    if(o){const d=document.createElement("div");d.className="fcount"+(o.i===0?" me":"");d.setAttribute("aria-hidden","true");   // the bot's card has the same count as text
+      d.innerHTML=`<b>${n}</b><span>${esc(o.name)} isn't moving</span>`;el.appendChild(d);
+      if(run){if(flSnd())SCRAP_SOUND.drum(1-n/(FEEL.countS*2));if(o.i===0&&!FT.rp)buzz(18);}}}
+  const left=F.rules.roundS-F.t,last=!F.drill&&!F.over&&left<=FEEL.lastS&&left>0,c=$("fClock");if(c)c.classList.toggle("last",last);
+  if(last&&run&&Math.ceil(left)!==FL.tick){FL.tick=Math.ceil(left);if(flSnd())SCRAP_SOUND.tick();}
+  if(TUT_ON&&!FT.rp)flCoach(F,run);}
+
+/* parts torn off this frame ([{v, key}], from ftFeedback): the line names the one that matters most */
+function flTorn(F,parts,now){if(!FT.on||F.over||!flLive())return;
+  const rank=k=>k==="weapon"?0:/^wheel|^drive/.test(k)?1:k==="battery"||k==="electronics"?2:3,P=parts.filter(p=>!F.bots[p.v].mini).sort((a,b)=>rank(a.key)-rank(b.key))[0];if(!P)return;
+  if(!FT.rp&&!reduced())FL.stopT=now+FEEL.stopMs;
+  if(now-FL.callT<FEEL.callGap)return;FL.callT=now;const el=$("fov"),o=F.bots[P.v],mine=o.team===F.bots[0].team;if(!el)return;
+  const old=el.querySelector(".fcall");if(old)old.remove();
+  const d=document.createElement("div");d.className="fcall"+(mine?" me":"");d.setAttribute("aria-hidden","true");
+  d.textContent=`${o.i===0?"Your":F.bots.filter(b=>!b.mini).length>2?o.name+"'s":"Their"} ${ftPartName(o.b,P.key).toLowerCase()} ${P.key==="electronics"?"are out":P.key.startsWith("armour_")?"is off":"is out"}`;
+  el.appendChild(d);setTimeout(()=>d.remove(),FEEL.callMs);}
+
+/* ---- the first fight, coached: each line waits for its done(F, me, them) and stays FEEL.coachS seconds at least, and doing a later one skips the earlier ---- */
+const FL_COACH=[
+  {x:()=>ST().controls==="tactical"?"Tap them to attack.":ST().stick==="seat"?"Push the stick up to drive toward your bot's front.":"Push the stick toward them.",
+    done:(F,me)=>Math.hypot(me.x-FL.x0,me.y-FL.y0)>me.b.lengthM*2},
+  {x:()=>"Get your front edge under them and keep pushing.",done:F=>F.log.some(e=>e.k==="under"&&e.a===0)},
+  {x:()=>"You're under them: no grip. Now shove them into a wall.",done:(F,me,o)=>{const h=F.arena.half-Math.max(o.rad||0,me.rad||0)*1.4;return Math.max(Math.abs(o.x),Math.abs(o.y))>h&&Math.hypot(me.x-o.x,me.y-o.y)<(me.rad+o.rad)*1.3;}},
+  {x:F=>F.arena.pit&&SIM.pitOpen(F)?"The pit is open. Push them in and it's over.":"That's how a wedge wins. Keep your front on them until the bell."}];
+function flCoach(F,run){const el=$("fov"),me=F.bots[0],o=F.bots.find(b=>b.team!==me.team&&!b.mini);if(!el||!o)return;
+  if(FL.coach<0){FL.coach=0;FL.coachT=F.t;FL.x0=me.x;FL.y0=me.y;}
+  if(run&&F.t-FL.coachT>=FEEL.coachS)for(let i=FL_COACH.length-2;i>=FL.coach;i--)if(FL_COACH[i].done(F,me,o)){FL.coach=i+1;FL.coachT=F.t;ftTips().drive=true;break;}   // you've driven it: the Before you drive card has nothing to add
+  let d=el.querySelector(".fcoach");const tx=run?FL_COACH[FL.coach].x(F):"";
+  if(!tx){if(d)d.remove();return;}
+  if(!d){d=document.createElement("p");d.className="fcoach";d.setAttribute("role","status");el.appendChild(d);}
+  if(d.textContent!==tx){d.textContent=tx;d.classList.remove("new");void d.offsetWidth;d.classList.add("new");}}
 /* ===================== app/fight.js: the Fight tab (sparring) =====================
    Sparring: your fitted bot in the class you're building against any opponent in that class (a named one from
    SIM.OPPONENTS with its own driver, or a test build), in any arena (the class's own first), one on one or a four-bot
@@ -9428,7 +9528,7 @@ function ftStart(){const bot=bBot(),cls=bCls();if(!bot.cfg)return;
   FT.bout=FT.mode==="bo3"?{seed,bots,kit:FT.kit,wins:{0:0,1:0},n:0,dmg:[{},{}],flags:[{},{}],left:[kit(),kit()],pits:[],over:false}:null;
   ftGo(SIM.newFight({seed,fx:true,arena:ftArena(cls),bots}));}
 /* a fight (a round, or a replay) into fight mode */
-function ftGo(F){FT.F=F;FT.flashes=[];FT.logN=0;FT.acc=0;FT.paused=false;FT.last=performance.now();FT.partN=0;FT.flung={};FT.spin={};FT.whl={};FT.crowdT=0;ftFrame.done=null;
+function ftGo(F){FT.F=F;FT.flashes=[];FT.logN=0;FT.acc=0;FT.paused=false;FT.last=performance.now();FT.partN=0;FT.flung={};FT.spin={};FT.whl={};FT.crowdT=0;ftFrame.done=null;flReset();
   ftEnter();ftVoiceBegin(F);ftLoop();}
 /* ---- who you have met (UI round two, release D, 0.1.61): S.met, inside scr-save (SAVE_V 20) ----
    {<key>: {w, l, n, last: {won, why, you, them}}}. The key is the mode ("c" career, "s" sandbox), the class and the bot
@@ -9564,6 +9664,7 @@ function ftVoiceBegin(F,again){FT.hold=false;const sk=$("fSkip");if(sk)sk.hidden
       if(vc&&vc.grudge)cues.push("grudge");}}   // a grudge match (0.1.67.1): billed after the corners, never left out
   else if(W){if(round===2)cues.push("bo3:decider");}
   else if(B){if(PIT_KITS[B.kit])cues.push("pitclose");if(Object.keys(B.wins).length>=2&&Object.values(B.wins).every(w=>w===1))cues.push("bo3:decider");}
+  if(TUT_ON)cues.length=0;   // the coached first fight gets to the driving: the countdown and the bell
   cues.push("countdown");
   const bell=()=>{if(ST().sound!==false&&FT.F===F&&FT.on&&!FT.paused&&!F.over&&!document.hidden&&curTab==="fight")SCRAP_SOUND.sfx("bell",0.7);};   // the bell opens the round (sounds/sfx/, every tier); not when a pause, a scrub or leaving cut the intro short
   if(SCRAP_VOICE.intro(cues,()=>{FT.hold=false;FT.last=performance.now();FT.acc=0;const k=$("fSkip");if(k)k.hidden=true;bell();})){FT.hold=true;const k=$("fSkip");if(k)k.hidden=false;}
@@ -9585,7 +9686,7 @@ function ftPause(on){const F=FT.F;if(!F||F.over)return;FT.paused=on;if(on){SCRAP
   const p=$("fPause");if(p){p.hidden=!on||!!FT.rp;if(on){mPauseFill();const r=p.querySelector("[data-fv=resume]");if(r)r.focus({preventScroll:true});}}const b=document.querySelector('[data-fv="pause"]');if(b)b.setAttribute("aria-pressed",on);if(FT.on)ftOverlay();}
 function ftFrame(now){FT.raf=0;const F=FT.F;if(!F)return;
   if(curTab!=="fight"||document.hidden){if(!F.over&&!FT.paused)ftPause(true);return;}
-  if((FT.hold||FT.tipHold)&&!FT.paused&&!F.over)FT.last=now;   // the announcer's intro, or the first-fight tip: the clock waits
+  if((FT.hold||FT.tipHold||now<FL.stopT)&&!FT.paused&&!F.over)FT.last=now;   // the announcer's intro, the first-fight tip, or something just came off (app/feel.js): the clock waits
   else if(!FT.paused&&!F.over){let dt=(now-FT.last)/1000;FT.last=now;if(!(dt>0))dt=0;const sp=FT.rp?FT.rp.speed:FT.you?1:FT.speed,slow=FT.rp&&FT.rpAuto!==false&&FT.rp.slow?ftSlowAt(FT.rp.slow,F.t):1;FT.acc+=Math.min(dt,0.25)*sp*slow;
     if(FT.rp&&(slow<0.9)!==!!FT.rp.dip){FT.rp.dip=slow<0.9;const rb=$("fRp");if(rb)rb.classList.toggle("slow",FT.rp.dip);}
     let k=0;while(FT.acc>=1/60&&k<5&&!F.over){SIM.stepFight(F,FT.you&&FT.on&&!FT.rp?{0:CONTROLS.read(F,F.bots[0])}:null);FT.acc-=1/60;k++;
@@ -9615,6 +9716,7 @@ function ftFeedback(now){const F=FT.F,q=F.fxq,mm=Math.max(F.M.mass,1e-6),snd=ST(
     else if((e.k==="hit"||e.k==="grind"||e.k==="haz")&&e.pb)key="armour_"+e.f;
     if(key&&!FT.flung[e.v+":"+key]){FT.flung[e.v+":"+key]=1;parts.push({k:"part",v:e.v,key});}   // each part flies off once
     if(snd)ftSfx(F,e,now);}
+  if(parts.length)flTorn(F,parts,now);
   FT.partN=L.length;if(parts.length&&snd&&!SCRAP_SOUND.sfx("partoff",0.8))SCRAP_SOUND.hit(0.8,"part");   // recorded only (Full / Ultra); Lite stays silent here as before
   if(parts.length&&FT.on&&!FT.view2d)SCRAP_VIS.fx(parts);}
 
@@ -9711,7 +9813,8 @@ function ftInsets(){if(!FT.on)return;const v=$("view"),b=$("fBots");if(!v)return
   const q=b&&b.getBoundingClientRect(),c=b&&b.querySelector(".fbot"),cw=c?c.getBoundingClientRect().width:0;
   /* cards in the corners of a wide screen leave the middle clear: count half of them */
   const t=!q?56:Math.max(0,(q.bottom-r.top)*(r.width-2*cw>r.width*0.3?0.55:1)),bt=FT.rp?72:FT.you&&ST().controls!=="tactical"?Math.min(130,r.height*0.2):16;
-  ftCvFit(r,t,bt);if(window.SCRAP_VIS)SCRAP_VIS.setRun({inset:{t,b:bt}});}
+  ftCvFit(r,t,bt);const ov=$("fov");if(ov)ov.style.setProperty("--fbt",Math.round(q?q.bottom-r.top:56)+"px");   // where the bot cards end, for the count and the calls (app/feel.js)
+  if(window.SCRAP_VIS)SCRAP_VIS.setRun({inset:{t,b:bt}});}
 /* the 2D map (0.1.55) fills the same clear band as big as it will go, a square between the bot cards and the controls */
 function ftCvFit(r,t,bt){const cv=$("fCv");if(!cv)return;const side=Math.round(Math.max(160,Math.min(r.width-16,r.height-t-bt-12)));
   cv.style.width=cv.style.height=side+"px";cv.style.maxHeight="none";cv.style.top=Math.round(t+(r.height-t-bt)/2)+"px";}
@@ -9779,6 +9882,7 @@ function ftOverlay(){const F=FT.F;if(!F||!FT.on)return;
   const n=$("fNote");if(n){const me=F.bots[0],t=F.arena.pit&&!SIM.pitOpen(F)?`Pit opens ${ftT(F.arena.pit.openS)}`:"";
     const s=FT.tipHold&&!F.over?"Starts when you tap Got it":F.drill?scNote(F):FT.hold&&!F.over?(ftGrudge()?`Grudge match, ${ftGrudge()}: controls unlock at the bell`:"Intro: the controls unlock at the bell"):FT.you&&me.release>F.t?"Pin limit: backing off":FT.you&&me.inverted&&!me.b.height.drivesInverted&&me.fx.righter?"Upside down: self-right":ftGrudge()&&F.t<6&&!F.over?`Grudge match, ${ftGrudge()}`:t;if(n.textContent!==s)n.textContent=s;
     const ov=$("fov"),hd=!F.over&&!!(FT.tipHold||FT.hold);if(ov&&ov.classList.contains("hold")!==hd)ov.classList.toggle("hold",hd);}   // .hold gives the note a line of its own on a phone (0.1.51); the intro holds the clock: say so (a play-tester thought the fight had hung)
+  flTick(F);
   if(!snd)SCRAP_SOUND.stop();}
 /* a career bout's grudge match (0.1.67, crGrudgeOf in app/career.js): the record going in, "you 1–1", or "" */
 function ftGrudge(){const B=FT.bout,W=FT.rp&&FT.rp.watch?FT.watch:null,v=W?W.voice:B&&B.ev?B.ev.voice:null,g=v&&v.grudge;return g?`you ${g.w}–${g.l}`:"";}
@@ -9853,13 +9957,13 @@ function ftMap(cv,o,states){if(!cv)return;const W=cv.width,g=cv.getContext("2d")
     g.fillStyle=FT_MC[st];g.strokeStyle="#121518";g.lineWidth=Math.max(1,W/100);g.beginPath();if(g.roundRect)g.roundRect(x-tw*s/2,y-tl*s/2,tw*s,tl*s,tw*s*0.35);else g.rect(x-tw*s/2,y-tl*s/2,tw*s,tl*s);g.fill();g.stroke();
     if(st==="destroyed"){g.beginPath();g.moveTo(x-tw*s/2,y-tl*s/2);g.lineTo(x+tw*s/2,y+tl*s/2);g.stroke();}}
 }
-function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reason!=="stopped")ftEndSfx(F);rlClipEnd();return;}ftEndSfx(F);CONTROLS.unmount();if(!FT.rp)buzz([20,40,20]);
+function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reason!=="stopped")ftEndSfx(F);rlClipEnd();return;}ftEndSfx(F);CONTROLS.unmount();flClear();if(!FT.rp&&F.drill)buzz([20,40,20]);
   /* a judges' decision with the voices on (0.1.56.2): the card says "To the judges" and keeps the winner, the buttons
      and the day's toasts back until Duncan has named the winner (rv.fn), or Show the result is tapped. Not in a replay. */
-  const rv=FT.rev={done:false,fn:null},jh=F.reason==="judges"&&ftVoiceOn()&&(!FT.rp||!!FT.watch),tq=jh&&!toast.hold;if(tq)toastHold(true);
+  const rv=FT.rev={done:false,fn:null},jh=F.reason==="judges"&&ftVoiceOn()&&(!FT.rp||!!FT.watch),tq=jh&&!toast.hold,bq=!jh&&!toast.hold&&flBeats(F);if(tq||bq)toastHold(true);   // bq: the day's toasts wait for the finish stamp too (app/feel.js)
   ftRecord(F);ftVoiceEnd(F,jh?()=>{rv.done=true;if(rv.fn){const f=rv.fn;rv.fn=null;f();}}:null);
-  const hold=jh&&!rv.done;if(tq&&!hold)toastHold(false);
-  const e=$("fEnd");if(!e||!FT.on){if(tq&&hold)toastHold(false);return;}const B=FT.bout;let r=ftResult(F),btns='<button type="button" class="btn pri" data-fv="again">Rematch</button><button type="button" class="btn" data-fv="results">Results</button>';
+  const hold=jh&&!rv.done,beat=flFinish(F);if(tq&&!hold)toastHold(false);
+  const e=$("fEnd");if(!e||!FT.on){if((tq&&hold)||bq)toastHold(false);return;}const B=FT.bout;let r=ftResult(F),btns='<button type="button" class="btn pri" data-fv="again">Rematch</button><button type="button" class="btn" data-fv="results">Results</button>';
   if(!FT.rp&&FT.ext&&FT.ext.kind==="daily"){const x=FT.ext.res;if(x)r={t:r.t,s:`${r.s} · ${x.score.toLocaleString("en-GB")} points${x.newBest?", today's best":""}`,cls:r.cls};btns=btns.replace(">Rematch<",">Try again<");}
   if(!FT.rp&&F.drill)btns='<button type="button" class="btn pri" data-fv="again">Again</button><button type="button" class="btn" data-fv="results">Back to the school</button>';
   if(FT.rp&&FT.watch){const W=FT.watch,sc=ftWatchScore();
@@ -9873,14 +9977,17 @@ function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reas
     else{r={t:`Round ${B.n}: ${r.t}`,s:`${r.s} · ${sc} in the bout. Sixty seconds in the pit, then round ${B.n+1}.`,cls:r.cls};
       btns=`<button type="button" class="btn pri" data-fv="pit">${PIT_KITS[B.kit]?"To the pit crew":"Next round"}</button><button type="button" class="btn" data-fv="endbout">${B.ev?"Forfeit the bout":"Stop the bout"}</button>`;}}
   /* a fight or a whole bout you win (not a replay, a drill or a round mid-bout): the why-support line, once a visit (app/supporter.js) */
-  const wl=!FT.rp&&!F.drill&&F.reason!=="stopped"&&r.cls==="ok"&&(!B||B.over)&&typeof whyWinTake==="function"&&whyWinTake();
+  const wl=!FT.rp&&!F.drill&&F.reason!=="stopped"&&r.cls==="ok"&&(!B||B.over)&&!TUT_ON&&typeof whyWinTake==="function"&&whyWinTake();
   /* a fight or a whole bout played to its end (not a replay, a drill or a round mid-bout): one anonymous note (app/analytics.js) */
   if(!FT.rp&&!F.drill&&F.reason!=="stopped"&&(!B||B.over))anTrack("fight_finished",{won:r.cls==="ok",how:String(F.reason||""),kind:TUT_ON?"tutorial":FT.ext?String(FT.ext.kind):B&&B.ev?"event":"spar"});
-  const show=(r,btns,win)=>{$("fEndT").textContent=r.t;$("fEndT").className=r.cls;$("fEndS").textContent=r.s;$("fEndBtns").innerHTML=btns;e.hidden=false;
+  const show=(r,btns,win)=>{flClear();$("fEndT").textContent=r.t;$("fEndT").className=r.cls;$("fEndS").textContent=r.s;$("fEndBtns").innerHTML=btns;e.hidden=false;
     const a=e.querySelector(".fsup");if(a&&typeof whyOne==="function"){a.dataset.why=win?"win":"";whyOne(a);}
     const btn=e.querySelector(".btn.pri");if(btn)btn.focus({preventScroll:true});};
   if(hold){show({t:"To the judges",s:"Time is up. Duncan has the decision.",cls:""},'<button type="button" class="btn pri" data-fv="reveal">Show the result</button>');
     rv.fn=()=>{if(tq||(FT.watch&&FT.rev===rv&&FT.watch.k>=FT.rounds.length-1))toastHold(false);if(FT.rev===rv&&FT.F===F&&FT.on)show(r,btns,wl);};}
+  else if(beat){   // the stamp has the screen to itself for a beat, then the card; a tap brings it now (app/feel.js)
+    const ov=$("fov"),go=()=>{clearTimeout(FL.t);ov.classList.remove("beat");ov.removeEventListener("click",go);if(bq)toastHold(false);if(FT.F===F&&FT.on&&ov.isConnected)show(r,btns,wl);};
+    ov.classList.add("beat");ov.addEventListener("click",go);FL.t=setTimeout(go,beat);}
   else show(r,btns,wl);
   const p=$("fPause");if(p)p.hidden=true;}
 function ftResult(F){if(F.reason==="stopped")return{t:F.drill?"Drill stopped":"Fight stopped",s:"",cls:""};
@@ -12076,7 +12183,8 @@ function ppOpen(){const s=ppMake();if(!s){toast("Fight an event or earn a school
   LonglightPassport.open(s).catch(()=>toast("Couldn't open the Passport"));}
 /* ===================== app/help.js: the tutorial, the bot card, trophy cards =====================
    The tutorial (Kelbo, PR 9: coached, on a loaner). PEW's First Fire pattern: a spotlight on the real control and a card
-   that waits for you to use it. Fit the starter wedge, run the impact test, spar one club bot, read the post-mortem.
+   that waits for you to use it. Since 0.1.79 the fight comes first: Fight now on the offer goes straight into the arena in
+   the loaner wedge, coached a line at a time (flCoach, app/feel.js); then the post-mortem, a spinner to load and fit, and the bench.
    It runs on a borrowed beetle: tutStart() snapshots the whole game, clears the career, bots, staff and sponsors, and
    sets TUT_ON so save() writes nothing (state.js); tutStop() puts the snapshot back, keeping this phone's settings.
    Closing the page mid-tutorial loses nothing: storage never saw the loaner. Offered once after the intro; Settings
@@ -12191,32 +12299,32 @@ document.addEventListener("click",e=>{let x;
   if((x=e.target.closest("[data-tp]"))){tpOpen(+x.dataset.tp);return;}
   if((x=e.target.closest("[data-tpc]"))&&TPC.canvas){const t=TPC.t;phoSave(TPC.canvas,`scrapline-trophy-${phoSlug(t.name)}-${t.y}.png`,`${t.name} · Scrapline`,x.dataset.tpc==="share");return;}
   if((x=e.target.closest("[data-bc]"))){bcClick(x.dataset.bc);return;}
-  if((x=e.target.closest("[data-tut]"))){const a=x.dataset.tut;closeSheet();if(a==="go")tutStart();else{ST().tutDone=true;save();}}});
+  if((x=e.target.closest("[data-tut]"))){const a=x.dataset.tut;closeSheet();if(a==="go")tutStart(true);else{ST().tutDone=true;save();}}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="bcName"){e.preventDefault();bcClick("redraw");}});
 $("cardOpen").addEventListener("click",bcOpen);
 
 /* ---- the tutorial ---- */
 const TUT={bak:null,ft:null,cls:null,i:-1,timer:0,shown:-1,scrolled:-1};
-const tutWedge=()=>Object.assign({},SIM.TEST_BUILDS.find(t=>t.id==="wedge").cfg,{cls:"beetle"});
-const tutIsWedge=cfg=>!!cfg&&cfg.cls==="beetle"&&SIM.sameParts(SIM.normCfg(cfg),SIM.normCfg(tutWedge()));
+const tutCfg=id=>Object.assign({},SIM.TEST_BUILDS.find(t=>t.id===id).cfg,{cls:"beetle"});
+const tutIsSpin=cfg=>!!cfg&&cfg.cls==="beetle"&&SIM.sameParts(SIM.normCfg(cfg),SIM.normCfg(tutCfg("vsp")));
 const TUT_OPP="feierabend";
 /* each step: the tab it lives on, the control it points at (sel), its words, and done() (it moves on by itself when that
    turns true) or a Next button (n) */
 const TUT_STEPS=[
-  {tab:"build",t:"A loaner beetle",x:()=>"This is a borrowed beetleweight with nothing fitted yet. Nothing you do in the next few minutes touches your own workshop: it all goes back at the end.",n:"Start"},
-  {tab:"build",open:"designs",sel:'[data-load="t:wedge"]',t:"Load the starter wedge",x:()=>"Under Designs, the Starting points are proven builds. Load the Wedge into your draft: a steel box with a hardened front plate and a lot of push.",done:()=>tutIsWedge(draft())||tutIsWedge(bBot().cfg)},
-  {tab:"build",sel:'#fitBar [data-act="fit"]',t:"Fit it",x:()=>"A draft is only a plan until it's fitted. Tap Fit, then Fit again on the bill. In a career this is where you pay.",done:()=>tutIsWedge(bBot().cfg)},
-  {tab:"bench",sel:'[data-test="impact"] [data-run]',t:"Run the impact test",x:()=>"The bench hits each side of the bot with a test spinner and measures what gets through. Run the impact test.",done:()=>bnDone(bBot("beetle")).indexOf("impact")>=0},
-  {tab:"bench",sel:'[data-test="impact"]',t:"Read it",x:()=>"Each side shows how much it soaked up before something behind it broke. The weakest side is where a good opponent aims. A wedge's front is its strong side: keep it pointed at them.",n:"Next"},
-  {tab:"fight",pre:tutFightPrep,sel:'[data-ft="go"]',t:"Spar a club bot",x:()=>`${SIM.OPPONENTS.find(o=>o.id===TUT_OPP).name} is a careful club bot. Tap Fight and drive: ${ST().controls==="tactical"?"tap the floor to go there, tap them to attack":ST().stick==="seat"?"the stick steers from the bot's seat, so up drives toward its front":"push the stick the way you want to go on the screen"}. The wedge has no weapon, so shove them into the wall and keep your front on them. Ninety seconds.`,done:()=>FT.rounds.length>0&&!FT.on},
-  {tab:"fight",sel:"#rpCard",t:"Read the post-mortem",x:()=>"Every fight ends with this: the hits on a timeline, the damage map, the chain of causes, and one change to try. In a career, the repair bill under it is real money.",n:"Next"},
-  {t:"That's the loop",x:()=>"Build it, prove it on the bench, fight, read why, build better. The loaner goes back now and your workshop is as you left it. The Career tab starts the real thing; Settings has this tutorial again.",n:"Back to my workshop",last:true}];
+  {tab:"fight",pre:tutFightPrep,sel:'[data-ft="go"]',t:"Your first fight",x:()=>`This borrowed beetleweight is a wedge: a steel box with a hardened front and a lot of push. ${SIM.OPPONENTS.find(o=>o.id===TUT_OPP).name} is a careful club bot. Tap Fight.`,done:()=>FT.rounds.length>0&&!FT.on},
+  {tab:"fight",sel:"#rpCard",t:"Read the post-mortem",x:()=>"Every fight ends with this: what hit you and when, what broke, why, and one change to try. In a career, the repair bill under it is real money.",n:"Next"},
+  {tab:"build",open:"designs",sel:'[data-load="t:vsp"]',t:"Give it some teeth",x:()=>"Time for a bot that hits back. Under Designs, the Starting points are proven builds. Load the Vertical spinner into your draft.",done:()=>tutIsSpin(draft())||tutIsSpin(bBot().cfg)},
+  {tab:"build",sel:'#fitBar [data-act="fit"]',t:"Fit it",x:()=>"A draft is only a plan until it's fitted. Tap Fit, then Fit again on the bill. In a career this is where you pay.",done:()=>tutIsSpin(bBot().cfg)},
+  {tab:"bench",sel:'[data-test="impact"] [data-run]',t:"Find its weak side",x:()=>"The bench hits each side of the bot with a test spinner and measures what gets through. Run the impact test.",done:()=>bnDone(bBot("beetle")).indexOf("impact")>=0},
+  {tab:"bench",sel:'[data-test="impact"]',t:"Read it",x:()=>"Each side shows how much it soaked up before something behind it broke. The weakest side is where a good opponent aims, so keep it turned away from them.",n:"Next"},
+  {t:"That's the loop",x:()=>"Fight, read why, build better, prove it on the bench, fight again. The loaner goes back now and your workshop is as you left it. The Career tab starts the real thing; Settings has this tutorial again.",n:"Back to my workshop",last:true}];
 function tutFightPrep(){FT.sub="spar";FT.open=null;FT.opp=TUT_OPP;FT.mode="duel";FT.style="you";FT.arena="auto";FT.F=null;FT.rounds=[];FT.bout=null;}   // a spar from earlier steps doesn't count
-function tutStart(){if(TUT_ON||FT.on)return;closeSheet();if(typeof introOn==="function"&&introOn())introClose();   /* Run the tutorial from the start screen's Help */
+function tutStart(fight){if(TUT_ON||FT.on)return;closeSheet();if(typeof introOn==="function"&&introOn())introClose();   /* Run the tutorial from the start screen's Help */
   TUT.bak=snapshot();TUT.cls=ST().buildCls;TUT.ft={opp:FT.opp,mode:FT.mode,style:FT.style,arena:FT.arena,speed:FT.speed};TUT_ON=true;
   S.career=null;S.bots={};S.parked={};S.mode="sandbox";S.staff=[];S.sponsors=[];S.lastFight=null;ST().buildCls="beetle";
+  bBot("beetle").cfg=SIM.normCfg(tutCfg("wedge"));   // the loaner comes fitted
   B.open={designs:true};B.sel=null;B.delKey=null;FT.F=null;FT.rounds=[];FT.bout=null;if(typeof crReset==="function")crReset();
-  hud();tmPaint();tutCoach();tutGo(0);
+  hud();tmPaint();tutCoach();tutGo(0);if(fight)ftStart();
   TUT.timer=setInterval(tutTick,300);}
 /* end it: the snapshot comes back, with this phone's settings as they are now */
 function tutStop(){if(!TUT_ON)return;clearInterval(TUT.timer);TUT.timer=0;const keep=ST();
@@ -12258,9 +12366,9 @@ function tutPlace(){const st=TUT_STEPS[TUT.i],spot=$("coachSpot"),box=$("coachBo
   else{spot.style.display="none";box.style.top="auto";box.style.bottom="calc(var(--tabh) + 16px + env(safe-area-inset-bottom,0px))";}}
 /* after the intro, once: the offer */
 function tutOffer(){if(ST().tutDone||TUT_ON)return;
-  openSheet("Your first fight",`<p>A coached first fight, about five minutes: fit a starter wedge, test it on the bench, spar a club bot and read why it went the way it did.</p>
-    <p class="hint">It runs on a loaner bot, so it changes nothing in your workshop. Not now costs nothing: Settings has it again any time.</p>
-    <div class="row"><button type="button" class="btn pri" data-tut="go">Show me</button><button type="button" class="btn" data-tut="skip">Not now</button></div>`);}
+  openSheet("Your first fight",`<p>Ninety seconds in the arena on a borrowed bot, with someone in your ear. Then a quick look at why it went the way it did, and how to build a better one.</p>
+    <p class="hint">It's a loaner, so nothing in your workshop changes. Settings has this again any time.</p>
+    <div class="row"><button type="button" class="btn pri" data-tut="go">Fight now</button><button type="button" class="btn" data-tut="skip">Not now</button></div>`);}
 </script>
 <!-- Cloudflare Web Analytics: cookieless visit counts for Longlight (no personal data). -->
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1ca537ec2a4f491c8da70d54d2f5319f"}'></script>
