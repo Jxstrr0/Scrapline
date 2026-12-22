@@ -7485,7 +7485,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.81.1";
+const VERSION="0.1.81.2";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
@@ -9642,7 +9642,7 @@ const CTL={el:null,on:false,scheme:"direct",left:false,stick:null,wpn:null,wDown
 function ctlAssist(){return ST().assists===false?ASSISTS.off:ASSISTS[CTL.skill||crLevel()]||ASSISTS.rookie;}   // crLevel: the career driver's level (app/career.js), the rookie's before the career
 /* build the overlay inside the arena view; the Fight tab calls it when a fight starts with you driving */
 function ctlMount(host){ctlUnmount();CTL.scheme=ST().controls==="tactical"?"tactical":"direct";CTL.left=!!ST().leftHanded;
-  CTL.stick=null;CTL.wpn=null;CTL.wDown=false;CTL.wToggle=true;CTL.sr=false;CTL.slide=false;CTL.last=null;CTL.order=null;CTL.steerS=0;CTL.keys={};
+  CTL.stick=null;CTL.wpn=null;CTL.wDown=false;CTL.wPress=false;CTL.wToggle=true;CTL.sr=false;CTL.slide=false;CTL.last=null;CTL.order=null;CTL.steerS=0;CTL.keys={};
   const el=document.createElement("div");el.id="ctl";el.className="ctl "+CTL.scheme+(CTL.left?" lefty":"");
   el.innerHTML=CTL.scheme==="direct"
     ?`<div class="ctlpad" data-c="pad" aria-hidden="true"><i class="ctlbase"></i><i class="ctlknob"></i><span class="ctlhint">Drive</span></div>
@@ -9660,7 +9660,7 @@ function ctlMount(host){ctlUnmount();CTL.scheme=ST().controls==="tactical"?"tact
     pad.addEventListener("pointermove",e=>{const s=CTL.stick;if(!s||s.id!==e.pointerId)return;s.x=e.clientX;s.y=e.clientY;ctlDrawStick();});
     const end=e=>{const s=CTL.stick;if(!s||s.id!==e.pointerId)return;CTL.stick=null;ctlDrawStick();};
     pad.addEventListener("pointerup",end);pad.addEventListener("pointercancel",end);pad.addEventListener("lostpointercapture",end);}
-  if(wpn){wpn.addEventListener("pointerdown",e=>{e.preventDefault();cap(e);CTL.wpn=e.pointerId;CTL.wDown=true;CTL.wPress=true;wpn.classList.add("down");});
+  if(wpn){wpn.addEventListener("pointerdown",e=>{e.preventDefault();cap(e);CTL.wpn=e.pointerId;CTL.wDown=true;ctlPress();wpn.classList.add("down");});
     const end=e=>{if(CTL.wpn!==e.pointerId)return;CTL.wpn=null;CTL.wDown=false;wpn.classList.remove("down");};
     wpn.addEventListener("pointerup",end);wpn.addEventListener("pointercancel",end);wpn.addEventListener("lostpointercapture",end);
     wpn.addEventListener("click",e=>e.preventDefault());}
@@ -9669,6 +9669,10 @@ function ctlMount(host){ctlUnmount();CTL.scheme=ST().controls==="tactical"?"tact
   if(sl){sl.addEventListener("pointerdown",e=>{e.preventDefault();cap(e);CTL.slide=true;sl.classList.add("down");});
     const end=()=>{CTL.slide=false;sl.classList.remove("down");};sl.addEventListener("pointerup",end);sl.addEventListener("pointercancel",end);sl.addEventListener("lostpointercapture",end);}
   if(tap)tap.addEventListener("pointerdown",e=>{e.preventDefault();ctlTap(e);});}
+/* a press of the weapon (button or Space) counts only while the round clock runs. One made during the intro, the first-fight
+   tip or a pause used to be kept for the next live step, where it switched a spinner off at the bell or spent a flipper's
+   shot (0.1.81.2). A gamepad is read only on live steps, so ctlRead skips a button already held at the first of them (no CTL.last yet) */
+function ctlPress(){const F=FT.F;if(F&&!F.over&&!FT.hold&&!FT.tipHold&&!FT.paused)CTL.wPress=true;}
 function ctlUnmount(){if(CTL.el&&CTL.el.parentNode)CTL.el.parentNode.removeChild(CTL.el);CTL.el=null;CTL.on=false;CTL.stick=null;CTL.keys={};}
 /* the stick: knob offset from where the thumb landed, at most 56 px */
 const CTL_R=56;
@@ -9698,7 +9702,7 @@ function ctlTap(e){const F=FT.F;if(!F||e.isPrimary===false)return;   // a second
 /* keyboard: held keys (the Fight tab only listens while a fight is live) */
 const CTL_KEYS={KeyW:"up",ArrowUp:"up",KeyS:"down",ArrowDown:"down",KeyA:"left",ArrowLeft:"left",KeyD:"right",ArrowRight:"right",Space:"wpn",KeyR:"sr",ShiftLeft:"sl",ShiftRight:"sl",KeyQ:"sl"};
 document.addEventListener("keydown",e=>{if(!CTL.on)return;const k=CTL_KEYS[e.code];if(!k||e.target.closest("input,textarea,select"))return;e.preventDefault();
-  if(k==="wpn"&&!CTL.keys.wpn)CTL.wPress=true;CTL.keys[k]=true;});
+  if(k==="wpn"&&!CTL.keys.wpn)ctlPress();CTL.keys[k]=true;});
 document.addEventListener("keyup",e=>{const k=CTL_KEYS[e.code];if(k)CTL.keys[k]=false;});
 window.addEventListener("blur",()=>{CTL.keys={};});
 function ctlPad(){if(!navigator.getGamepads)return null;let gp=null;try{for(const g of navigator.getGamepads())if(g&&g.connected){gp=g;break;}}catch(e){return null;}
@@ -9715,7 +9719,7 @@ function ctlRead(F,o){const out={throttle:0,steer:0,weapon:0,selfRight:0,slide:0
   const v=ctlStickVec(),K=CTL.keys,gp=ctlPad();
   if(v){thr=v.y;st=v.x;steering=Math.abs(v.x)>0;}
   if(K.up||K.down||K.left||K.right){thr=(K.up?1:0)-(K.down?1:0);st=(K.right?1:0)-(K.left?1:0);steering=st!==0;}
-  if(gp){if(gp.x||gp.y){thr=gp.y;st=gp.x;steering=!!gp.x;}if(gp.wpn&&!CTL.gpW)CTL.wPress=true;CTL.gpW=gp.wpn;sr=sr||gp.sr||K.sr;}else sr=sr||K.sr;
+  if(gp){if(gp.x||gp.y){thr=gp.y;st=gp.x;steering=!!gp.x;}if(gp.wpn&&!CTL.gpW&&CTL.last)CTL.wPress=true;CTL.gpW=gp.wpn;sr=sr||gp.sr||K.sr;}else sr=sr||K.sr;
   /* Point to go (0.1.55): the push is a direction on the screen, not from the bot's seat; turn toward it and drive */
   if(steering||Math.abs(thr)>0){if(CTL.scheme!=="tactical"&&ST().stick!=="seat"&&!(CTL.slide||K.sl||(gp&&gp.sl))){const p=ctlPoint(o,st,thr);thr=p.throttle;st=p.steer;steering=true;}}
   const held=CTL.wDown||K.wpn||(gp&&gp.wpn);
