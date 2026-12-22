@@ -2176,7 +2176,8 @@ const FIGHT={
                               // takes, full lock keeps gyroFloor x the scrub (it can always pivot, slowly)
   selfFlip:{vsp:0.01,drum:0.005,beater:0.006,drisk:0.01},   // a full-power hit can throw a vertical spinner onto its back: this chance x the hit's share of full energy
   damageShare:0.42,           // a spinner hit's energy that goes into damage ...
-  damageBy:{hsp:0.45,under:0.6,drum:0.74},   // ... x this for these weapons, the ones that gained most when hits began to bend things (balance, not physics)
+  damageBy:{hsp:0.45,under:0.6,drum:0.74,beater:0.65,shell:0.35,ring:0.3,melty:0.6,thwack:0.3},   // ... x this for these weapons, the ones that gained most when
+                              // hits began to bend things: they land on sides, where the wheels are (balance, not physics)
   throwShare:0.15,            // ... and into throwing the target ...
   throwLen:0.8,               // ... the lift of it x len^this above a beetle (0.1.56): the same tip speed in every class lifted every target the
                               // same 0.37 m, a third of a heavyweight's length; now about one body length in every class above a beetle (x 3 in
@@ -7045,7 +7046,7 @@ function crumpleGeo(geo,M,out,seed,s,amp,L){const src=geo.index?geo.toNonIndexed
   for(let i=0;i<at.position.count;i+=3)todo.push([v(i),v(i+1),v(i+2)]);
   /* cut each triangle across its longest edge until none is longer than s; two that share an edge cut it at the same point */
   while(todo.length){const [a,b,c]=todo.pop(),x=d2(a,b),y=d2(b,c),z=d2(c,a);
-    if(Math.max(x,y,z)<=s*s||todo.length+done.length>4000){done.push(a,b,c);continue;}
+    if(Math.max(x,y,z)<=s*s||done.length>30000){done.push(a,b,c);continue;}
     if(x>=y&&x>=z){const m=mid(a,b);todo.push([a,m,c],[m,b,c]);}else if(y>=z){const m=mid(b,c);todo.push([a,b,m],[a,m,c]);}else{const m=mid(c,a);todo.push([a,b,m],[m,b,c]);}}
   /* folds: two saw-toothed waves crossing at a seeded angle, so the plate rises in ridges with straight creases */
   const u=out[0]?2:0,w=out[1]?2:1,saw=t=>Math.abs(((t%2)+2)%2-1),an=seed*Math.PI,wave=q=>{const a=q[u]/L,b=q[w]/L;
@@ -7697,9 +7698,9 @@ const RIVAL_STORY={grudgeAt:2,grudgeRep:3,ctrMax:3,msgMax:8,
    share of its hp lost x (maxShare - minShare)); a destroyed one is re-bought at full price. The chassis is never
    re-bought: a broken chassis costs rebuildShare of its price. Hours: each repair kind's workshop hours (x the class's
    hoursScale); a damaged part takes minHours + moreHours x the share of its hp lost of that. A plate, a wheel, a drive pod is priced as its share of the set.
-   0.1.81: all but REPAIR_HOURS came down (from 0.1, 0.6, 0.8, 0.2 and 0.6), because hits now bend more parts a little;
-   a middling fight costs no more than it did, a bad one a little more. */
-const REPAIR_COST={minShare:0.04,maxShare:0.25,rebuildShare:0.7,minHours:0.08,moreHours:0.5};
+   0.1.81: minShare, maxShare and minHours came down (from 0.1, 0.6 and 0.2), because hits now bend more parts a little;
+   the bill after an average fight stays about where it was. */
+const REPAIR_COST={minShare:0.05,maxShare:0.4,rebuildShare:0.8,minHours:0.1,moreHours:0.6};
 const REPAIR_HOURS={wheel:0.5,pod:1.5,armour:1,battery:0.5,electronics:1,weapon:2,extras:0.5,chassis:4};
 /* the pit window (app/pit.js): 60 real seconds, one repair at a time, the clock keeps running while you decide. A kit
    (bought before each event from PR 7; free to pick when sparring) says which repairs you may do and how many, for the

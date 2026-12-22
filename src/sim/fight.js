@@ -67,7 +67,8 @@ const FIGHT={
                               // takes, full lock keeps gyroFloor x the scrub (it can always pivot, slowly)
   selfFlip:{vsp:0.01,drum:0.005,beater:0.006,drisk:0.01},   // a full-power hit can throw a vertical spinner onto its back: this chance x the hit's share of full energy
   damageShare:0.42,           // a spinner hit's energy that goes into damage ...
-  damageBy:{hsp:0.45,under:0.6,drum:0.74},   // ... x this for these weapons, the ones that gained most when hits began to bend things (balance, not physics)
+  damageBy:{hsp:0.45,under:0.6,drum:0.74,beater:0.65,shell:0.35,ring:0.3,melty:0.6,thwack:0.3},   // ... x this for these weapons, the ones that gained most when
+                              // hits began to bend things: they land on sides, where the wheels are (balance, not physics)
   throwShare:0.15,            // ... and into throwing the target ...
   throwLen:0.8,               // ... the lift of it x len^this above a beetle (0.1.56): the same tip speed in every class lifted every target the
                               // same 0.37 m, a third of a heavyweight's length; now about one body length in every class above a beetle (x 3 in

@@ -22,7 +22,7 @@ function crumpleGeo(geo,M,out,seed,s,amp,L){const src=geo.index?geo.toNonIndexed
   for(let i=0;i<at.position.count;i+=3)todo.push([v(i),v(i+1),v(i+2)]);
   /* cut each triangle across its longest edge until none is longer than s; two that share an edge cut it at the same point */
   while(todo.length){const [a,b,c]=todo.pop(),x=d2(a,b),y=d2(b,c),z=d2(c,a);
-    if(Math.max(x,y,z)<=s*s||todo.length+done.length>4000){done.push(a,b,c);continue;}
+    if(Math.max(x,y,z)<=s*s||done.length>30000){done.push(a,b,c);continue;}
     if(x>=y&&x>=z){const m=mid(a,b);todo.push([a,m,c],[m,b,c]);}else if(y>=z){const m=mid(b,c);todo.push([a,b,m],[a,m,c]);}else{const m=mid(c,a);todo.push([a,b,m],[m,b,c]);}}
   /* folds: two saw-toothed waves crossing at a seeded angle, so the plate rises in ridges with straight creases */
   const u=out[0]?2:0,w=out[1]?2:1,saw=t=>Math.abs(((t%2)+2)%2-1),an=seed*Math.PI,wave=q=>{const a=q[u]/L,b=q[w]/L;

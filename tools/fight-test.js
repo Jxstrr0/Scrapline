@@ -217,7 +217,9 @@ for (const [a, b, s, style] of [["vsp", "wedge", 3, "rush"], ["flipper", "invert
     const m = F.bots[2], taken = m.stats.taken, dealtOpp = F.bots[1].stats.dealt, takenMe = F.bots[0].stats.taken;
     if (taken > 0) hitMini++;
     if (m.jd.contact || m.jd.close || m.jd.ctrl) fail("a minibot shouldn't build up judges' time");
-    if (Math.abs(dealtOpp - takenMe) > 1e-6) fail(`damage dealt to a minibot counted for the judges (${dealtOpp.toFixed(1)} dealt, ${takenMe.toFixed(1)} taken by its parent)`);
+    /* the arena's pusher dents a plate too (0.1.81): that is nobody's (a: -1), so it comes off first. The log rounds to 0.01 */
+    const nobodys = F.log.filter((e) => e.v === 0 && e.a === -1).reduce((a, e) => a + (e.p || 0) + (e.th || 0) + (e.x || []).reduce((b, x) => b + x[1], 0), 0);
+    if (Math.abs(dealtOpp - (takenMe - nobodys)) > 0.05) fail(`damage dealt to a minibot counted for the judges (${dealtOpp.toFixed(1)} dealt, ${takenMe.toFixed(1)} taken by its parent)`);
     const r = SIM.runFight(opts), rr = SIM.replayFight(r.log); n++; if (!rr || rr.winner !== r.winner || rr.timeS !== r.timeS) bad++;
   }
   if (bad) fail(`${bad}/${n} minibot fights didn't replay`);

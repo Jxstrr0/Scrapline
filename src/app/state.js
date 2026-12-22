@@ -222,9 +222,9 @@ const RIVAL_STORY={grudgeAt:2,grudgeRep:3,ctrMax:3,msgMax:8,
    share of its hp lost x (maxShare - minShare)); a destroyed one is re-bought at full price. The chassis is never
    re-bought: a broken chassis costs rebuildShare of its price. Hours: each repair kind's workshop hours (x the class's
    hoursScale); a damaged part takes minHours + moreHours x the share of its hp lost of that. A plate, a wheel, a drive pod is priced as its share of the set.
-   0.1.81: all but REPAIR_HOURS came down (from 0.1, 0.6, 0.8, 0.2 and 0.6), because hits now bend more parts a little;
-   a middling fight costs no more than it did, a bad one a little more. */
-const REPAIR_COST={minShare:0.04,maxShare:0.25,rebuildShare:0.7,minHours:0.08,moreHours:0.5};
+   0.1.81: minShare, maxShare and minHours came down (from 0.1, 0.6 and 0.2), because hits now bend more parts a little;
+   the bill after an average fight stays about where it was. */
+const REPAIR_COST={minShare:0.05,maxShare:0.4,rebuildShare:0.8,minHours:0.1,moreHours:0.6};
 const REPAIR_HOURS={wheel:0.5,pod:1.5,armour:1,battery:0.5,electronics:1,weapon:2,extras:0.5,chassis:4};
 /* the pit window (app/pit.js): 60 real seconds, one repair at a time, the clock keeps running while you decide. A kit
    (bought before each event from PR 7; free to pick when sparring) says which repairs you may do and how many, for the
