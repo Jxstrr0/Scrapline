@@ -4749,7 +4749,8 @@ function botHash(b,team,paint,liv){return JSON.stringify(b.cfg)+"|"+(team||0)+"|
 function spMat(hex){let m=V.spMats[hex];if(!m)m=V.spMats[hex]=V.spMatte(parseInt(String(hex).slice(1),16)||0x888888,.45);return m;}
 function disposeTree(g){g.traverse(o=>{if(o.geometry&&!o.userData.keep)o.geometry.dispose();if(o.material&&o.userData.own){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});}
 /* a clone leaving the scene: its geometry belongs to the cached source, only its own (damage-tinted) materials go */
-function disposeClone(g){if(g.parent)g.parent.remove(g);g.traverse(o=>{if(o.material&&o.userData.own)o.material.dispose();});}
+function disposeClone(g){if(g.parent)g.parent.remove(g);g.traverse(o=>{if(o.userData.crumple)o.geometry.dispose();   // a crumpled plate is its own (vis/bend.js)
+  if(o.material&&o.userData.own)o.material.dispose();});}
 /* a mesh from the cache, or a new one. The workshop and the arena each get their own clone (same geometry, shared materials) */
 function botMesh(b,team,paint,liv){const k=botHash(b,team,paint,liv);let g=BOT_CACHE.get(k);
   if(g){BOT_CACHE.delete(k);BOT_CACHE.set(k,g);}   // most recently used last
@@ -5365,7 +5366,7 @@ function buildWheels(g,b,k){const M=V.mats,{P,add,wheels,wp,wl,wr,ww,hw,cx,cy,cl
   const topAt=y=>body==="wedge"?H-drop/2-y*Math.tan(wtl)+wt:domed?boxTop:H+lid;
   const wrOf=p=>{const m=(topAt(p.pos[1])-0.0008*len)/(1+1/Math.cos(wtl||0));return !drum&&wr>m&&wr<=m+0.0019*len?m:wr;};
   /* a group at (x, y, z) that rolls as a wheel of radius r; returns put(piece, material, x scale, radius), which adds a piece to it (put.G) */
-  const roll=(x,y,z,r,key,S)=>{const G=new THREE.Group();G.userData.role="trk";G.userData.tk={kind:"spr",r};G.position.set(x,y,z);g.add(G);
+  const roll=(x,y,z,r,key,S)=>{const G=new THREE.Group();G.userData.role="trk";G.userData.tk={kind:"spr",r,key};G.position.set(x,y,z);g.add(G);
     const put=(n,m,sx,q,sz)=>wheelPiece(G,S,n,m,key,0,0,0,sx,q,sz||q);put.G=G;return put;};
   if(wl.legs)botLegs(g,wheels,{P,ww,hw,cx,lh:Math.max(wr*2,clr+bodyH*0.75),Wh,hub});   // 0.1.34: shuffler legs where the wheels would be
   else if(wp.tracks)botTracks(g,kit,{hw,ww,wr,cx,cy,L,len,lite,hub,roll});   // links round two sprockets, and they run (app/arena)
@@ -6697,6 +6698,7 @@ function arenaTick(dt,now){const F=AR.F;if(!F||!AR.g)return;const U=AR.U;crowdTi
     if(u.trk&&u.trk.length){const d=-B.wheelA*0.028*o.M.len;for(const G of u.trk){const t=G.userData.tk;
       if(t.kind==="spr"){G.rotation.x=-d/t.r;continue;}const pr=t.kind==="arc"?t.pr:t.p,f0=d/pr,f=f0-Math.floor(f0);
       if(t.kind==="arc")G.rotation.x=-f*t.p;else G.position.z=t.z0+(t.kind==="top"?-1:1)*f*t.p;}}
+    bendWheels(u);   // vis/bend.js
     if(u.lamp)u.lamp.material.emissiveIntensity=o.out?0:DETAIL_LAMP;   // the power light goes out with the bot
     /* shuffler legs (0.1.34): each foot lifts and swings in turn, at the walking pace (turning on the spot walks too) */
     if(u.legs&&u.legs.length){B.legA=(B.legA||0)+(Math.abs(sp)/(0.028*o.M.len)+Math.abs(o.w||0)*2)*dt*0.5;
@@ -6949,7 +6951,7 @@ function fxTick(dt){FX.hit={};if(FX.mesh&&FX.live)sparkTick(dt);
   for(const n of FX.nums){n.t+=dt;fxNumPlace(n);}
   FX.nums=FX.nums.filter(n=>{if(n.t>=1||n.B.o.out){fxNumDrop(n);return false;}return true;});}
 /* ---- vis/wear.js: visible damage on Full and Ultra (0.1.23). Lite keeps botDamage's three steps (grey when damaged, gone
-   when destroyed) and none of this.
+   when destroyed) and none of this but the share of hp lost, which bent wheels and crumpled plates need (vis/bend.js).
      scars    a hit leaves a mark where it landed: a sooty scorch with bright gouges across it, a small decal laid on the
               surface the hit struck (found by casting a ray down at the bot from over the side the hit came from), sized by the hit's energy and
               turned to a seeded angle. It belongs to the part it landed on and goes when that part is destroyed. At most
@@ -6957,7 +6959,8 @@ function fxTick(dt){FX.hit={};if(FX.mesh&&FX.live)sparkTick(dt);
      wear     each part darkens and dulls with the share of its hp that is gone (o.st against its fresh hp), instead of
               jumping to grey at the first scratch, so a bot looks as beaten as it is; a repaired part comes back clean
      askew    an armour plate past WEAR.tiltAt of its hp lost is knocked off true, up to WEAR.tilt radians, its direction
-              seeded by the part, so a battered plate hangs crooked before it falls off
+              seeded by the part, so a battered plate hangs crooked before it falls off. Not the
+              top: tilted, it covered the badge and the motors that stand on it; its rim curls instead (vis/bend.js)
      bent     a bent disc, drum or saw (the sim's flags.bent) wobbles as it spins (half as much under reduced motion)
    All of it comes from the fight object (the vis reads it, never steps it), so a replay shows the same wear. ---- */
 const WEAR={scars:{full:18,ultra:30},minE:2.5,size:[0.15,0.32],dark:0.55,dull:0.35,tiltAt:0.35,tilt:0.07,wobble:0.09,every:0.25};
@@ -6999,24 +7002,74 @@ function wearScar(B,e,En){if(V.tier==="lite"||En<WEAR.minE||B.o.out)return;wearM
 function wearClear(B){const u=B.mesh.userData;for(const d of u.scars||[])d.parent&&d.parent.remove(d);u.scars=[];u.wear=null;B.wearT=0;}
 /* scars on a destroyed part go with it (botDamage) */
 function wearHide(g,states){for(const d of g.userData.scars||[]){const k=d.userData.part;d.visible=k==="chassis"||states[k]!=="destroyed";}}
-/* each frame on Full and Ultra: the parts' wear from the sim's state a few times a second, and a bent weapon's wobble */
-function wearTick(B,dt){if(V.tier==="lite")return;const o=B.o,m=B.mesh,u=m.userData;
-  if(u.spin){const a=o.flags&&o.flags.bent?WEAR.wobble*(V.run.reduce?0.5:1):0,sp=u.spin,ax=sp.userData.axis,t=sp.rotation[ax];
+/* each frame: the parts' wear from the sim's state a few times a second (every tier), and on Full and Ultra a bent weapon's wobble */
+function wearTick(B,dt){const o=B.o,m=B.mesh,u=m.userData,lite=V.tier==="lite";
+  if(u.spin&&!lite){const a=o.flags&&o.flags.bent?WEAR.wobble*(V.run.reduce?0.5:1):0,sp=u.spin,ax=sp.userData.axis,t=sp.rotation[ax];
     if(ax==="y"){sp.rotation.x=a*Math.sin(t);sp.rotation.z=a*Math.cos(t);}else{sp.rotation.y=a*Math.sin(t);sp.rotation.z=a*Math.cos(t);}}
   B.wearT=(B.wearT||0)-dt;if(B.wearT>0||!o.st)return;B.wearT=WEAR.every;
   const f=B.fresh||(B.fresh=typeof SCRAP_SIM!=="undefined"?SCRAP_SIM.damageState(o.b):null);if(!f)return;
   const lost=(left,hp)=>hp>0?Math.max(0,Math.min(1,1-left/hp)):0,w={chassis:lost(o.st.chassis,f.chassis)};
   for(const k in f.armour)w["armour_"+k]=lost(o.st.armour[k],f.armour[k]);for(const k in f.parts)w[k]=lost(o.st.parts[k],f.parts[k]);
-  u.wear=w;wearApply(m);}
+  u.wear=w;if(!lite)wearApply(m);bendPlates(m);}
 /* the wear onto the part meshes: darker and duller with hp lost (the hit flash lerps from dmul), armour knocked askew */
 function wearApply(g){const u=g.userData,w=u.wear,parts=u.parts||{};if(!w)return;
   for(const key in parts){const x=w[key]||0;for(const p of parts[key]){const d=p.userData;if(!d.base)continue;
     if(d.dmul!==0.3)d.dmul=1-WEAR.dark*Math.pow(x,0.7);p.material.color.copy(d.base).multiplyScalar(d.dmul);
     if(d.rough0==null&&p.material.roughness!=null){d.rough0=p.material.roughness;d.metal0=p.material.metalness;}
     if(d.rough0!=null){p.material.roughness=Math.min(1,d.rough0+WEAR.dull*x);p.material.metalness=d.metal0*(1-0.4*x);}
-    if(key.indexOf("armour_")===0){if(!d.r0)d.r0=p.rotation.clone();let hs=0;for(let i=0;i<key.length;i++)hs=(hs*31+key.charCodeAt(i))&1023;
+    if(key.indexOf("armour_")===0&&key!=="armour_top"){if(!d.r0)d.r0=p.rotation.clone();let hs=0;for(let i=0;i<key.length;i++)hs=(hs*31+key.charCodeAt(i))&1023;
       const k=Math.max(0,(x-WEAR.tiltAt)/(1-WEAR.tiltAt))*WEAR.tilt,an=hs/1024*Math.PI*2;
       p.rotation.set(d.r0.x+Math.cos(an)*k,d.r0.y,d.r0.z+Math.sin(an)*k);}}}}
+/* ---- vis/bend.js: bent wheels and crumpled plates (0.1.81), on every tier. The sim bends a wheel and crumples a plate as
+   their hp goes (sim/damage.js), so what is drawn comes from the same number, the share of hp lost (u.wear, vis/wear.js),
+   and a replay or a mended part shows it right with nothing to remember.
+     wheels   a bent wheel leans in at the top, points a little off and wobbles as it rolls; nothing is added to draw.
+              Wheels only: a track or a leg has no axle to bend
+     plates   past BEND.at of its hp lost a plate is swapped for a creased copy of itself, and past the second step for a
+              worse one: its big triangles are cut smaller and pushed out along seeded folds. Lite cuts them coarser. The
+              copies belong to this bot on the screen and go with it (disposeClone, vis/bot.js) ---- */
+const BEND={from:0.1,full:0.8,          // the share of a wheel's hp lost where its bend shows and where it is at its worst (DAMAGE.bendFrom, bendFull)
+  camber:0.34,toe:0.2,wobble:0.13,      // a wheel at its worst: lean and pointing (rad), and how far it wobbles round them
+  at:[0.35,0.65],amp:[0.035,0.075],     // the two steps of a crumpled plate: hp lost, and the depth of its folds (x the bot's length)
+  rim:0.7,                              // how far out from the middle the top plate starts to curl (1 its edge)
+  cut:{lite:0.2,full:0.1,ultra:0.1}};   // the longest edge left in a crumpled plate (x the bot's length)
+const BEND_OUT={front:[0,0,-1],back:[0,0,1],left:[-1,0,0],right:[1,0,0],top:[0,1,0]};
+function bendSeed(k){let h=7;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))&1023;return h/1024;}
+/* a creased copy of a plate's mesh: M takes the mesh into the bot's frame, out is the way its face looks, s the longest
+   edge to leave and amp the depth of the folds, both in the bot's units */
+function crumpleGeo(geo,M,out,seed,s,amp,L){const src=geo.index?geo.toNonIndexed():geo,at=src.attributes,names=["position"].concat(Object.keys(at).filter(n=>n!=="position"&&n!=="normal")),size=names.map(n=>at[n].itemSize);
+  const v=i=>{const o=[];names.forEach((n,j)=>{for(let k=0;k<size[j];k++)o.push(at[n].array[i*size[j]+k]);});const p=new THREE.Vector3(o[0],o[1],o[2]).applyMatrix4(M);o[0]=p.x;o[1]=p.y;o[2]=p.z;return o;};
+  const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2,mid=(a,b)=>a.map((x,i)=>(x+b[i])/2),todo=[],done=[];
+  for(let i=0;i<at.position.count;i+=3)todo.push([v(i),v(i+1),v(i+2)]);
+  /* cut each triangle across its longest edge until none is longer than s; two that share an edge cut it at the same point */
+  while(todo.length){const [a,b,c]=todo.pop(),x=d2(a,b),y=d2(b,c),z=d2(c,a);
+    if(Math.max(x,y,z)<=s*s||todo.length+done.length>4000){done.push(a,b,c);continue;}
+    if(x>=y&&x>=z){const m=mid(a,b);todo.push([a,m,c],[m,b,c]);}else if(y>=z){const m=mid(b,c);todo.push([a,b,m],[a,m,c]);}else{const m=mid(c,a);todo.push([a,b,m],[m,b,c]);}}
+  /* folds: two saw-toothed waves crossing at a seeded angle, so the plate rises in ridges with straight creases */
+  const u=out[0]?2:0,w=out[1]?2:1,saw=t=>Math.abs(((t%2)+2)%2-1),an=seed*Math.PI,wave=q=>{const a=q[u]/L,b=q[w]/L;
+    return edge(q)*(0.6*saw(5*(a*Math.cos(an)+b*Math.sin(an))+seed*7)+0.4*saw(8*(b*Math.cos(an)-a*Math.sin(an))+seed*13));};
+  /* the top carries the badge, the motors and the hatches, so only its rim curls up: the middle stays under them */
+  const hu=Math.max(...done.map(q=>Math.abs(q[u]))),hw=Math.max(...done.map(q=>Math.abs(q[w]))),edge=q=>{if(!out[1])return 1;const e=Math.max(Math.abs(q[u])/hu,Math.abs(q[w])/hw);return Math.max(0,(e-BEND.rim)/(1-BEND.rim))**1.5;};
+  const pos=[],rest=names.slice(1).map(()=>[]),I=new THREE.Matrix4().copy(M).invert(),p=new THREE.Vector3();
+  for(const q of done){const h=wave(q)*amp;p.set(q[0]+out[0]*h,q[1]+out[1]*h,q[2]+out[2]*h);p.setComponent(w,p.getComponent(w)-h*0.35);p.applyMatrix4(I);pos.push(p.x,p.y,p.z);
+    let k=3;rest.forEach((r,j)=>{for(let i=0;i<size[j+1];i++)r.push(q[k++]);});}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));rest.forEach((r,j)=>g.setAttribute(names[j+1],new THREE.Float32BufferAttribute(r,size[j+1])));
+  g.computeVertexNormals();return g;}
+/* the plates of bot mesh g to the step their wear asks for (back to the flat plate when it is mended) */
+function bendPlates(g){const u=g.userData,w=u.wear,parts=u.parts||{};
+  for(const key in parts){const face=key.indexOf("armour_")===0&&BEND_OUT[key.slice(7)];if(!face)continue;
+    const x=w[key]||0,step=x>=BEND.at[1]?2:x>=BEND.at[0]?1:0;
+    for(const p of parts[key]){const d=p.userData;if((d.crumple||0)===step)continue;d.crumple=step;d.flat=d.flat||p.geometry;
+      if(p.geometry!==d.flat)p.geometry.dispose();
+      if(!step){p.geometry=d.flat;continue;}
+      p.updateMatrixWorld(true);const L=u.L||0.3,M=new THREE.Matrix4().copy(g.matrixWorld).invert().multiply(p.matrixWorld);
+      p.geometry=crumpleGeo(d.flat,M,face,bendSeed(key),BEND.cut[V.tier]*L,BEND.amp[step-1]*L,L);}}}
+/* each frame: the bent wheels, after arenaTick has rolled them. Turned in the order lean, point, roll, so the lean stays put */
+function bendWheels(u){const w=u.wear;if(!w||!u.trk)return;
+  for(const G of u.trk){const t=G.userData.tk,x=t.key?w[t.key]||0:0,k=Math.max(0,Math.min(1,(x-BEND.from)/(BEND.full-BEND.from)));
+    if(!k){if(G.rotation.z||G.rotation.y)G.rotation.y=G.rotation.z=0;continue;}
+    const s=G.position.x<0?-1:1,a=G.rotation.x,b=V.run.reduce?0:BEND.wobble;G.rotation.order="ZYX";
+    G.rotation.z=k*(s*BEND.camber+b*Math.cos(a));G.rotation.y=k*((bendSeed(t.key)-0.5)*2*BEND.toe+b*Math.sin(a));}}
 /* ---- vis/workshop.js: the workbench (a steel plate on a wooden bench in a dark corner of a machine shop, cold overhead
    light) with the bot the app last passed to setBot (the placeholder until then), orbit and pinch controls, framing, the
    two views ("workshop" and "arena": V.view) and the frame loop. ---- */
@@ -10707,7 +10760,7 @@ function rpHow(F,e,f){const me=F.bots[0],mm=Math.max(F.M.mass,1e-6),J=`<span cla
       if(u||e.f==="front"&&F.bots[e.a]&&F.bots[e.a].b.weapon.type!=="none"&&rpBefore(F,"lift",e.a,0,e.t,3)){const mine=me.b.height.frontEdgeMm,th=F.bots[e.a].b.height.frontEdgeMm;
         s+=`; ${rpWho(F,e.a)} got under you first: your front edge ${ftMm(mine)} mm, theirs ${ftMm(th)} mm`;}
       return s;}
-    case"clash":return`a clash with ${rpWeapon(F,e.a)}, ${J}`;
+    case"clash":return`a clash with their ${rpWeapon(F,e.a)}, ${J}`;
     case"ram":return`a hard knock on your ${RP_FACE[e.f]||e.f}, ${J}`;
     case"wall":return`slammed into the wall, ${J}`;
     case"haz":return`${e.what==="pusher"?"the wall pusher":e.what==="flame"?"the flame grate":"the floor spinner"}, ${J}`;

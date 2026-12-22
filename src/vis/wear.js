@@ -1,5 +1,5 @@
 /* ---- vis/wear.js: visible damage on Full and Ultra (0.1.23). Lite keeps botDamage's three steps (grey when damaged, gone
-   when destroyed) and none of this.
+   when destroyed) and none of this but the share of hp lost, which bent wheels and crumpled plates need (vis/bend.js).
      scars    a hit leaves a mark where it landed: a sooty scorch with bright gouges across it, a small decal laid on the
               surface the hit struck (found by casting a ray down at the bot from over the side the hit came from), sized by the hit's energy and
               turned to a seeded angle. It belongs to the part it landed on and goes when that part is destroyed. At most
@@ -7,7 +7,8 @@
      wear     each part darkens and dulls with the share of its hp that is gone (o.st against its fresh hp), instead of
               jumping to grey at the first scratch, so a bot looks as beaten as it is; a repaired part comes back clean
      askew    an armour plate past WEAR.tiltAt of its hp lost is knocked off true, up to WEAR.tilt radians, its direction
-              seeded by the part, so a battered plate hangs crooked before it falls off
+              seeded by the part, so a battered plate hangs crooked before it falls off. Not the
+              top: tilted, it covered the badge and the motors that stand on it; its rim curls instead (vis/bend.js)
      bent     a bent disc, drum or saw (the sim's flags.bent) wobbles as it spins (half as much under reduced motion)
    All of it comes from the fight object (the vis reads it, never steps it), so a replay shows the same wear. ---- */
 const WEAR={scars:{full:18,ultra:30},minE:2.5,size:[0.15,0.32],dark:0.55,dull:0.35,tiltAt:0.35,tilt:0.07,wobble:0.09,every:0.25};
@@ -49,21 +50,21 @@ function wearScar(B,e,En){if(V.tier==="lite"||En<WEAR.minE||B.o.out)return;wearM
 function wearClear(B){const u=B.mesh.userData;for(const d of u.scars||[])d.parent&&d.parent.remove(d);u.scars=[];u.wear=null;B.wearT=0;}
 /* scars on a destroyed part go with it (botDamage) */
 function wearHide(g,states){for(const d of g.userData.scars||[]){const k=d.userData.part;d.visible=k==="chassis"||states[k]!=="destroyed";}}
-/* each frame on Full and Ultra: the parts' wear from the sim's state a few times a second, and a bent weapon's wobble */
-function wearTick(B,dt){if(V.tier==="lite")return;const o=B.o,m=B.mesh,u=m.userData;
-  if(u.spin){const a=o.flags&&o.flags.bent?WEAR.wobble*(V.run.reduce?0.5:1):0,sp=u.spin,ax=sp.userData.axis,t=sp.rotation[ax];
+/* each frame: the parts' wear from the sim's state a few times a second (every tier), and on Full and Ultra a bent weapon's wobble */
+function wearTick(B,dt){const o=B.o,m=B.mesh,u=m.userData,lite=V.tier==="lite";
+  if(u.spin&&!lite){const a=o.flags&&o.flags.bent?WEAR.wobble*(V.run.reduce?0.5:1):0,sp=u.spin,ax=sp.userData.axis,t=sp.rotation[ax];
     if(ax==="y"){sp.rotation.x=a*Math.sin(t);sp.rotation.z=a*Math.cos(t);}else{sp.rotation.y=a*Math.sin(t);sp.rotation.z=a*Math.cos(t);}}
   B.wearT=(B.wearT||0)-dt;if(B.wearT>0||!o.st)return;B.wearT=WEAR.every;
   const f=B.fresh||(B.fresh=typeof SCRAP_SIM!=="undefined"?SCRAP_SIM.damageState(o.b):null);if(!f)return;
   const lost=(left,hp)=>hp>0?Math.max(0,Math.min(1,1-left/hp)):0,w={chassis:lost(o.st.chassis,f.chassis)};
   for(const k in f.armour)w["armour_"+k]=lost(o.st.armour[k],f.armour[k]);for(const k in f.parts)w[k]=lost(o.st.parts[k],f.parts[k]);
-  u.wear=w;wearApply(m);}
+  u.wear=w;if(!lite)wearApply(m);bendPlates(m);}
 /* the wear onto the part meshes: darker and duller with hp lost (the hit flash lerps from dmul), armour knocked askew */
 function wearApply(g){const u=g.userData,w=u.wear,parts=u.parts||{};if(!w)return;
   for(const key in parts){const x=w[key]||0;for(const p of parts[key]){const d=p.userData;if(!d.base)continue;
     if(d.dmul!==0.3)d.dmul=1-WEAR.dark*Math.pow(x,0.7);p.material.color.copy(d.base).multiplyScalar(d.dmul);
     if(d.rough0==null&&p.material.roughness!=null){d.rough0=p.material.roughness;d.metal0=p.material.metalness;}
     if(d.rough0!=null){p.material.roughness=Math.min(1,d.rough0+WEAR.dull*x);p.material.metalness=d.metal0*(1-0.4*x);}
-    if(key.indexOf("armour_")===0){if(!d.r0)d.r0=p.rotation.clone();let hs=0;for(let i=0;i<key.length;i++)hs=(hs*31+key.charCodeAt(i))&1023;
+    if(key.indexOf("armour_")===0&&key!=="armour_top"){if(!d.r0)d.r0=p.rotation.clone();let hs=0;for(let i=0;i<key.length;i++)hs=(hs*31+key.charCodeAt(i))&1023;
       const k=Math.max(0,(x-WEAR.tiltAt)/(1-WEAR.tiltAt))*WEAR.tilt,an=hs/1024*Math.PI*2;
       p.rotation.set(d.r0.x+Math.cos(an)*k,d.r0.y,d.r0.z+Math.sin(an)*k);}}}}
