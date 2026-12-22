@@ -1106,7 +1106,8 @@ const PARTS={
   ],
   /* per face. Mass is worked out from the face's area x thickMm x density (g/cm3), so it follows the chassis. absorbPerG and
      hpPerG are J per gram of plate: absorb is eaten before any damage, hp is what the plate takes before it is gone.
-     deflect: 0..1 chance a glancing hit skids off. thickMm is at beetle scale (x thick in other classes). */
+     deflect: 0..1 chance a glancing hit skids off. give: how readily the metal bends for good, plain steel 1 (0.1.81: DAMAGE.dent,
+     DAMAGE.crumple, sim/damage.js). thickMm is at beetle scale (x thick in other classes). */
   armour:[
     {id:"none",  name:"None",              thickMm:0,  density:0,   absorbPerG:0,   hpPerG:0,  deflect:0,give:1,   cost:0, hours:0,  unlock:"start"},
     {id:"hdpe6", name:"HDPE, thin",        thickMm:2.4,density:0.95,absorbPerG:0.60,hpPerG:2.0,deflect:0.05,give:1,cost:6, hours:0.5,unlock:"start"},
@@ -1114,7 +1115,7 @@ const PARTS={
     {id:"hdpe15",name:"HDPE, thick",       thickMm:6,  density:0.95,absorbPerG:0.60,hpPerG:2.0,deflect:0.05,give:1,cost:13,hours:0.6,unlock:"start"},
     {id:"alu",   name:"Aluminium",         thickMm:2,  density:2.70,absorbPerG:0.40,hpPerG:2.5,deflect:0.10,give:1.4,cost:15,hours:1,  unlock:"tool:bandsaw"},
     {id:"steel", name:"Hardened steel",    thickMm:0.8,density:7.85,absorbPerG:0.25,hpPerG:3.5,deflect:0.25,give:1,cost:18,hours:1.2,unlock:"tool:drillpress"},
-    {id:"ar500", name:"AR500",             thickMm:1.2,density:7.85,absorbPerG:0.30,hpPerG:4.0,deflect:0.35,give:0.5,cost:35,hours:1.5,unlock:"tool:welder"},
+    {id:"ar500", name:"AR500",             thickMm:1.2,density:7.85,absorbPerG:0.30,hpPerG:4.0,deflect:0.35,give:0.3,cost:35,hours:1.5,unlock:"tool:welder"},
     {id:"ti",    name:"Titanium",          thickMm:1.2,density:4.50,absorbPerG:0.50,hpPerG:5.0,deflect:0.30,give:0.6,cost:90,hours:2,  unlock:"rnd:titanium"}
   ],
   /* the whole drive: pods (motor + gearbox) x pods, each pod fp cells, sitting against the left or right edge.
@@ -2175,7 +2176,7 @@ const FIGHT={
                               // takes, full lock keeps gyroFloor x the scrub (it can always pivot, slowly)
   selfFlip:{vsp:0.01,drum:0.005,beater:0.006,drisk:0.01},   // a full-power hit can throw a vertical spinner onto its back: this chance x the hit's share of full energy
   damageShare:0.42,           // a spinner hit's energy that goes into damage ...
-  damageBy:{hsp:0.58,under:0.65,drum:0.8},   // ... x this for these weapons, the ones that gained most when hits began to bend things (balance, not physics)
+  damageBy:{hsp:0.45,under:0.6,drum:0.74},   // ... x this for these weapons, the ones that gained most when hits began to bend things (balance, not physics)
   throwShare:0.15,            // ... and into throwing the target ...
   throwLen:0.8,               // ... the lift of it x len^this above a beetle (0.1.56): the same tip speed in every class lifted every target the
                               // same 0.37 m, a third of a heavyweight's length; now about one body length in every class above a beetle (x 3 in
@@ -2207,7 +2208,7 @@ const FIGHT={
   liftGrip:0.1,               // a bot held up on a lifter or in a crusher keeps this share of grip
   tipS:0.8, tipM:0.05, tipP:0.75,   // a lifter that holds a bot this long and lifts this high (m, x len) tips it over this often
   crushS:1, crushOpenS:0.6, crushAbsorb:0.5,   // a crusher's bite, opening again, and the share of absorb its point leaves
-  hammerShare:1.05,           // share of a hammer blow that goes into damage
+  hammerShare:1.0,            // share of a hammer blow that goes into damage
   /* 0.1.64, the piston spear: share of a stab's energy that goes into damage, the share of the face's absorb its point
      leaves (like the crusher's), the share that shoves the bot away along the spear, the attacker's kick back (x that
      shove), and how much the chance of glancing off a sloped front grows (x the slope) */
@@ -7694,8 +7695,10 @@ const RIVAL_STORY={grudgeAt:2,grudgeRep:3,ctrMax:3,msgMax:8,
 /* after-fight repair bills (app/report.js; charged from PR 7). A damaged part costs a fee of its price x (minShare + the
    share of its hp lost x (maxShare - minShare)); a destroyed one is re-bought at full price. The chassis is never
    re-bought: a broken chassis costs rebuildShare of its price. Hours: each repair kind's workshop hours (x the class's
-   hoursScale); a damaged part takes 0.2 + 0.6 x the share of its hp lost of that. A plate, a wheel, a drive pod is priced as its share of the set. */
-const REPAIR_COST={minShare:0.1,maxShare:0.6,rebuildShare:0.8};
+   hoursScale); a damaged part takes minHours + moreHours x the share of its hp lost of that. A plate, a wheel, a drive pod is priced as its share of the set.
+   0.1.81: all but REPAIR_HOURS came down (from 0.1, 0.6, 0.8, 0.2 and 0.6), because hits now bend more parts a little;
+   a middling fight costs no more than it did, a bad one a little more. */
+const REPAIR_COST={minShare:0.04,maxShare:0.25,rebuildShare:0.7,minHours:0.08,moreHours:0.5};
 const REPAIR_HOURS={wheel:0.5,pod:1.5,armour:1,battery:0.5,electronics:1,weapon:2,extras:0.5,chassis:4};
 /* the pit window (app/pit.js): 60 real seconds, one repair at a time, the clock keeps running while you decide. A kit
    (bought before each event from PR 7; free to pick when sparring) says which repairs you may do and how many, for the
@@ -10841,7 +10844,7 @@ function rpBill(o){const b=o.b,st=o.st,states=SIM.partStates(b,st),hs=SIM.classM
   for(const key in states){const s=states[key];if(s==="intact")continue;const pr=rpPrice(b,key),hp=pitHp(b,key);
     const left=key.indexOf("armour_")===0?st.armour[key.slice(7)]:key==="chassis"?st.chassis:st.parts[key],lostSh=hp>0?Math.min(1,Math.max(0,1-left/hp)):1;
     const fee=s==="destroyed"?pr.price*(key==="chassis"?REPAIR_COST.rebuildShare:1):pr.price*(REPAIR_COST.minShare+Math.max(lostSh,0.05)*(REPAIR_COST.maxShare-REPAIR_COST.minShare));
-    const h=(REPAIR_HOURS[pr.kind]||0.5)*hs*(s==="destroyed"?1:0.2+0.6*lostSh);cost+=fee;hours+=h;
+    const h=(REPAIR_HOURS[pr.kind]||0.5)*hs*(s==="destroyed"?1:REPAIR_COST.minHours+REPAIR_COST.moreHours*lostSh);cost+=fee;hours+=h;
     lines.push({key,kind:pr.kind,name:pitName(b,key),state:s,cost:Math.round(fee),hours:Math.round(h*10)/10,lost:lostSh});}
   lines.sort((x,y)=>y.cost-x.cost);
   // the total is the sum of the rounded lines, so the quoted bill is what Fix everything charges (it was €266 quoted, €268 charged)

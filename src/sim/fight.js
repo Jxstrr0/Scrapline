@@ -67,7 +67,7 @@ const FIGHT={
                               // takes, full lock keeps gyroFloor x the scrub (it can always pivot, slowly)
   selfFlip:{vsp:0.01,drum:0.005,beater:0.006,drisk:0.01},   // a full-power hit can throw a vertical spinner onto its back: this chance x the hit's share of full energy
   damageShare:0.42,           // a spinner hit's energy that goes into damage ...
-  damageBy:{hsp:0.58,under:0.65,drum:0.8},   // ... x this for these weapons, the ones that gained most when hits began to bend things (balance, not physics)
+  damageBy:{hsp:0.45,under:0.6,drum:0.74},   // ... x this for these weapons, the ones that gained most when hits began to bend things (balance, not physics)
   throwShare:0.15,            // ... and into throwing the target ...
   throwLen:0.8,               // ... the lift of it x len^this above a beetle (0.1.56): the same tip speed in every class lifted every target the
                               // same 0.37 m, a third of a heavyweight's length; now about one body length in every class above a beetle (x 3 in
@@ -99,7 +99,7 @@ const FIGHT={
   liftGrip:0.1,               // a bot held up on a lifter or in a crusher keeps this share of grip
   tipS:0.8, tipM:0.05, tipP:0.75,   // a lifter that holds a bot this long and lifts this high (m, x len) tips it over this often
   crushS:1, crushOpenS:0.6, crushAbsorb:0.5,   // a crusher's bite, opening again, and the share of absorb its point leaves
-  hammerShare:1.05,           // share of a hammer blow that goes into damage
+  hammerShare:1.0,            // share of a hammer blow that goes into damage
   /* 0.1.64, the piston spear: share of a stab's energy that goes into damage, the share of the face's absorb its point
      leaves (like the crusher's), the share that shoves the bot away along the spear, the attacker's kick back (x that
      shove), and how much the chance of glancing off a sloped front grows (x the slope) */
