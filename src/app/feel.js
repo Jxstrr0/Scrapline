@@ -2,7 +2,7 @@
    What the driver should feel, laid over the fight by app/fight.js. Looks, sound and timing only: the sim is never
    touched, so a fight, its replay and its result are the same with or without this file.
      the finish    a stamp (Knockout, In the pit, Time) and a wash of colour the moment a fight ends, held for a beat
-                   before the result card (FEEL.beat). The result itself is already recorded: only the card waits, and a tap
+                   before the result card (FEEL.beat), a knockout or the pit from ringside (V.run.ring, vis/cam.js). The result itself is already recorded: only the card waits, and a tap
                    brings it now. Off for a replay, a drill and a stopped fight.
      the count-out the last FEEL.countS seconds of a bot being counted out, big under the bot cards, with a drum on each
      the last ten  the round clock turns red and ticks
@@ -24,6 +24,7 @@ function flFinish(F){if(!flBeats(F))return 0;const ms=FEEL.beat[F.reason],el=$("
   d.innerHTML=`<b>${F.reason==="ko"?"Knockout":F.reason==="pit"?"In the pit":"Time"}</b><span>${big?esc(win.name)+" wins":"It goes to the judges"}</span>`;el.appendChild(d);
   if(big){const o=F.bots.filter(o=>!o.mini&&o.team!==F.winner&&o.out).sort((a,b)=>b.outAt-a.outAt)[0];
     if(o&&!FT.view2d)SCRAP_VIS.fx([{k:"finish",v:o.i}]);
+    if(!FT.rp&&!reduced())SCRAP_VIS.setRun({ring:true});   // down to ringside for the finish; the next fight starts high again (ftEnter)
     if(!FT.rp)buzz(mine?[40,60,40,60,120]:[160]);}
   else if(!FT.rp)buzz([20,40,20]);
   return ms;}
