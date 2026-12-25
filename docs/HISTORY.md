@@ -491,3 +491,13 @@ For players: a spinner's Weapon button says On or Off, and the top of the fight 
 - `fNote` (`src/app/fight.js`): "Pit opens in 22 s", counting down. It read "Pit opens 0:30" beside a clock that runs down from 1:30, so the pit opened when the clock said 1:00 and caught the player twice.
 - The arena lines (`src/sim/arenas.js`, words only) say "opens after 30 s", and the coach's last line in the first fight says to stay out of the pit yourself.
 - The sim's numbers are untouched, so replays and codes play as before.
+
+## 0.1.81.4: the career says when you have no bot fitted (AI playtest, 25 December 2026)
+
+For players: with nothing fitted for the next event, the Career page says so and has a button that fits the bot.
+
+- The tutorial ends by handing the loaner back, so a new career starts with an empty garage and a draft that looks like a finished bot. Career › This week said "Build, test, repair, then close the week" and its one yellow button was Close week. In the playtest that led to week 3 and a dead Enter button over a grey "No beetleweight fitted yet".
+- `crNoBot`, `crFitHtml` (`src/app/career.js`): when this week's or the next event's class is open to you and has nothing fitted, the card says so and has **Fit the draft** and **Open Build**, the Fight tab's two buttons. Fit is then the main button, and Close week the quiet one (`crWeekBar`).
+- `bFitDo` (`src/app/build.js`) redraws the Career tab too, so after fitting from there the Enter button is ready.
+- The tutorial, started from a career, ends on Career › This week instead of Build, and its last card says what is next (`tutCareer`, `tutStop`, `src/app/help.js`).
+- "Give it some teeth" (step 3 of 7) shows again: the loaner's draft was the default vertical spinner, so the step counted as done and Next went from 2 to 4 with a bot nobody had picked. The draft now starts as the fitted wedge. Undo on "Fit it" goes back a step instead of leaving it with nothing to tap (`back`).
