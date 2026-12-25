@@ -669,6 +669,9 @@ html.reduce .fcap{animation:none}
 .ctl.lefty .ctlhint{left:auto;right:52px}
 .ctlbtn{position:absolute;right:22px;bottom:30px;width:92px;height:92px;border-radius:50%;border:2px solid var(--acc);background:#FFC21A4d;color:var(--ink);font-weight:700;font-size:14px;touch-action:none;pointer-events:auto}
 .ctlbtn.down{background:var(--acc);color:var(--on-acc)}
+.ctlst{display:block;font-size:13px;font-weight:600}
+.ctlst:empty{display:none}
+.ctlwpn.off:not(.down){background:#121518b3;border-color:var(--muted);border-style:dashed}
 .ctl.lefty .ctlbtn{right:auto;left:22px}
 .ctlsr{bottom:136px;width:76px;height:76px;border-color:var(--warn);background:#F2913D40;font-size:12px}
 .ctl.lefty .ctlsr{left:30px}
@@ -3442,10 +3445,10 @@ const ARENAS={
   tabletop:{id:"tabletop",name:"Tabletop",line:"A small table with an open pit on one side.",sizeM:2.0,wallE:0.3,pit:{rect:[0.84,-0.12,1.0,0.12],openS:0},hazards:[]},
   /* the Gemeindehalle's box: a pit near one wall and a pusher opposite it (narrowed in 0.1.12.0, as the tabletop's; smaller again
      and opening at 0:30 from 0.1.17.5) */
-  clubbox:{id:"clubbox",name:"Club box",line:"A pit by one wall opens at 0:30; a ram in the wall opposite.",sizeM:2.4,wallE:0.35,pit:{rect:[0.98,-0.17,1.2,0.17],openS:30},
+  clubbox:{id:"clubbox",name:"Club box",line:"A pit by one wall opens after 30 s; a ram in the wall opposite.",sizeM:2.4,wallE:0.35,pit:{rect:[0.98,-0.17,1.2,0.17],openS:30},
     hazards:[{type:"pusher",rect:[-1.2,-0.3,-0.98,0.3],n:[1,0],kickMs:2.2,J:6,vzMs:0,activeS:0.35,periodS:4,startS:0}]},
   /* the regional arenas (Stahlbrück, Eisenau, Grauwald): the pit opens a third of the way in; two pushers and a floor spinner */
-  regional:{id:"regional",name:"Regional arena",line:"A corner pit opens at 0:30; two rams and a floor spinner.",sizeM:2.6,wallE:0.35,pit:{rect:[0.7,0.7,1.3,1.3],openS:30},
+  regional:{id:"regional",name:"Regional arena",line:"A corner pit opens after 30 s; two rams and a floor spinner.",sizeM:2.6,wallE:0.35,pit:{rect:[0.7,0.7,1.3,1.3],openS:30},
     hazards:[{type:"pusher",rect:[-1.3,-0.35,-1.06,0.35],n:[1,0],kickMs:2.4,J:8,vzMs:0,activeS:0.35,periodS:4,startS:0},
       {type:"pusher",rect:[-0.35,-1.3,0.35,-1.06],n:[0,1],kickMs:2.4,J:8,vzMs:0,activeS:0.35,periodS:4,startS:0},
       {type:"spinner",at:[-0.33,0.33],rM:0.16,kickMs:1.6,J:10,vzMs:1.1,spinRad:14,activeS:0.25,periodS:5,startS:0}]},
@@ -3454,22 +3457,22 @@ const ARENAS={
      arena above stays as the featherweights' test arena and a Sandbox choice. */
   /* Stahlbrück's rolling mill: a slag trough along one wall opens at 0:30; the press in the wall opposite shoves hard but
      slowly; one floor roller; the furnace vent by the fourth wall burns every 9 s from 0:12 (0.1.37) */
-  stahl:{id:"stahl",name:"Stahlbrück Mill",line:"A slag trough along one wall opens at 0:30; a heavy press opposite, a floor roller and a furnace vent that burns every 9 s.",look:"mill",sizeM:2.6,wallE:0.3,pit:{rect:[1.06,-0.45,1.3,0.45],openS:30},
+  stahl:{id:"stahl",name:"Stahlbrück Mill",line:"A slag trough along one wall opens after 30 s; a heavy press opposite, a floor roller and a furnace vent that burns every 9 s.",look:"mill",sizeM:2.6,wallE:0.3,pit:{rect:[1.06,-0.45,1.3,0.45],openS:30},
     hazards:[{type:"pusher",rect:[-1.3,-0.5,-1.06,0.5],n:[1,0],kickMs:2.8,J:10,vzMs:0,activeS:0.35,periodS:5,startS:0},
       {type:"spinner",at:[0,0.72],rM:0.15,kickMs:1.6,J:10,vzMs:1.1,spinRad:14,activeS:0.25,periodS:5,startS:0},
       FLAME([-0.35,-0.95,0.35,-0.7],12,9)]},
   /* Eisenau's harbour shed: bigger and bouncier (timber fenders); the dock hatch in the middle of one wall opens at 0:20;
      two soft, quick fender rams face each other across the floor; no spinner */
-  eisenau:{id:"eisenau",name:"Eisenau Harbour",line:"Bouncy timber fenders; the dock hatch opens early, at 0:20; two quick fender rams.",look:"port",sizeM:2.7,wallE:0.38,pit:{rect:[-0.4,1.03,0.4,1.35],openS:20},
+  eisenau:{id:"eisenau",name:"Eisenau Harbour",line:"Bouncy timber fenders; the dock hatch opens early, after 20 s; two quick fender rams.",look:"port",sizeM:2.7,wallE:0.38,pit:{rect:[-0.4,1.03,0.4,1.35],openS:20},
     hazards:[{type:"pusher",rect:[-1.4,-0.65,-1.16,0.05],n:[1,0],kickMs:2.4,J:7,vzMs:0,activeS:0.3,periodS:3.5,startS:0},
       {type:"pusher",rect:[1.16,-0.65,1.4,0.05],n:[-1,0],kickMs:2.4,J:7,vzMs:0,activeS:0.3,periodS:3.5,startS:0}]},
   /* Grauwald's engine shed: the turntable in the middle (a wide, slow floor spinner that turns more than it throws, from
      0:10); a long, thin inspection pit near one wall opens at 0:30; one ram */
-  grauwald:{id:"grauwald",name:"Grauwald Engine Shed",line:"The turntable in the middle starts turning at 0:10; a long inspection pit opens at 0:30; one ram.",look:"shed",sizeM:2.6,wallE:0.35,pit:{rect:[-0.95,0.82,-0.25,0.98],openS:30},
+  grauwald:{id:"grauwald",name:"Grauwald Engine Shed",line:"The turntable in the middle starts turning after 10 s; a long inspection pit opens after 30 s; one ram.",look:"shed",sizeM:2.6,wallE:0.35,pit:{rect:[-0.95,0.82,-0.25,0.98],openS:30},
     hazards:[{type:"spinner",at:[0,0],rM:0.3,kickMs:0.8,J:3,vzMs:0.5,spinRad:9,activeS:0.5,periodS:6,startS:10},
       {type:"pusher",rect:[1.06,-0.8,1.3,-0.2],n:[-1,0],kickMs:2.4,J:8,vzMs:0,activeS:0.35,periodS:4,startS:0}]},
   /* the Scrapline Open's Eisenhalle: the pit opens at 45 s; pushers on two walls; two floor spinners; a flame grate in the middle burns every 10 s from 0:20 (0.1.37) */
-  eisenhalle:{id:"eisenhalle",name:"The Eisenhalle",line:"The pit opens at 0:45; rams on two walls, two floor spinners and a flame grate in the middle that burns every 10 s.",sizeM:2.8,wallE:0.3,pit:{rect:[-0.3,1.0,0.3,1.4],openS:45},
+  eisenhalle:{id:"eisenhalle",name:"The Eisenhalle",line:"The pit opens after 45 s; rams on two walls, two floor spinners and a flame grate in the middle that burns every 10 s.",sizeM:2.8,wallE:0.3,pit:{rect:[-0.3,1.0,0.3,1.4],openS:45},
     hazards:[{type:"pusher",rect:[-1.4,-0.4,-1.14,0.4],n:[1,0],kickMs:2.6,J:10,vzMs:0,activeS:0.35,periodS:4,startS:0},
       {type:"pusher",rect:[1.14,-0.4,1.4,0.4],n:[-1,0],kickMs:2.6,J:10,vzMs:0,activeS:0.35,periodS:4,startS:0},
       {type:"spinner",at:[-0.7,-0.75],rM:0.17,kickMs:1.8,J:12,vzMs:1.2,spinRad:14,activeS:0.25,periodS:5,startS:0},
@@ -7485,7 +7488,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.81.2";
+const VERSION="0.1.81.3";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
@@ -9625,7 +9628,7 @@ function fmtClock(F){const left=Math.max(0,Math.ceil(F.rules.roundS-F.t-1e-6));r
    (a wheel layout with strafe, 0.1.31) a Slide button shows: while it's held, steering slides sideways instead of
    turning (the sim's slide flag); Shift or Q on a keyboard, the left shoulder (LB) on a gamepad.
      direct     (Settings → Controls) a floating stick wherever the left thumb lands on the left half of the arena, a
-                weapon button on the right, and a self-right button above it while you're upside down. Left-handed
+                weapon button on the right (a spinner's says On or Off), and a self-right button above it while you're upside down. Left-handed
                 swaps the sides. Spinners: the weapon button switches the disc on and off (on at the bell). Flippers and
                 hammers fire on a press; a lifter lifts while it's held.
      tactical   tap the floor to drive there, tap the opponent to attack it, tap your own bot to back off. A small path
@@ -9646,7 +9649,7 @@ function ctlMount(host){ctlUnmount();CTL.scheme=ST().controls==="tactical"?"tact
   const el=document.createElement("div");el.id="ctl";el.className="ctl "+CTL.scheme+(CTL.left?" lefty":"");
   el.innerHTML=CTL.scheme==="direct"
     ?`<div class="ctlpad" data-c="pad" aria-hidden="true"><i class="ctlbase"></i><i class="ctlknob"></i><span class="ctlhint">Drive</span></div>
-      <button type="button" class="ctlbtn ctlwpn" data-c="wpn" aria-label="Weapon"><span>Weapon</span></button>
+      <button type="button" class="ctlbtn ctlwpn" data-c="wpn" aria-label="Weapon"><span>Weapon</span><small class="ctlst"></small></button>
       <button type="button" class="ctlbtn ctlsr" data-c="sr" aria-label="Self-right" hidden><span>Self-right</span></button>
       <button type="button" class="ctlbtn ctlsl" data-c="sl" aria-label="Slide sideways" hidden><span>Slide</span></button>`
     :`<div class="ctltap" data-c="tap" aria-hidden="true"></div><i class="ctlmark" hidden></i>
@@ -9744,6 +9747,9 @@ function ctlButtons(o,canSlide){if(!CTL.el)return;const srb=CTL.el.querySelector
   /* 0.1.57: nothing to fire (a pusher or a plain wedge with no kicker on the back or flame nozzle on the front) means no Weapon button */
   const wb=CTL.el.querySelector("[data-c=wpn]"),t=o.b.weapon.type,dud=(t==="none"||t==="wedge")&&!(o.b.back&&o.b.back.kick)&&!o.b.flame;
   if(wb&&wb.hidden!==dud)wb.hidden=dud;
+  /* a spinner's button is a switch, and it says which way it is set (0.1.81.3): one tap after the bell turned the weapon off with nothing on the screen to show it */
+  const sw=t!=="spinner"&&t!=="saw"?"":CTL.wToggle?"On":"Off",ws=wb&&wb.querySelector(".ctlst");
+  if(ws&&ws.textContent!==sw){ws.textContent=sw;wb.classList.toggle("off",sw==="Off");wb.setAttribute("aria-label","Weapon"+(sw?", "+sw.toLowerCase():""));}
   if(srb){const need=o.inverted&&!o.b.height.drivesInverted;if(srb.hidden===need)srb.hidden=!need;}
   if(slb&&slb.hidden===!!canSlide)slb.hidden=!canSlide;}
 function ctlFoe(F,o){let best=null,bd=1e9;for(const t of F.bots)if(t.team!==o.team&&!t.out){const d=Math.hypot(t.x-o.x,t.y-o.y);if(d<bd){bd=d;best=t;}}return best;}
@@ -9827,7 +9833,7 @@ const FL_COACH=[
     done:(F,me)=>Math.hypot(me.x-FL.x0,me.y-FL.y0)>me.b.lengthM*2},
   {x:()=>"Get your front edge under them and keep pushing.",done:F=>F.log.some(e=>e.k==="under"&&e.a===0)},
   {x:()=>"You're under them: no grip. Now shove them into a wall.",done:(F,me,o)=>{const h=F.arena.half-Math.max(o.rad||0,me.rad||0)*1.4;return Math.max(Math.abs(o.x),Math.abs(o.y))>h&&Math.hypot(me.x-o.x,me.y-o.y)<(me.rad+o.rad)*1.3;}},
-  {x:F=>F.arena.pit&&SIM.pitOpen(F)?"The pit is open. Push them in and it's over.":"That's how a wedge wins. Keep your front on them until the bell."}];
+  {x:F=>F.arena.pit&&SIM.pitOpen(F)?"The pit is open. Push them in to win, and stay out of it yourself.":"That's how a wedge wins. Keep your front on them until the bell."}];
 function flCoach(F,run){const el=$("fov"),me=F.bots[0],o=F.bots.find(b=>b.team!==me.team&&!b.mini);if(!el||!o)return;
   if(FL.coach<0){FL.coach=0;FL.coachT=F.t;FL.x0=me.x;FL.y0=me.y;}
   if(run&&F.t-FL.coachT>=FEEL.coachS)for(let i=FL_COACH.length-2;i>=FL.coach;i--)if(FL_COACH[i].done(F,me,o)){FL.coach=i+1;FL.coachT=F.t;ftTips().drive=true;break;}   // you've driven it: the Before you drive card has nothing to add
@@ -10239,7 +10245,7 @@ function ftOverlay(){const F=FT.F;if(!F||!FT.on)return;
     if(FT.on&&!FT.view2d)SCRAP_VIS.damage(i,states);
     if(snd&&i<4){SCRAP_SOUND.whine(i,o.out?0:o.wp.om/(w.omega||1),o.out?0:Math.hypot(o.vx,o.vy)/Math.max(o.b.driveSpeed||1,0.1));if(!F.over&&!FT.paused){ftSpinUp(F,o,i);ftWheelSfx(F,o,i);}}});
   if(snd&&!F.over&&!FT.paused)SCRAP_SOUND.crowd(FT_BED[F.arena.id]||"club");   // the crowd under the fight (every tier)
-  const n=$("fNote");if(n){const me=F.bots[0],t=F.arena.pit&&!SIM.pitOpen(F)?`Pit opens ${ftT(F.arena.pit.openS)}`:"";
+  const n=$("fNote");if(n){const me=F.bots[0],t=F.arena.pit&&!SIM.pitOpen(F)?`Pit opens in ${Math.ceil(F.arena.pit.openS-F.t)} s`:"";
     const s=FT.tipHold&&!F.over?"Starts when you tap Got it":F.drill?scNote(F):FT.hold&&!F.over?(ftGrudge()?`Grudge match, ${ftGrudge()}: controls unlock at the bell`:"Intro: the controls unlock at the bell"):FT.you&&me.release>F.t?"Pin limit: backing off":FT.you&&me.inverted&&!me.b.height.drivesInverted&&me.fx.righter?"Upside down: self-right":ftGrudge()&&F.t<6&&!F.over?`Grudge match, ${ftGrudge()}`:t;if(n.textContent!==s)n.textContent=s;
     const ov=$("fov"),hd=!F.over&&!!(FT.tipHold||FT.hold);if(ov&&ov.classList.contains("hold")!==hd)ov.classList.toggle("hold",hd);}   // .hold gives the note a line of its own on a phone (0.1.51); the intro holds the clock: say so (a play-tester thought the fight had hung)
   flTick(F);

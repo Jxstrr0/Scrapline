@@ -650,6 +650,9 @@ html.reduce .fcap{animation:none}
 .ctl.lefty .ctlhint{left:auto;right:52px}
 .ctlbtn{position:absolute;right:22px;bottom:30px;width:92px;height:92px;border-radius:50%;border:2px solid var(--acc);background:#FFC21A4d;color:var(--ink);font-weight:700;font-size:14px;touch-action:none;pointer-events:auto}
 .ctlbtn.down{background:var(--acc);color:var(--on-acc)}
+.ctlst{display:block;font-size:13px;font-weight:600}
+.ctlst:empty{display:none}
+.ctlwpn.off:not(.down){background:#121518b3;border-color:var(--muted);border-style:dashed}
 .ctl.lefty .ctlbtn{right:auto;left:22px}
 .ctlsr{bottom:136px;width:76px;height:76px;border-color:var(--warn);background:#F2913D40;font-size:12px}
 .ctl.lefty .ctlsr{left:30px}

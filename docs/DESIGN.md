@@ -146,7 +146,7 @@ This file describes the game as it actually is on `main`. It grows as plan PRs l
   - pickers for the opponent (the named ones and the test builds), the arena (the class's own first) and your bot's driving style;
   - the opponent's personality line;
   - the pit and hazards in the top-down view;
-  - "The pit opens at m:ss";
+  - "Pit opens in 22 s", counting down;
   - the judges' table;
   - log lines for hazards, pin releases, shocks and self-flips.
 - **Balance** (`tools/fight-test.js`, 12 seeds at driver skill 0.5 and 0.85, each class in its own arena): every test build lands within 35-65% against the other test builds, give or take the sampling noise. Sloppy budget is left out of the target. Single-hit knockouts run 0.2% (ant), 0.5% (beetle), 1.3% (hobby), 3.5% (feather) and 3.6% (heavy). In beetle, wedge beats horizontal spinner 65% and vertical beats wedge 75%. The full table is in the 0.1.5.0 commit message.

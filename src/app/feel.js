@@ -58,7 +58,7 @@ const FL_COACH=[
     done:(F,me)=>Math.hypot(me.x-FL.x0,me.y-FL.y0)>me.b.lengthM*2},
   {x:()=>"Get your front edge under them and keep pushing.",done:F=>F.log.some(e=>e.k==="under"&&e.a===0)},
   {x:()=>"You're under them: no grip. Now shove them into a wall.",done:(F,me,o)=>{const h=F.arena.half-Math.max(o.rad||0,me.rad||0)*1.4;return Math.max(Math.abs(o.x),Math.abs(o.y))>h&&Math.hypot(me.x-o.x,me.y-o.y)<(me.rad+o.rad)*1.3;}},
-  {x:F=>F.arena.pit&&SIM.pitOpen(F)?"The pit is open. Push them in and it's over.":"That's how a wedge wins. Keep your front on them until the bell."}];
+  {x:F=>F.arena.pit&&SIM.pitOpen(F)?"The pit is open. Push them in to win, and stay out of it yourself.":"That's how a wedge wins. Keep your front on them until the bell."}];
 function flCoach(F,run){const el=$("fov"),me=F.bots[0],o=F.bots.find(b=>b.team!==me.team&&!b.mini);if(!el||!o)return;
   if(FL.coach<0){FL.coach=0;FL.coachT=F.t;FL.x0=me.x;FL.y0=me.y;}
   if(run&&F.t-FL.coachT>=FEEL.coachS)for(let i=FL_COACH.length-2;i>=FL.coach;i--)if(FL_COACH[i].done(F,me,o)){FL.coach=i+1;FL.coachT=F.t;ftTips().drive=true;break;}   // you've driven it: the Before you drive card has nothing to add

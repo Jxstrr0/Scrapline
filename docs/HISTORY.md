@@ -482,3 +482,12 @@ For players: tapping Weapon during the intro no longer starts the fight with you
 
 - `ctlPress` (`src/app/controls.js`): the Weapon button and Space count only while the round clock runs, not during the intro (`FT.hold`), the first-fight tip (`FT.tipHold`) or a pause. The press used to be kept for the first live step, where it switched a spinner off or spent a flipper's shot. A new fight also starts with no press waiting, and a gamepad button held through the intro doesn't count as one.
 - The sim is untouched, so replays and codes play as before.
+
+## 0.1.81.3: the fight screen says On or Off, and counts down to the pit (AI playtest, 25 December 2026)
+
+For players: a spinner's Weapon button says On or Off, and the top of the fight counts the seconds until the pit opens.
+
+- `ctlButtons` (`src/app/controls.js`): a spinner's or saw's Weapon button is a switch, and nothing showed which way it was set. In the playtest one tap just after the bell turned the weapon off for 15 seconds without a sign. The button now has a second line, On or Off (`.ctlst`), and a dashed grey look while off (`.ctlwpn.off`).
+- `fNote` (`src/app/fight.js`): "Pit opens in 22 s", counting down. It read "Pit opens 0:30" beside a clock that runs down from 1:30, so the pit opened when the clock said 1:00 and caught the player twice.
+- The arena lines (`src/sim/arenas.js`, words only) say "opens after 30 s", and the coach's last line in the first fight says to stay out of the pit yourself.
+- The sim's numbers are untouched, so replays and codes play as before.
