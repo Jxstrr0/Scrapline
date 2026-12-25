@@ -16,12 +16,12 @@
    turn damping (softens the steering, more at speed), and weapon auto-spin (a spinner spins up only when an enemy is
    near, saving battery). Settings → Driving assists turns them off. The level follows the career driver's skill (rookie,
    club, pro: TIME.levels by xp, PR 7); before the career it's the rookie's. PR 8's hired drivers have a fixed skill. */
-const CTL={el:null,on:false,scheme:"direct",left:false,stick:null,wpn:null,wDown:false,wToggle:true,sr:false,slide:false,keys:{},order:null,steerS:0,
+const CTL={el:null,on:false,scheme:"direct",left:false,stick:null,wpn:null,wDown:false,wToggle:true,sr:false,slide:false,keys:{},order:null,steerS:0,stuck:null,free:null,
   pads:false,lastPick:0};
 function ctlAssist(){return ST().assists===false?ASSISTS.off:ASSISTS[CTL.skill||crLevel()]||ASSISTS.rookie;}   // crLevel: the career driver's level (app/career.js), the rookie's before the career
 /* build the overlay inside the arena view; the Fight tab calls it when a fight starts with you driving */
 function ctlMount(host){ctlUnmount();CTL.scheme=ST().controls==="tactical"?"tactical":"direct";CTL.left=!!ST().leftHanded;
-  CTL.stick=null;CTL.wpn=null;CTL.wDown=false;CTL.wPress=false;CTL.wToggle=true;CTL.sr=false;CTL.slide=false;CTL.last=null;CTL.order=null;CTL.steerS=0;CTL.keys={};
+  CTL.stick=null;CTL.wpn=null;CTL.wDown=false;CTL.wPress=false;CTL.wToggle=true;CTL.sr=false;CTL.slide=false;CTL.last=null;CTL.order=null;CTL.steerS=0;CTL.keys={};CTL.stuck=CTL.free=null;
   const el=document.createElement("div");el.id="ctl";el.className="ctl "+CTL.scheme+(CTL.left?" lefty":"");
   el.innerHTML=CTL.scheme==="direct"
     ?`<div class="ctlpad" data-c="pad" aria-hidden="true"><i class="ctlbase"></i><i class="ctlknob"></i><span class="ctlhint">Drive</span></div>
@@ -146,6 +146,26 @@ function ctlPoint(o,sx,sy){const m=Math.min(1,Math.hypot(sx,sy));if(m<0.05)retur
       a=SCRAP_VIS.pick(cx,cy),b=SCRAP_VIS.pick(cx+sx/m*k,cy-sy/m*k);
     if(a&&b&&(b.x!==a.x||b.y!==a.y))dir=Math.atan2(b.y-a.y,b.x-a.x);}
   const err=SIM_wrap(dir-o.h),a=Math.abs(err);
+  const free=ctlFree(o,a);if(free)return{steer:0,throttle:m*free};
   return{steer:Math.max(-1,Math.min(1,-2.2*err)),throttle:m*(a<0.4?1:a<1.3?Math.cos(a):0)};}
+/* off a wall (0.1.81.6): a turn on the spot needs room, and a bot against a wall, or with another bot leaning on it, has
+   none, so it sat there however hard you pushed. When the push asks for a turn and the bot has hardly turned or moved for
+   CTL_FREE.wait seconds, it drives straight for a moment, forward or back, whichever is away from what it's against, then
+   turns again. Returns that throttle, or 0 when the bot is free to turn. Only for Point to go: From the seat you reverse yourself */
+const CTL_FREE={wait:0.25,go:0.3,turn:0.4,move:0.08,near:1};   // seconds stuck, seconds of driving clear (a beetle's; a bigger bot needs longer), the rad/s and share of top speed that count as moving, how near counts as against it (x the bot's radius)
+function ctlFree(o,a){const F=FT.F;if(!F||a<0.4){CTL.stuck=CTL.free=null;return 0;}
+  if(CTL.free){if(F.t<CTL.free.until)return CTL.free.dir;CTL.free=null;CTL.stuck=null;}
+  if(Math.abs(o.w)>CTL_FREE.turn||Math.hypot(o.vx,o.vy)>CTL_FREE.move*(o.b.driveSpeed||1)){CTL.stuck=null;return 0;}
+  if(CTL.stuck==null)CTL.stuck=F.t;
+  if(F.t-CTL.stuck<CTL_FREE.wait)return 0;
+  /* the way out: off each wall it's against, and off a bot it's touching */
+  const H=F.arena.half,r=o.rad*CTL_FREE.near;let nx=0,ny=0;
+  if(Math.abs(o.x)>H-r)nx-=Math.sign(o.x);if(Math.abs(o.y)>H-r)ny-=Math.sign(o.y);
+  for(const t of F.bots)if(t!==o&&!t.out){const dx=o.x-t.x,dy=o.y-t.y,d=Math.hypot(dx,dy);if(d>0&&d<(o.rad+t.rad)*0.95){nx+=dx/d;ny+=dy/d;}}
+  if(!nx&&!ny){CTL.stuck=null;return 0;}   // nothing in the way: it's only slow to turn
+  const along=nx*Math.cos(o.h)+ny*Math.sin(o.h),dir=Math.abs(along)<0.05?-1:Math.sign(along);
+  if(F.arena.pit&&SIM.pitOpen(F)){const p=F.arena.pit.rect,m=o.rad*0.5;   // never into an open pit
+    for(let k=0.5;k<=2.5;k+=0.5){const x=o.x+dir*k*o.rad*Math.cos(o.h),y=o.y+dir*k*o.rad*Math.sin(o.h);if(x>p[0]-m&&x<p[2]+m&&y>p[1]-m&&y<p[3]+m)return 0;}}
+  CTL.free={dir,until:F.t+CTL_FREE.go*Math.sqrt(F.M.len)};return dir;}
 const SIM_wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;};
 const CONTROLS={read:ctlRead,mount:ctlMount,unmount:ctlUnmount};
