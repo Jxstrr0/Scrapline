@@ -4,7 +4,7 @@
    (a wheel layout with strafe, 0.1.31) a Slide button shows: while it's held, steering slides sideways instead of
    turning (the sim's slide flag); Shift or Q on a keyboard, the left shoulder (LB) on a gamepad.
      direct     (Settings → Controls) a floating stick wherever the left thumb lands on the left half of the arena, a
-                weapon button on the right, and a self-right button above it while you're upside down. Left-handed
+                weapon button on the right (a spinner's says On or Off), and a self-right button above it while you're upside down. Left-handed
                 swaps the sides. Spinners: the weapon button switches the disc on and off (on at the bell). Flippers and
                 hammers fire on a press; a lifter lifts while it's held.
      tactical   tap the floor to drive there, tap the opponent to attack it, tap your own bot to back off. A small path
@@ -25,7 +25,7 @@ function ctlMount(host){ctlUnmount();CTL.scheme=ST().controls==="tactical"?"tact
   const el=document.createElement("div");el.id="ctl";el.className="ctl "+CTL.scheme+(CTL.left?" lefty":"");
   el.innerHTML=CTL.scheme==="direct"
     ?`<div class="ctlpad" data-c="pad" aria-hidden="true"><i class="ctlbase"></i><i class="ctlknob"></i><span class="ctlhint">Drive</span></div>
-      <button type="button" class="ctlbtn ctlwpn" data-c="wpn" aria-label="Weapon"><span>Weapon</span></button>
+      <button type="button" class="ctlbtn ctlwpn" data-c="wpn" aria-label="Weapon"><span>Weapon</span><small class="ctlst"></small></button>
       <button type="button" class="ctlbtn ctlsr" data-c="sr" aria-label="Self-right" hidden><span>Self-right</span></button>
       <button type="button" class="ctlbtn ctlsl" data-c="sl" aria-label="Slide sideways" hidden><span>Slide</span></button>`
     :`<div class="ctltap" data-c="tap" aria-hidden="true"></div><i class="ctlmark" hidden></i>
@@ -123,6 +123,9 @@ function ctlButtons(o,canSlide){if(!CTL.el)return;const srb=CTL.el.querySelector
   /* 0.1.57: nothing to fire (a pusher or a plain wedge with no kicker on the back or flame nozzle on the front) means no Weapon button */
   const wb=CTL.el.querySelector("[data-c=wpn]"),t=o.b.weapon.type,dud=(t==="none"||t==="wedge")&&!(o.b.back&&o.b.back.kick)&&!o.b.flame;
   if(wb&&wb.hidden!==dud)wb.hidden=dud;
+  /* a spinner's button is a switch, and it says which way it is set (0.1.81.3): one tap after the bell turned the weapon off with nothing on the screen to show it */
+  const sw=t!=="spinner"&&t!=="saw"?"":CTL.wToggle?"On":"Off",ws=wb&&wb.querySelector(".ctlst");
+  if(ws&&ws.textContent!==sw){ws.textContent=sw;wb.classList.toggle("off",sw==="Off");wb.setAttribute("aria-label","Weapon"+(sw?", "+sw.toLowerCase():""));}
   if(srb){const need=o.inverted&&!o.b.height.drivesInverted;if(srb.hidden===need)srb.hidden=!need;}
   if(slb&&slb.hidden===!!canSlide)slb.hidden=!canSlide;}
 function ctlFoe(F,o){let best=null,bd=1e9;for(const t of F.bots)if(t.team!==o.team&&!t.out){const d=Math.hypot(t.x-o.x,t.y-o.y);if(d<bd){bd=d;best=t;}}return best;}

@@ -38,10 +38,10 @@ const ARENAS={
   tabletop:{id:"tabletop",name:"Tabletop",line:"A small table with an open pit on one side.",sizeM:2.0,wallE:0.3,pit:{rect:[0.84,-0.12,1.0,0.12],openS:0},hazards:[]},
   /* the Gemeindehalle's box: a pit near one wall and a pusher opposite it (narrowed in 0.1.12.0, as the tabletop's; smaller again
      and opening at 0:30 from 0.1.17.5) */
-  clubbox:{id:"clubbox",name:"Club box",line:"A pit by one wall opens at 0:30; a ram in the wall opposite.",sizeM:2.4,wallE:0.35,pit:{rect:[0.98,-0.17,1.2,0.17],openS:30},
+  clubbox:{id:"clubbox",name:"Club box",line:"A pit by one wall opens after 30 s; a ram in the wall opposite.",sizeM:2.4,wallE:0.35,pit:{rect:[0.98,-0.17,1.2,0.17],openS:30},
     hazards:[{type:"pusher",rect:[-1.2,-0.3,-0.98,0.3],n:[1,0],kickMs:2.2,J:6,vzMs:0,activeS:0.35,periodS:4,startS:0}]},
   /* the regional arenas (Stahlbrück, Eisenau, Grauwald): the pit opens a third of the way in; two pushers and a floor spinner */
-  regional:{id:"regional",name:"Regional arena",line:"A corner pit opens at 0:30; two rams and a floor spinner.",sizeM:2.6,wallE:0.35,pit:{rect:[0.7,0.7,1.3,1.3],openS:30},
+  regional:{id:"regional",name:"Regional arena",line:"A corner pit opens after 30 s; two rams and a floor spinner.",sizeM:2.6,wallE:0.35,pit:{rect:[0.7,0.7,1.3,1.3],openS:30},
     hazards:[{type:"pusher",rect:[-1.3,-0.35,-1.06,0.35],n:[1,0],kickMs:2.4,J:8,vzMs:0,activeS:0.35,periodS:4,startS:0},
       {type:"pusher",rect:[-0.35,-1.3,0.35,-1.06],n:[0,1],kickMs:2.4,J:8,vzMs:0,activeS:0.35,periodS:4,startS:0},
       {type:"spinner",at:[-0.33,0.33],rM:0.16,kickMs:1.6,J:10,vzMs:1.1,spinRad:14,activeS:0.25,periodS:5,startS:0}]},
@@ -50,22 +50,22 @@ const ARENAS={
      arena above stays as the featherweights' test arena and a Sandbox choice. */
   /* Stahlbrück's rolling mill: a slag trough along one wall opens at 0:30; the press in the wall opposite shoves hard but
      slowly; one floor roller; the furnace vent by the fourth wall burns every 9 s from 0:12 (0.1.37) */
-  stahl:{id:"stahl",name:"Stahlbrück Mill",line:"A slag trough along one wall opens at 0:30; a heavy press opposite, a floor roller and a furnace vent that burns every 9 s.",look:"mill",sizeM:2.6,wallE:0.3,pit:{rect:[1.06,-0.45,1.3,0.45],openS:30},
+  stahl:{id:"stahl",name:"Stahlbrück Mill",line:"A slag trough along one wall opens after 30 s; a heavy press opposite, a floor roller and a furnace vent that burns every 9 s.",look:"mill",sizeM:2.6,wallE:0.3,pit:{rect:[1.06,-0.45,1.3,0.45],openS:30},
     hazards:[{type:"pusher",rect:[-1.3,-0.5,-1.06,0.5],n:[1,0],kickMs:2.8,J:10,vzMs:0,activeS:0.35,periodS:5,startS:0},
       {type:"spinner",at:[0,0.72],rM:0.15,kickMs:1.6,J:10,vzMs:1.1,spinRad:14,activeS:0.25,periodS:5,startS:0},
       FLAME([-0.35,-0.95,0.35,-0.7],12,9)]},
   /* Eisenau's harbour shed: bigger and bouncier (timber fenders); the dock hatch in the middle of one wall opens at 0:20;
      two soft, quick fender rams face each other across the floor; no spinner */
-  eisenau:{id:"eisenau",name:"Eisenau Harbour",line:"Bouncy timber fenders; the dock hatch opens early, at 0:20; two quick fender rams.",look:"port",sizeM:2.7,wallE:0.38,pit:{rect:[-0.4,1.03,0.4,1.35],openS:20},
+  eisenau:{id:"eisenau",name:"Eisenau Harbour",line:"Bouncy timber fenders; the dock hatch opens early, after 20 s; two quick fender rams.",look:"port",sizeM:2.7,wallE:0.38,pit:{rect:[-0.4,1.03,0.4,1.35],openS:20},
     hazards:[{type:"pusher",rect:[-1.4,-0.65,-1.16,0.05],n:[1,0],kickMs:2.4,J:7,vzMs:0,activeS:0.3,periodS:3.5,startS:0},
       {type:"pusher",rect:[1.16,-0.65,1.4,0.05],n:[-1,0],kickMs:2.4,J:7,vzMs:0,activeS:0.3,periodS:3.5,startS:0}]},
   /* Grauwald's engine shed: the turntable in the middle (a wide, slow floor spinner that turns more than it throws, from
      0:10); a long, thin inspection pit near one wall opens at 0:30; one ram */
-  grauwald:{id:"grauwald",name:"Grauwald Engine Shed",line:"The turntable in the middle starts turning at 0:10; a long inspection pit opens at 0:30; one ram.",look:"shed",sizeM:2.6,wallE:0.35,pit:{rect:[-0.95,0.82,-0.25,0.98],openS:30},
+  grauwald:{id:"grauwald",name:"Grauwald Engine Shed",line:"The turntable in the middle starts turning after 10 s; a long inspection pit opens after 30 s; one ram.",look:"shed",sizeM:2.6,wallE:0.35,pit:{rect:[-0.95,0.82,-0.25,0.98],openS:30},
     hazards:[{type:"spinner",at:[0,0],rM:0.3,kickMs:0.8,J:3,vzMs:0.5,spinRad:9,activeS:0.5,periodS:6,startS:10},
       {type:"pusher",rect:[1.06,-0.8,1.3,-0.2],n:[-1,0],kickMs:2.4,J:8,vzMs:0,activeS:0.35,periodS:4,startS:0}]},
   /* the Scrapline Open's Eisenhalle: the pit opens at 45 s; pushers on two walls; two floor spinners; a flame grate in the middle burns every 10 s from 0:20 (0.1.37) */
-  eisenhalle:{id:"eisenhalle",name:"The Eisenhalle",line:"The pit opens at 0:45; rams on two walls, two floor spinners and a flame grate in the middle that burns every 10 s.",sizeM:2.8,wallE:0.3,pit:{rect:[-0.3,1.0,0.3,1.4],openS:45},
+  eisenhalle:{id:"eisenhalle",name:"The Eisenhalle",line:"The pit opens after 45 s; rams on two walls, two floor spinners and a flame grate in the middle that burns every 10 s.",sizeM:2.8,wallE:0.3,pit:{rect:[-0.3,1.0,0.3,1.4],openS:45},
     hazards:[{type:"pusher",rect:[-1.4,-0.4,-1.14,0.4],n:[1,0],kickMs:2.6,J:10,vzMs:0,activeS:0.35,periodS:4,startS:0},
       {type:"pusher",rect:[1.14,-0.4,1.4,0.4],n:[-1,0],kickMs:2.6,J:10,vzMs:0,activeS:0.35,periodS:4,startS:0},
       {type:"spinner",at:[-0.7,-0.75],rM:0.17,kickMs:1.8,J:12,vzMs:1.2,spinRad:14,activeS:0.25,periodS:5,startS:0},
