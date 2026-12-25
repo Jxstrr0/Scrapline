@@ -526,3 +526,14 @@ For players: the tutorial now lets you fight with the spinner you fitted, agains
 - `TUT_STEPS` (`src/app/help.js`): step 7 of 8, Fight them again. Its card has **Fight** and **Skip this fight** (`go`, `skip` on a step); the results lead to the last card.
 - `FL_COACH2` (`src/app/feel.js`): three lines for the spinner, drive the weapon into them, let it get back up to speed, hit again or use the pit. If the weapon is switched off the line says how to switch it back on. The wedge fight's lines are unchanged.
 - Nothing is saved from it, as with the rest of the tutorial. No new voice lines, and the play count is the one the tutorial already sends.
+
+## 0.1.82.1: heavier bots come off walls too (Kelbo, 25 December 2026)
+
+For players: push a heavier bot away from a wall and it gets clear more often, and a heavyweight with its disc spinning turns to where you push.
+
+- 0.1.81.6 left the heavier bots behind. Three causes, all in the stick (`src/app/controls.js`), none in the sim:
+  - It drove clear for a set time, too short for a big bot, so it backed off a little, jammed again and drove back in. `ctlFree` now drives until there is room to turn (`room`), up to `go` seconds or its own radius, and tries the other way if it gets nowhere (`block`, `gain`).
+  - It counted a bot shuddering against a wall as moving. It now looks at how far the bot has turned and moved over the whole quarter second.
+  - A big disc at full speed fights the turn, and a bot that drove while it turned had too little left to beat it, so it crept across the floor facing the wrong way. `ctlSlow`: in the open, when a turn isn't coming, it stops driving until it faces the push.
+- Measured in node with the disc at full speed and the stick held away from the wall, how many hadn't got clear in 4 seconds, before and after. Every test build and named opponent, alone at a wall or in a corner: beetle 0 and 0 of 1360, hobby 1 and 0 of 1360, feather 18 and 2 of 1496, heavy 50 and 22 of 1292. With another bot driving at it (a wedge, a vertical spinner or a light glass cannon), of 2448: ant 403 and 254, beetle 480 and 323, hobby 487 and 412, feather 379 and 370, heavy 442 and 422. Nearly all of those left are a wedge holding the bot, which is the wedge's job; the pin limit still frees it. A light bot with a parked bot against it takes under a tenth of a second longer.
+- Your own stick only, as in 0.1.81.6: From the seat, tap to drive, the AI, the sim, replays and codes are unchanged.
