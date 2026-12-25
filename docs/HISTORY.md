@@ -509,3 +509,11 @@ For players: after Watch it, the card shows this fight's judges' score, and a fi
 - `crHowTxt` (`src/app/career.js`) read `FT.F` for the judges' totals. For Watch it the banner is written before the fight is shown, so that was still the fight before: the card said 40.2 to 59.8 over a table that said 42.5 to 57.5. `crBanner` now hands it the bout's own last fight.
 - `rpHint` (`src/app/report.js`): a fight lost on the judges by control or aggression says so ("You lost it on control, 2.8 to 22.2.") and what that column counts (`rpJudged`, `RP_JUDGED`). It used to pick the plate that took the most, "a thicker plate there", in a fight where you had done more damage than they had. A wedge under you, a bent disc, a flat battery and the rest still come first, and a loss on damage still names the plate.
 - The commentator's line follows the hint's kind: `pinned` when the pin rule had to free you, else `gen`. No new voice lines.
+
+## 0.1.81.6: the stick gets a bot off a wall (AI playtest, 25 December 2026)
+
+For players: push the stick away from a wall and the bot backs off it and turns, instead of sitting there.
+
+- Point to go turns the bot on the spot and drives once it roughly faces the push. Against a wall or in a corner there is no room to turn, so it sat still however hard you pushed: about 50 seconds of a 90-second career fight in the playtest. `ctlFree` (`src/app/controls.js`, `CTL_FREE`): when the push asks for a turn, the bot is against a wall or another bot, and it has hardly moved for a quarter of a second, it drives straight for a moment, forward or back, whichever is clear, then turns again. Never into an open pit.
+- Measured in node with the starting builds put against a wall or in a corner and the stick held away from it, how many hadn't got clear in 4 seconds: beetle 282 of 689 before, 8 after; ant 188 to 71, hobby 338 to 53, feather 339 to 87, heavy 403 to 182. A bot held by a wedge or a crusher is still held.
+- Your own stick only (Point to go; keys and gamepads too). From the seat, tap to drive, the AI and the sim are untouched, so replays and codes play as before.
