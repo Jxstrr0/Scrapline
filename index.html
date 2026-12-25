@@ -7488,7 +7488,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.81.4";
+const VERSION="0.1.81.5";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
@@ -10831,6 +10831,8 @@ function rpHint(F){const me=F.bots[0],b=me.b,lines=SIM.stressReport(b),rule=(...
     h={why:`Your ${bend.side} wheels bent and the bot pulled ${bend.side}.`,text:hard?"That plate is as stiff as they come: keep that side turned away from their weapon.":"AR500 or titanium on that side gives least and keeps the axles straight, or keep that side turned away from their weapon."};}
   if(!h&&flat)h=ret(rule("runtime"),"Your battery went flat.");
   if(!h&&hot)h=ret(rule("heat"),"Your motors overheated.");
+  /* lost on the judges, and not on damage: say which of their columns did it, not which plate took the most (0.1.81.5) */
+  if(!h&&lost&&F.reason==="judges"){const j=rpJudged(F,me);if(j){h=j;if(L.some(e=>e.k==="release"))kind="pinned";}}
   if(!h){const f=Object.keys(faceJ).sort((x,y)=>faceJ[y]-faceJ[x])[0];
     if(f&&faceJ[f]>0){const a=b.armourMapJ[f],why=`Your ${RP_FACE[f]} took ${Math.round(faceJ[f])} J.`,pl=a&&a.id!=="none"?SIM.part("armour",a.id):null;
       const st=SIM.partStates(b,me.st),gone=st["armour_"+f]==="destroyed"||!pl;
@@ -10838,6 +10840,13 @@ function rpHint(F){const me=F.bots[0],b=me.b,lines=SIM.stressReport(b),rule=(...
   if(!h){kind=!lost?"gen":F.log.some(e=>e.k==="release"&&e.v===0)?"pinned":"held";const l=lines.find(x=>x.sev==="bad")||lines.find(x=>x.sev==="warn");h=l?{why:lost?"You lost, but nothing broke the fight open.":"It held up.",text:esc(l.text),rule:true,rid:l.id}:{why:"It held up.",text:"Nothing in the stress report to fix. Try a tougher opponent, or a different arena."};}
   h.kind=kind;h.sec=RP_FIX[h.rid]||RP_FIX[":"+kind]||null;h.test=RP_TEST[h.rid]||RP_TEST[":"+kind]||null;
   h.at=kind==="under"?{face:"front"}:kind==="face"&&hf?{face:hf}:kind==="weapon"?{part:"weapon"}:kind==="inv"?{face:"top"}:RP_HINTAT[h.rid]?{part:RP_HINTAT[h.rid]}:null;return h;}
+
+/* the judges' column that lost it, as a hint, or null when that was damage (then the plate that took the most is the hint) */
+const RP_JUDGED={control:"Control is time spent pinning them, under them or holding them. Keep off the walls, where they can pin you, and shove them into one.",
+  aggression:"Aggression is time spent closing on them and in contact. Drive at them, and don't back away for long."};
+function rpJudged(F,me){const sc=F.judge&&F.judge.scores,a=sc&&sc[me.team],b=sc&&sc[F.winner];if(!a||!b)return null;
+  const c=["damage","aggression","control"].sort((x,y)=>(b[y]-a[y])-(b[x]-a[x]))[0];
+  return RP_JUDGED[c]?{why:`You lost it on ${c}, ${a[c].toFixed(1)} to ${b[c].toFixed(1)}.`,text:RP_JUDGED[c]}:null;}
 
 /* ---- the repair bill ---- */
 function rpPrice(b,key){const cfg=b.cfg,M=SIM.classMult(b.cls),c=(slot,id)=>{const p=SIM.part(slot,id);return p?p.cost*M.cost:0;};
@@ -11685,8 +11694,9 @@ function crAfterMine(day,nx,res,driven,stopped){const c=S.career,me=res.teams[0]
   crAdvance(day);
   if(!driven&&c.day&&crNext(c.day))crCrew(c.day,0);   // quick sim: your crew does the pit work before your next fight
   save();hud();}
-/* how the last bout was decided, for the banner: the knockout, the pit, or the judges' totals (FT.F is the fight just ended) */
-function crHowTxt(last){const F=typeof FT!=="undefined"&&FT.F;
+/* how the last bout was decided, for the banner: the knockout, the pit, or the judges' totals. F is the bout's last fight:
+   not FT.F, which for Watch it is still the fight before, so the card gave that one's score (0.1.81.5) */
+function crHowTxt(last,F){
   if(last.how==="ko")return"By knockout. ";if(last.how==="pit")return"Into the pit. ";
   if(last.how!=="judges")return"";
   const sc=F&&F.judge&&F.judge.scores,me=F&&F.bots.find(o=>o.i===0);if(!sc||!me||!sc[me.team])return"On the judges' decision. ";
@@ -11698,7 +11708,7 @@ function crBanner(day,nx,res){const me=res.teams[0],won=res.wt===me,e=crEv(day.e
   if(CR.end&&CR.end.name===e.name)s=`${e.name}: ${crPlaceTxt(day.kind,CR.end.place)}${CR.end.prize?` · ${fmt$(CR.end.prize)}`:""}.`;
   else s=more?`Next: the ${more.label}.`:"";
   const t=last.how==="forfeit"?"Forfeited":k.format==="rumble"&&CR.end?(CR.end.place===1?"You win the rumble":`You finish ${crPlaceTxt(day.kind,CR.end.place)}`):last.draw?"A draw":won?`You win the ${nx.label}`:`You lose the ${nx.label}`;
-  s=crHowTxt(last)+s;   // say how the bout was decided: a play-tester lost "on the judges" with no damage taken and no idea why
+  s=crHowTxt(last,res.Fs[res.Fs.length-1])+s;   // say how the bout was decided: a play-tester lost "on the judges" with no damage taken and no idea why
   return{t:t+(last.score?" "+last.score:""),s,cls:last.draw?"":won?"ok":"broke",pit:!!(more&&day.kit!=="none"&&Object.keys(day.field[0].left).some(x=>day.field[0].left[x]>0))};}
 
 /* ---- the workshop: repairs ---- */

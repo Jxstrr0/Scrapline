@@ -405,8 +405,9 @@ function crAfterMine(day,nx,res,driven,stopped){const c=S.career,me=res.teams[0]
   crAdvance(day);
   if(!driven&&c.day&&crNext(c.day))crCrew(c.day,0);   // quick sim: your crew does the pit work before your next fight
   save();hud();}
-/* how the last bout was decided, for the banner: the knockout, the pit, or the judges' totals (FT.F is the fight just ended) */
-function crHowTxt(last){const F=typeof FT!=="undefined"&&FT.F;
+/* how the last bout was decided, for the banner: the knockout, the pit, or the judges' totals. F is the bout's last fight:
+   not FT.F, which for Watch it is still the fight before, so the card gave that one's score (0.1.81.5) */
+function crHowTxt(last,F){
   if(last.how==="ko")return"By knockout. ";if(last.how==="pit")return"Into the pit. ";
   if(last.how!=="judges")return"";
   const sc=F&&F.judge&&F.judge.scores,me=F&&F.bots.find(o=>o.i===0);if(!sc||!me||!sc[me.team])return"On the judges' decision. ";
@@ -418,7 +419,7 @@ function crBanner(day,nx,res){const me=res.teams[0],won=res.wt===me,e=crEv(day.e
   if(CR.end&&CR.end.name===e.name)s=`${e.name}: ${crPlaceTxt(day.kind,CR.end.place)}${CR.end.prize?` · ${fmt$(CR.end.prize)}`:""}.`;
   else s=more?`Next: the ${more.label}.`:"";
   const t=last.how==="forfeit"?"Forfeited":k.format==="rumble"&&CR.end?(CR.end.place===1?"You win the rumble":`You finish ${crPlaceTxt(day.kind,CR.end.place)}`):last.draw?"A draw":won?`You win the ${nx.label}`:`You lose the ${nx.label}`;
-  s=crHowTxt(last)+s;   // say how the bout was decided: a play-tester lost "on the judges" with no damage taken and no idea why
+  s=crHowTxt(last,res.Fs[res.Fs.length-1])+s;   // say how the bout was decided: a play-tester lost "on the judges" with no damage taken and no idea why
   return{t:t+(last.score?" "+last.score:""),s,cls:last.draw?"":won?"ok":"broke",pit:!!(more&&day.kit!=="none"&&Object.keys(day.field[0].left).some(x=>day.field[0].left[x]>0))};}
 
 /* ---- the workshop: repairs ---- */

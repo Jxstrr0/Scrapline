@@ -103,6 +103,8 @@ function rpHint(F){const me=F.bots[0],b=me.b,lines=SIM.stressReport(b),rule=(...
     h={why:`Your ${bend.side} wheels bent and the bot pulled ${bend.side}.`,text:hard?"That plate is as stiff as they come: keep that side turned away from their weapon.":"AR500 or titanium on that side gives least and keeps the axles straight, or keep that side turned away from their weapon."};}
   if(!h&&flat)h=ret(rule("runtime"),"Your battery went flat.");
   if(!h&&hot)h=ret(rule("heat"),"Your motors overheated.");
+  /* lost on the judges, and not on damage: say which of their columns did it, not which plate took the most (0.1.81.5) */
+  if(!h&&lost&&F.reason==="judges"){const j=rpJudged(F,me);if(j){h=j;if(L.some(e=>e.k==="release"))kind="pinned";}}
   if(!h){const f=Object.keys(faceJ).sort((x,y)=>faceJ[y]-faceJ[x])[0];
     if(f&&faceJ[f]>0){const a=b.armourMapJ[f],why=`Your ${RP_FACE[f]} took ${Math.round(faceJ[f])} J.`,pl=a&&a.id!=="none"?SIM.part("armour",a.id):null;
       const st=SIM.partStates(b,me.st),gone=st["armour_"+f]==="destroyed"||!pl;
@@ -110,6 +112,13 @@ function rpHint(F){const me=F.bots[0],b=me.b,lines=SIM.stressReport(b),rule=(...
   if(!h){kind=!lost?"gen":F.log.some(e=>e.k==="release"&&e.v===0)?"pinned":"held";const l=lines.find(x=>x.sev==="bad")||lines.find(x=>x.sev==="warn");h=l?{why:lost?"You lost, but nothing broke the fight open.":"It held up.",text:esc(l.text),rule:true,rid:l.id}:{why:"It held up.",text:"Nothing in the stress report to fix. Try a tougher opponent, or a different arena."};}
   h.kind=kind;h.sec=RP_FIX[h.rid]||RP_FIX[":"+kind]||null;h.test=RP_TEST[h.rid]||RP_TEST[":"+kind]||null;
   h.at=kind==="under"?{face:"front"}:kind==="face"&&hf?{face:hf}:kind==="weapon"?{part:"weapon"}:kind==="inv"?{face:"top"}:RP_HINTAT[h.rid]?{part:RP_HINTAT[h.rid]}:null;return h;}
+
+/* the judges' column that lost it, as a hint, or null when that was damage (then the plate that took the most is the hint) */
+const RP_JUDGED={control:"Control is time spent pinning them, under them or holding them. Keep off the walls, where they can pin you, and shove them into one.",
+  aggression:"Aggression is time spent closing on them and in contact. Drive at them, and don't back away for long."};
+function rpJudged(F,me){const sc=F.judge&&F.judge.scores,a=sc&&sc[me.team],b=sc&&sc[F.winner];if(!a||!b)return null;
+  const c=["damage","aggression","control"].sort((x,y)=>(b[y]-a[y])-(b[x]-a[x]))[0];
+  return RP_JUDGED[c]?{why:`You lost it on ${c}, ${a[c].toFixed(1)} to ${b[c].toFixed(1)}.`,text:RP_JUDGED[c]}:null;}
 
 /* ---- the repair bill ---- */
 function rpPrice(b,key){const cfg=b.cfg,M=SIM.classMult(b.cls),c=(slot,id)=>{const p=SIM.part(slot,id);return p?p.cost*M.cost:0;};
