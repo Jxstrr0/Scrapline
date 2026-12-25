@@ -517,8 +517,8 @@ const CR_SUBS=[["week","This week"],["season","Season"],["money","Sponsors"],["r
 /* the tab's title shows only when there is no strip of pages to stand in for it */
 function crHead(strip){const h=$("h-career");if(h)h.classList.toggle("vh",!!strip);}
 /* Close week, pinned at the bottom of the This week page like the Build tab's Fit bar. It is the main button unless an
-   event you could still enter is waiting (then Enter is), and it is not shown during an event day. */
-function crWeekBar(){const c=S.career;if(c.day)return"";const st=crStage(),e=crThisWeek(),open=!!(e&&!c.events[crKey(e)]&&!crCantEnter(e));
+   event you could still enter is waiting (then Enter is) or the next one's class has nothing fitted (then Fit is), and it is not shown during an event day. */
+function crWeekBar(){const c=S.career;if(c.day)return"";const st=crStage(),e=crThisWeek(),n=e||crCalendar().find(x=>x.week>c.week),open=!!(e&&!c.events[crKey(e)]&&!crCantEnter(e)||n&&!c.events[crKey(n)]&&crNoBot(n.cls));
   return`<div class="fitbar gobar"><span class="ft"><b>Week ${svNum(c.week)} of ${TIME.weeks}</b>${crR1(c.hours)} h left · ${fmt$(st.rent)} rent</span><button type="button" class="btn${open?"":" pri"}" data-cr="close">Close week</button></div>`;}
 document.addEventListener("click",e=>{const x=e.target.closest("#crBody [data-crsub]");if(!x)return;CR.sub=x.dataset.crsub;CR.restartAsk=false;crRender();$("panel").scrollTop=0;pageIn($("crBody"));});
 /* the Career tab while in the Sandbox: where the career stands, and the way back to it */
@@ -545,11 +545,17 @@ function crEventCard(){const c=S.career;
     ${CR.end.offer&&tmSp(CR.end.offer)?`<p class="ok">${esc(tmSp(CR.end.offer).name)} wants to sponsor you: see the Sponsors page.</p>`:""}
     <p class="hint">Damage comes home with the bot: see the workshop below. Close the week when you're done.</p>${crSkipHtml()}</div>`;
   if(c.day)return crDayCard(c.day);
-  const e=crThisWeek();if(!e){const n=crCalendar().find(x=>x.week>c.week);return`<div class="card"><h3>This week</h3><p>No event this week.${n?` Next: <b>${esc(n.name)}</b> in week ${n.week} (${n.week-c.week} week${n.week-c.week>1?"s":""}).`:""} Build, test, repair, then close the week.</p>${crSkipHtml()}</div>`;}
+  const e=crThisWeek();if(!e){const n=crCalendar().find(x=>x.week>c.week),none=n&&crNoBot(n.cls);return`<div class="card"><h3>This week</h3><p>No event this week.${n?` Next: <b>${esc(n.name)}</b> in week ${n.week} (${n.week-c.week} week${n.week-c.week>1?"s":""}).`:""}${none?"</p>"+crFitHtml(n.cls,"before then"):" Build, test, repair, then close the week.</p>"}${crSkipHtml()}</div>`;}
   const r=c.events[crKey(e)];if(r)return`<div class="card"><h3>${esc(e.name)}</h3><p>${r.forfeit?"Forfeited.":"Done: "+crPlaceTxt(e.kind,r.place)+"."}</p>${crSkipHtml()}</div>`;
   const why=crCantEnter(e,"none"),noCls=!!(crClassLock(e.cls)||!S.bots[e.cls]||!S.bots[e.cls].cfg);
   return`<div class="card"><h3>This week: ${esc(e.name)}</h3>${crEvLine(e)}${crRivalsAt(e)}
-    ${why?`<p class="worn">${esc(why)}</p>`:""}<div class="row"><button type="button" class="btn pri" data-cr="enter"${why&&!/^Need|takes/.test(why)?" disabled":""}>Enter…</button></div>${noCls?crSkipHtml():""}</div>`;}
+    ${crNoBot(e.cls)?crFitHtml(e.cls,"to enter")+crSkipHtml()+"</div>":`${why?`<p class="worn">${esc(why)}</p>`:""}<div class="row"><button type="button" class="btn pri" data-cr="enter"${why&&!/^Need|takes/.test(why)?" disabled":""}>Enter…</button></div>${noCls?crSkipHtml():""}</div>`}`;}
+/* a class you may race with nothing fitted in it: the page says so and has the way to fit one (0.1.81.4), the same two
+   buttons as the Fight tab. It used to be a grey line over a dead Enter button, after two weeks of only Close week */
+function crNoBot(cls){return!crClassLock(cls)&&!(S.bots[cls]&&S.bots[cls].cfg);}
+function crFitHtml(cls,when){const n=SIM.CLASSES[cls].name.toLowerCase();
+  return`<p class="worn"><b>You have no ${n} fitted yet.</b></p><p>The bot on the bench is only a draft until you fit it. Fit one ${when}.</p>
+    <div class="row"><button type="button" class="btn pri" data-cr="fit" data-cls="${cls}">Fit the draft</button><button type="button" class="btn" data-cr="build" data-cls="${cls}">Open Build</button></div>`;}
 function crEvLine(e){const k=EVENT_KINDS[e.kind],v=WORLD.venues[e.venue],t=crTravel(e);
   const fmt=k.format==="league"?"four-bot round robin, three fights":k.format==="bracket"?"eight-bot bracket, best-of-three final":k.format==="rumble"?"four-bot rumble":"you and a partner against two";
   return`<p>${esc(SIM.CLASSES[e.cls].name)} · ${esc(k.name.toLowerCase())} at ${esc(v.name)} · ${fmt}.</p>
@@ -661,6 +667,8 @@ function crClick(e){if(tmClick(e))return;const x=e.target.closest("[data-cr],[da
   if(a==="start"){if(S.career)return;openSheet("Start a career",`<p>You start with ${fmt$(TIME.startMoney)} in ${esc(WORLD.home)}, in an empty garage of your own. Your Sandbox bots stay in the Sandbox; designs come with you.</p><div class="row"><button type="button" class="btn pri" data-cr="start-ok">Start</button></div>`);}
   else if(a==="close")crClose(false);
   else if(a==="enter")crEnterOpen();
+  else if(a==="fit"||a==="build"){if(ST().buildCls!==x.dataset.cls){ST().buildCls=x.dataset.cls;B.sel=null;B.delKey=null;save();visBot();}
+    if(a==="fit"&&bEval().valid)bFitOpen();else showTab("build");}
   else if(a==="drive")crDrive();
   else if(a==="quick"){crQuick();crRender();}
   else if(a==="watch")crWatch();

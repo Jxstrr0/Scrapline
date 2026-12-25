@@ -126,29 +126,31 @@ const tutCfg=id=>Object.assign({},SIM.TEST_BUILDS.find(t=>t.id===id).cfg,{cls:"b
 const tutIsSpin=cfg=>!!cfg&&cfg.cls==="beetle"&&SIM.sameParts(SIM.normCfg(cfg),SIM.normCfg(tutCfg("vsp")));
 const TUT_OPP="feierabend";
 /* each step: the tab it lives on, the control it points at (sel), its words, and done() (it moves on by itself when that
-   turns true) or a Next button (n) */
+   turns true) or a Next button (n); back() steps back when what it needs is gone */
 const TUT_STEPS=[
   {tab:"fight",pre:tutFightPrep,sel:'[data-ft="go"]',t:"Your first fight",x:()=>`This borrowed beetleweight is a wedge: a steel box with a hardened front and a lot of push. ${SIM.OPPONENTS.find(o=>o.id===TUT_OPP).name} is a careful club bot. Tap Fight.`,done:()=>FT.rounds.length>0&&!FT.on},
   {tab:"fight",sel:"#rpCard",t:"Read the post-mortem",x:()=>"Every fight ends with this: what hit you and when, what broke, why, and one change to try. In a career, the repair bill under it is real money.",n:"Next"},
   {tab:"build",open:"designs",sel:'[data-load="t:vsp"]',t:"Give it some teeth",x:()=>"Time for a bot that hits back. Under Designs, the Starting points are proven builds. Load the Vertical spinner into your draft.",done:()=>tutIsSpin(draft())||tutIsSpin(bBot().cfg)},
-  {tab:"build",sel:'#fitBar [data-act="fit"]',t:"Fit it",x:()=>"A draft is only a plan until it's fitted. Tap Fit, then Fit again on the bill. In a career this is where you pay.",done:()=>tutIsSpin(bBot().cfg)},
+  {tab:"build",sel:'#fitBar [data-act="fit"]',t:"Fit it",x:()=>"A draft is only a plan until it's fitted. Tap Fit, then Fit again on the bill. In a career this is where you pay.",done:()=>tutIsSpin(bBot().cfg),back:()=>!tutIsSpin(draft())},
   {tab:"bench",sel:'[data-test="impact"] [data-run]',t:"Find its weak side",x:()=>"The bench hits each side of the bot with a test spinner and measures what gets through. Run the impact test.",done:()=>bnDone(bBot("beetle")).indexOf("impact")>=0},
   {tab:"bench",sel:'[data-test="impact"]',t:"Read it",x:()=>"Each side shows how much it soaked up before something behind it broke. The weakest side is where a good opponent aims, so keep it turned away from them.",n:"Next"},
-  {t:"That's the loop",x:()=>"Fight, read why, build better, prove it on the bench, fight again. The loaner goes back now and your workshop is as you left it. The Career tab starts the real thing; Settings has this tutorial again.",n:"Back to my workshop",last:true}];
+  {t:"That's the loop",x:()=>"Fight, read why, build better, prove it on the bench, fight again. The loaner goes back now and your workshop is as you left it. "+(tutCareer()?"Next is your career: fit a bot of your own and enter the first meet.":"The Career tab starts the real thing.")+" Settings has this tutorial again.",n:"Back to my workshop",last:true}];
 function tutFightPrep(){FT.sub="spar";FT.open=null;FT.opp=TUT_OPP;FT.mode="duel";FT.style="you";FT.arena="auto";FT.F=null;FT.rounds=[];FT.bout=null;}   // a spar from earlier steps doesn't count
 function tutStart(fight){if(TUT_ON||FT.on)return;closeSheet();if(typeof introOn==="function"&&introOn())introClose();   /* Run the tutorial from the start screen's Help */
   TUT.bak=snapshot();TUT.cls=ST().buildCls;TUT.ft={opp:FT.opp,mode:FT.mode,style:FT.style,arena:FT.arena,speed:FT.speed};TUT_ON=true;
   S.career=null;S.bots={};S.parked={};S.mode="sandbox";S.staff=[];S.sponsors=[];S.lastFight=null;ST().buildCls="beetle";
-  bBot("beetle").cfg=SIM.normCfg(tutCfg("wedge"));   // the loaner comes fitted
+  {const b=bBot("beetle");b.cfg=SIM.normCfg(tutCfg("wedge"));b.draft=clone(b.cfg);}   // the loaner comes fitted, and the draft is the same bot (a new draft is the vertical spinner, which skipped "Give it some teeth"; 0.1.81.4)
   B.open={designs:true};B.sel=null;B.delKey=null;FT.F=null;FT.rounds=[];FT.bout=null;if(typeof crReset==="function")crReset();
   hud();tmPaint();tutCoach();tutGo(0);if(fight)ftStart();
   TUT.timer=setInterval(tutTick,300);}
 /* end it: the snapshot comes back, with this phone's settings as they are now */
+/* the workshop waiting behind the tutorial is a career */
+const tutCareer=()=>!!(TUT.bak&&TUT.bak.mode==="career"&&TUT.bak.career);
 function tutStop(){if(!TUT_ON)return;clearInterval(TUT.timer);TUT.timer=0;const keep=ST();
   S=TUT.bak;S.settings=keep;ST().tutDone=true;if(TUT.cls)ST().buildCls=TUT.cls;TUT.bak=null;TUT_ON=false;TUT.i=-1;
   Object.assign(FT,TUT.ft||{});FT.F=null;FT.rounds=[];FT.bout=null;B.open={stress:true};B.sel=null;B.delKey=null;if(typeof crReset==="function")crReset();
   const el=$("coach");if(el)el.hidden=true;document.documentElement.classList.remove("tut");
-  if(sheetOn())closeSheet();save();applyAll();showTab("build");}
+  if(sheetOn())closeSheet();save();applyAll();showTab(crOn()?"career":"build");}   // in a career, This week says what is next (0.1.81.4)
 function tutCoach(){if($("coach"))return;const el=document.createElement("div");el.id="coach";el.hidden=true;
   el.innerHTML=`<div id="coachSpot"></div><div id="coachBox" role="dialog" aria-labelledby="coachT" aria-live="polite"><div class="step" id="coachStep"></div><h3 id="coachT"></h3><p id="coachX"></p>
     <div class="row"><button type="button" class="btn sm ghost" id="coachSkip">Leave the tutorial</button><button type="button" class="btn sm pri" id="coachNext">Next</button></div></div>`;
@@ -168,6 +170,7 @@ function tutGo(i){TUT.i=i;const st=TUT_STEPS[i];if(!st){tutStop();return;}
 function tutTarget(){const st=TUT_STEPS[TUT.i];if(!st||!st.sel)return null;const el=document.querySelector(st.sel);if(!el||!el.getClientRects().length)return null;return el;}
 function tutTick(){if(!TUT_ON)return;const st=TUT_STEPS[TUT.i];if(!st)return;
   if(st.done&&st.done()){tutGo(TUT.i+1);return;}
+  if(st.back&&st.back()){tutGo(TUT.i-1);return;}   // Undo took the parts off the draft again: there is no Fit button to point at
   tutPlace();}
 function tutPlace(){const st=TUT_STEPS[TUT.i],spot=$("coachSpot"),box=$("coachBox");if(!st||!spot)return;
   {const pr=$("panel").getBoundingClientRect();box.style.left=(pr.left+pr.width/2)+"px";box.style.width=Math.min(528,pr.width-24)+"px";}   // over the panel: on a phone on its side that's the right-hand column

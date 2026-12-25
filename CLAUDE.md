@@ -84,7 +84,7 @@ From PR 1, `tools/sim-test.js` does this. When physics or parts change, put the 
 - Real design decisions get asked, not guessed: stop and ask with a recommended default and two alternatives, then add the answer to the plan's section 1. Pitch fixes and ask these as question popups in the chat (Kelbo, 11 November), not as a list at the end of a message.
 - The site and the game use the name Kelbo only, never a real name. Studio name: Longlight Interactive. Credit line: "© year Kelbo / Longlight Interactive".
 
-## Current status (0.1.81.3)
+## Current status (0.1.81.4)
 
 The full log from PR 0 to 0.1.68.5 (what each version added, the tables and
 save fields it brought) is `docs/HISTORY.md`. Read the matching entry before
@@ -129,6 +129,7 @@ section.
 - Then 0.1.81.1 (December security round): a replay code is checked by kind before it plays (`rcOk`, `rcBotOk`, `src/app/daily.js`), so one can't ask the sim for billions of inputs, and a bent daily record starts again (`dlState`). A new field in a fight's log that the sim or a screen reads needs a line in `rcOk`.
 - Then 0.1.81.2 (AI playtest, 22 December 2026): a Weapon press during the intro, the first-fight tip or a pause is ignored (`ctlPress`, `src/app/controls.js`). It used to be kept for the bell, where it switched a spinner off or spent a flipper's shot.
 - Then 0.1.81.3 (AI playtest, 25 December 2026): a spinner's Weapon button says On or Off (`ctlButtons`, `src/app/controls.js`), and the note by the fight clock counts down to the pit ("Pit opens in 22 s"). Say how long after the bell something happens, never a clock time: the clock runs down.
+- Then 0.1.81.4 (AI playtest, 25 December 2026): Career › This week says when this week's or the next event's class has nothing fitted, with Fit the draft and Open Build in place of a dead Enter button (`crNoBot`, `crFitHtml`, `src/app/career.js`). The tutorial shows its "Give it some teeth" step again and, from a career, ends on that page.
 - Next: Kelbo's polish list (Kelbo picked it by popup, 12 November): Kelbo plays the live game and sends the list; build only what is on it. UI round two is done (`docs/SCRAPLINE-UI-PLAN.md`); Kelbo to run its section 9 phone test. Also (Kelbo, plan section 1): Kelbo to try the medal scores on a phone (`medals` in `DRILLS`), and to try the tooth counts (`DISC_PROFILES.teeth`).
   Merged branches delete themselves on GitHub.
 - What to test on a phone after any change: two spinners that meet throw each other apart with a big shower of sparks and both weapon bars drop, a bot with a bent wheel shows it leaning and says Pulls left or right, a battered plate is creased (Lite too), and a mended bot is straight again; a flipped bot turns over in the air and lands the way up it stays, a disc hit throws streaks one way, a torn-off plate is still on the floor at the bell (none with Effects Reduced), a replay opens low beside the bots and Ringside switches it, a knockout sweeps down to ringside (not with Motion Reduced) and the next fight starts from above; the loading bar finishes and the

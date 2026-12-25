@@ -7488,7 +7488,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.81.3";
+const VERSION="0.1.81.4";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
@@ -9139,7 +9139,7 @@ function bFitOpen(){const b=bBot(),r=bEval();if(!r.valid)return;const blk=crFitB
 function bFitDo(){const b=bBot(),bill=SIM.fitBill(b.cfg,b.draft),c=crOn()?S.career:null,h=crFitH(b,bill),blk=crFitBlock(b.draft);if(blk){toast(blk);return;}
   if(c){if((c.money||0)<bill.cost){toast(`Need ${fmt$(bill.cost-(c.money||0))} more`);return;}const sh=crFitShort(h);if(sh>0){toast(`That takes ${h} h in the workshop: ${sh} h more than you can find before next week ends`);return;}
     crPay(bill.cost,`Fitted: ${SIM.CLASSES[bCls()].name.toLowerCase()}, ${bill.lines.length} part${bill.lines.length===1?"":"s"}`);c.hours=crR1(c.hours-h);}
-  bClearDamage(b,bill);b.cfg=clone(b.draft);bNormed.add(b.cfg);save();hud();closeSheet();bRender();toast(c?`Fitted · ${fmt$(bill.cost)}`:"Fitted");buzz([10,30,10]);shopSfx("ratchet");if((curTab==="bench"||curTab==="fight")&&TAB_RENDER[curTab])TAB_RENDER[curTab]();}
+  bClearDamage(b,bill);b.cfg=clone(b.draft);bNormed.add(b.cfg);save();hud();closeSheet();bRender();toast(c?`Fitted · ${fmt$(bill.cost)}`:"Fitted");buzz([10,30,10]);shopSfx("ratchet");if((curTab==="bench"||curTab==="fight"||curTab==="career")&&TAB_RENDER[curTab])TAB_RENDER[curTab]();}
 
 /* new parts come undamaged, and parts taken off take their damage with them; everything else keeps its damage. Damage keys
    are part keys (sim/build.js parts: drive0, wheel1, battery, weapon, selfright ...) or armour_<face> for a plate. */
@@ -11797,8 +11797,8 @@ const CR_SUBS=[["week","This week"],["season","Season"],["money","Sponsors"],["r
 /* the tab's title shows only when there is no strip of pages to stand in for it */
 function crHead(strip){const h=$("h-career");if(h)h.classList.toggle("vh",!!strip);}
 /* Close week, pinned at the bottom of the This week page like the Build tab's Fit bar. It is the main button unless an
-   event you could still enter is waiting (then Enter is), and it is not shown during an event day. */
-function crWeekBar(){const c=S.career;if(c.day)return"";const st=crStage(),e=crThisWeek(),open=!!(e&&!c.events[crKey(e)]&&!crCantEnter(e));
+   event you could still enter is waiting (then Enter is) or the next one's class has nothing fitted (then Fit is), and it is not shown during an event day. */
+function crWeekBar(){const c=S.career;if(c.day)return"";const st=crStage(),e=crThisWeek(),n=e||crCalendar().find(x=>x.week>c.week),open=!!(e&&!c.events[crKey(e)]&&!crCantEnter(e)||n&&!c.events[crKey(n)]&&crNoBot(n.cls));
   return`<div class="fitbar gobar"><span class="ft"><b>Week ${svNum(c.week)} of ${TIME.weeks}</b>${crR1(c.hours)} h left · ${fmt$(st.rent)} rent</span><button type="button" class="btn${open?"":" pri"}" data-cr="close">Close week</button></div>`;}
 document.addEventListener("click",e=>{const x=e.target.closest("#crBody [data-crsub]");if(!x)return;CR.sub=x.dataset.crsub;CR.restartAsk=false;crRender();$("panel").scrollTop=0;pageIn($("crBody"));});
 /* the Career tab while in the Sandbox: where the career stands, and the way back to it */
@@ -11825,11 +11825,17 @@ function crEventCard(){const c=S.career;
     ${CR.end.offer&&tmSp(CR.end.offer)?`<p class="ok">${esc(tmSp(CR.end.offer).name)} wants to sponsor you: see the Sponsors page.</p>`:""}
     <p class="hint">Damage comes home with the bot: see the workshop below. Close the week when you're done.</p>${crSkipHtml()}</div>`;
   if(c.day)return crDayCard(c.day);
-  const e=crThisWeek();if(!e){const n=crCalendar().find(x=>x.week>c.week);return`<div class="card"><h3>This week</h3><p>No event this week.${n?` Next: <b>${esc(n.name)}</b> in week ${n.week} (${n.week-c.week} week${n.week-c.week>1?"s":""}).`:""} Build, test, repair, then close the week.</p>${crSkipHtml()}</div>`;}
+  const e=crThisWeek();if(!e){const n=crCalendar().find(x=>x.week>c.week),none=n&&crNoBot(n.cls);return`<div class="card"><h3>This week</h3><p>No event this week.${n?` Next: <b>${esc(n.name)}</b> in week ${n.week} (${n.week-c.week} week${n.week-c.week>1?"s":""}).`:""}${none?"</p>"+crFitHtml(n.cls,"before then"):" Build, test, repair, then close the week.</p>"}${crSkipHtml()}</div>`;}
   const r=c.events[crKey(e)];if(r)return`<div class="card"><h3>${esc(e.name)}</h3><p>${r.forfeit?"Forfeited.":"Done: "+crPlaceTxt(e.kind,r.place)+"."}</p>${crSkipHtml()}</div>`;
   const why=crCantEnter(e,"none"),noCls=!!(crClassLock(e.cls)||!S.bots[e.cls]||!S.bots[e.cls].cfg);
   return`<div class="card"><h3>This week: ${esc(e.name)}</h3>${crEvLine(e)}${crRivalsAt(e)}
-    ${why?`<p class="worn">${esc(why)}</p>`:""}<div class="row"><button type="button" class="btn pri" data-cr="enter"${why&&!/^Need|takes/.test(why)?" disabled":""}>Enter…</button></div>${noCls?crSkipHtml():""}</div>`;}
+    ${crNoBot(e.cls)?crFitHtml(e.cls,"to enter")+crSkipHtml()+"</div>":`${why?`<p class="worn">${esc(why)}</p>`:""}<div class="row"><button type="button" class="btn pri" data-cr="enter"${why&&!/^Need|takes/.test(why)?" disabled":""}>Enter…</button></div>${noCls?crSkipHtml():""}</div>`}`;}
+/* a class you may race with nothing fitted in it: the page says so and has the way to fit one (0.1.81.4), the same two
+   buttons as the Fight tab. It used to be a grey line over a dead Enter button, after two weeks of only Close week */
+function crNoBot(cls){return!crClassLock(cls)&&!(S.bots[cls]&&S.bots[cls].cfg);}
+function crFitHtml(cls,when){const n=SIM.CLASSES[cls].name.toLowerCase();
+  return`<p class="worn"><b>You have no ${n} fitted yet.</b></p><p>The bot on the bench is only a draft until you fit it. Fit one ${when}.</p>
+    <div class="row"><button type="button" class="btn pri" data-cr="fit" data-cls="${cls}">Fit the draft</button><button type="button" class="btn" data-cr="build" data-cls="${cls}">Open Build</button></div>`;}
 function crEvLine(e){const k=EVENT_KINDS[e.kind],v=WORLD.venues[e.venue],t=crTravel(e);
   const fmt=k.format==="league"?"four-bot round robin, three fights":k.format==="bracket"?"eight-bot bracket, best-of-three final":k.format==="rumble"?"four-bot rumble":"you and a partner against two";
   return`<p>${esc(SIM.CLASSES[e.cls].name)} · ${esc(k.name.toLowerCase())} at ${esc(v.name)} · ${fmt}.</p>
@@ -11941,6 +11947,8 @@ function crClick(e){if(tmClick(e))return;const x=e.target.closest("[data-cr],[da
   if(a==="start"){if(S.career)return;openSheet("Start a career",`<p>You start with ${fmt$(TIME.startMoney)} in ${esc(WORLD.home)}, in an empty garage of your own. Your Sandbox bots stay in the Sandbox; designs come with you.</p><div class="row"><button type="button" class="btn pri" data-cr="start-ok">Start</button></div>`);}
   else if(a==="close")crClose(false);
   else if(a==="enter")crEnterOpen();
+  else if(a==="fit"||a==="build"){if(ST().buildCls!==x.dataset.cls){ST().buildCls=x.dataset.cls;B.sel=null;B.delKey=null;save();visBot();}
+    if(a==="fit"&&bEval().valid)bFitOpen();else showTab("build");}
   else if(a==="drive")crDrive();
   else if(a==="quick"){crQuick();crRender();}
   else if(a==="watch")crWatch();
@@ -12690,29 +12698,31 @@ const tutCfg=id=>Object.assign({},SIM.TEST_BUILDS.find(t=>t.id===id).cfg,{cls:"b
 const tutIsSpin=cfg=>!!cfg&&cfg.cls==="beetle"&&SIM.sameParts(SIM.normCfg(cfg),SIM.normCfg(tutCfg("vsp")));
 const TUT_OPP="feierabend";
 /* each step: the tab it lives on, the control it points at (sel), its words, and done() (it moves on by itself when that
-   turns true) or a Next button (n) */
+   turns true) or a Next button (n); back() steps back when what it needs is gone */
 const TUT_STEPS=[
   {tab:"fight",pre:tutFightPrep,sel:'[data-ft="go"]',t:"Your first fight",x:()=>`This borrowed beetleweight is a wedge: a steel box with a hardened front and a lot of push. ${SIM.OPPONENTS.find(o=>o.id===TUT_OPP).name} is a careful club bot. Tap Fight.`,done:()=>FT.rounds.length>0&&!FT.on},
   {tab:"fight",sel:"#rpCard",t:"Read the post-mortem",x:()=>"Every fight ends with this: what hit you and when, what broke, why, and one change to try. In a career, the repair bill under it is real money.",n:"Next"},
   {tab:"build",open:"designs",sel:'[data-load="t:vsp"]',t:"Give it some teeth",x:()=>"Time for a bot that hits back. Under Designs, the Starting points are proven builds. Load the Vertical spinner into your draft.",done:()=>tutIsSpin(draft())||tutIsSpin(bBot().cfg)},
-  {tab:"build",sel:'#fitBar [data-act="fit"]',t:"Fit it",x:()=>"A draft is only a plan until it's fitted. Tap Fit, then Fit again on the bill. In a career this is where you pay.",done:()=>tutIsSpin(bBot().cfg)},
+  {tab:"build",sel:'#fitBar [data-act="fit"]',t:"Fit it",x:()=>"A draft is only a plan until it's fitted. Tap Fit, then Fit again on the bill. In a career this is where you pay.",done:()=>tutIsSpin(bBot().cfg),back:()=>!tutIsSpin(draft())},
   {tab:"bench",sel:'[data-test="impact"] [data-run]',t:"Find its weak side",x:()=>"The bench hits each side of the bot with a test spinner and measures what gets through. Run the impact test.",done:()=>bnDone(bBot("beetle")).indexOf("impact")>=0},
   {tab:"bench",sel:'[data-test="impact"]',t:"Read it",x:()=>"Each side shows how much it soaked up before something behind it broke. The weakest side is where a good opponent aims, so keep it turned away from them.",n:"Next"},
-  {t:"That's the loop",x:()=>"Fight, read why, build better, prove it on the bench, fight again. The loaner goes back now and your workshop is as you left it. The Career tab starts the real thing; Settings has this tutorial again.",n:"Back to my workshop",last:true}];
+  {t:"That's the loop",x:()=>"Fight, read why, build better, prove it on the bench, fight again. The loaner goes back now and your workshop is as you left it. "+(tutCareer()?"Next is your career: fit a bot of your own and enter the first meet.":"The Career tab starts the real thing.")+" Settings has this tutorial again.",n:"Back to my workshop",last:true}];
 function tutFightPrep(){FT.sub="spar";FT.open=null;FT.opp=TUT_OPP;FT.mode="duel";FT.style="you";FT.arena="auto";FT.F=null;FT.rounds=[];FT.bout=null;}   // a spar from earlier steps doesn't count
 function tutStart(fight){if(TUT_ON||FT.on)return;closeSheet();if(typeof introOn==="function"&&introOn())introClose();   /* Run the tutorial from the start screen's Help */
   TUT.bak=snapshot();TUT.cls=ST().buildCls;TUT.ft={opp:FT.opp,mode:FT.mode,style:FT.style,arena:FT.arena,speed:FT.speed};TUT_ON=true;
   S.career=null;S.bots={};S.parked={};S.mode="sandbox";S.staff=[];S.sponsors=[];S.lastFight=null;ST().buildCls="beetle";
-  bBot("beetle").cfg=SIM.normCfg(tutCfg("wedge"));   // the loaner comes fitted
+  {const b=bBot("beetle");b.cfg=SIM.normCfg(tutCfg("wedge"));b.draft=clone(b.cfg);}   // the loaner comes fitted, and the draft is the same bot (a new draft is the vertical spinner, which skipped "Give it some teeth"; 0.1.81.4)
   B.open={designs:true};B.sel=null;B.delKey=null;FT.F=null;FT.rounds=[];FT.bout=null;if(typeof crReset==="function")crReset();
   hud();tmPaint();tutCoach();tutGo(0);if(fight)ftStart();
   TUT.timer=setInterval(tutTick,300);}
 /* end it: the snapshot comes back, with this phone's settings as they are now */
+/* the workshop waiting behind the tutorial is a career */
+const tutCareer=()=>!!(TUT.bak&&TUT.bak.mode==="career"&&TUT.bak.career);
 function tutStop(){if(!TUT_ON)return;clearInterval(TUT.timer);TUT.timer=0;const keep=ST();
   S=TUT.bak;S.settings=keep;ST().tutDone=true;if(TUT.cls)ST().buildCls=TUT.cls;TUT.bak=null;TUT_ON=false;TUT.i=-1;
   Object.assign(FT,TUT.ft||{});FT.F=null;FT.rounds=[];FT.bout=null;B.open={stress:true};B.sel=null;B.delKey=null;if(typeof crReset==="function")crReset();
   const el=$("coach");if(el)el.hidden=true;document.documentElement.classList.remove("tut");
-  if(sheetOn())closeSheet();save();applyAll();showTab("build");}
+  if(sheetOn())closeSheet();save();applyAll();showTab(crOn()?"career":"build");}   // in a career, This week says what is next (0.1.81.4)
 function tutCoach(){if($("coach"))return;const el=document.createElement("div");el.id="coach";el.hidden=true;
   el.innerHTML=`<div id="coachSpot"></div><div id="coachBox" role="dialog" aria-labelledby="coachT" aria-live="polite"><div class="step" id="coachStep"></div><h3 id="coachT"></h3><p id="coachX"></p>
     <div class="row"><button type="button" class="btn sm ghost" id="coachSkip">Leave the tutorial</button><button type="button" class="btn sm pri" id="coachNext">Next</button></div></div>`;
@@ -12732,6 +12742,7 @@ function tutGo(i){TUT.i=i;const st=TUT_STEPS[i];if(!st){tutStop();return;}
 function tutTarget(){const st=TUT_STEPS[TUT.i];if(!st||!st.sel)return null;const el=document.querySelector(st.sel);if(!el||!el.getClientRects().length)return null;return el;}
 function tutTick(){if(!TUT_ON)return;const st=TUT_STEPS[TUT.i];if(!st)return;
   if(st.done&&st.done()){tutGo(TUT.i+1);return;}
+  if(st.back&&st.back()){tutGo(TUT.i-1);return;}   // Undo took the parts off the draft again: there is no Fit button to point at
   tutPlace();}
 function tutPlace(){const st=TUT_STEPS[TUT.i],spot=$("coachSpot"),box=$("coachBox");if(!st||!spot)return;
   {const pr=$("panel").getBoundingClientRect();box.style.left=(pr.left+pr.width/2)+"px";box.style.width=Math.min(528,pr.width-24)+"px";}   // over the panel: on a phone on its side that's the right-hand column
