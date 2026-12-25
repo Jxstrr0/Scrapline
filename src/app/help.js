@@ -1,7 +1,8 @@
 /* ===================== app/help.js: the tutorial, the bot card, trophy cards =====================
    The tutorial (Kelbo, PR 9: coached, on a loaner). PEW's First Fire pattern: a spotlight on the real control and a card
    that waits for you to use it. Since 0.1.79 the fight comes first: Fight now on the offer goes straight into the arena in
-   the loaner wedge, coached a line at a time (flCoach, app/feel.js); then the post-mortem, a spinner to load and fit, and the bench.
+   the loaner wedge, coached a line at a time (flCoach, app/feel.js); then the post-mortem, a spinner to load and fit, the bench,
+   and a second fight in that spinner, which can be skipped (Kelbo, 0.1.82.0).
    It runs on a borrowed beetle: tutStart() snapshots the whole game, clears the career, bots, staff and sponsors, and
    sets TUT_ON so save() writes nothing (state.js); tutStop() puts the snapshot back, keeping this phone's settings.
    Closing the page mid-tutorial loses nothing: storage never saw the loaner. Offered once after the intro; Settings
@@ -126,7 +127,8 @@ const tutCfg=id=>Object.assign({},SIM.TEST_BUILDS.find(t=>t.id===id).cfg,{cls:"b
 const tutIsSpin=cfg=>!!cfg&&cfg.cls==="beetle"&&SIM.sameParts(SIM.normCfg(cfg),SIM.normCfg(tutCfg("vsp")));
 const TUT_OPP="feierabend";
 /* each step: the tab it lives on, the control it points at (sel), its words, and done() (it moves on by itself when that
-   turns true) or a Next button (n); back() steps back when what it needs is gone */
+   turns true) or a Next button (n; go() is what it does instead of moving on, skip names the other button, which then goes to
+   the next step instead of leaving); back() steps back when what it needs is gone */
 const TUT_STEPS=[
   {tab:"fight",pre:tutFightPrep,sel:'[data-ft="go"]',t:"Your first fight",x:()=>`This borrowed beetleweight is a wedge: a steel box with a hardened front and a lot of push. ${SIM.OPPONENTS.find(o=>o.id===TUT_OPP).name} is a careful club bot. Tap Fight.`,done:()=>FT.rounds.length>0&&!FT.on},
   {tab:"fight",sel:"#rpCard",t:"Read the post-mortem",x:()=>"Every fight ends with this: what hit you and when, what broke, why, and one change to try. In a career, the repair bill under it is real money.",n:"Next"},
@@ -134,6 +136,8 @@ const TUT_STEPS=[
   {tab:"build",sel:'#fitBar [data-act="fit"]',t:"Fit it",x:()=>"A draft is only a plan until it's fitted. Tap Fit, then Fit again on the bill. In a career this is where you pay.",done:()=>tutIsSpin(bBot().cfg),back:()=>!tutIsSpin(draft())},
   {tab:"bench",sel:'[data-test="impact"] [data-run]',t:"Find its weak side",x:()=>"The bench hits each side of the bot with a test spinner and measures what gets through. Run the impact test.",done:()=>bnDone(bBot("beetle")).indexOf("impact")>=0},
   {tab:"bench",sel:'[data-test="impact"]',t:"Read it",x:()=>"Each side shows how much it soaked up before something behind it broke. The weakest side is where a good opponent aims, so keep it turned away from them.",n:"Next"},
+  {tab:"fight",pre:tutFightPrep,t:"Fight them again",x:()=>`Same opponent, but now you hit back. Your weapon starts on, and the Weapon button switches it off and on. Get your front to ${SIM.OPPONENTS.find(o=>o.id===TUT_OPP).name} and keep your rear away.`,
+    done:()=>FT.rounds.length>0&&!FT.on,n:"Fight",go:()=>ftStart(),skip:"Skip this fight"},
   {t:"That's the loop",x:()=>"Fight, read why, build better, prove it on the bench, fight again. The loaner goes back now and your workshop is as you left it. "+(tutCareer()?"Next is your career: fit a bot of your own and enter the first meet.":"The Career tab starts the real thing.")+" Settings has this tutorial again.",n:"Back to my workshop",last:true}];
 function tutFightPrep(){FT.sub="spar";FT.open=null;FT.opp=TUT_OPP;FT.mode="duel";FT.style="you";FT.arena="auto";FT.F=null;FT.rounds=[];FT.bout=null;}   // a spar from earlier steps doesn't count
 function tutStart(fight){if(TUT_ON||FT.on)return;closeSheet();if(typeof introOn==="function"&&introOn())introClose();   /* Run the tutorial from the start screen's Help */
@@ -155,8 +159,8 @@ function tutCoach(){if($("coach"))return;const el=document.createElement("div");
   el.innerHTML=`<div id="coachSpot"></div><div id="coachBox" role="dialog" aria-labelledby="coachT" aria-live="polite"><div class="step" id="coachStep"></div><h3 id="coachT"></h3><p id="coachX"></p>
     <div class="row"><button type="button" class="btn sm ghost" id="coachSkip">Leave the tutorial</button><button type="button" class="btn sm pri" id="coachNext">Next</button></div></div>`;
   $("app").appendChild(el);
-  $("coachNext").addEventListener("click",()=>{const st=TUT_STEPS[TUT.i];if(!st)return;if(st.last)tutStop();else tutGo(TUT.i+1);});
-  $("coachSkip").addEventListener("click",()=>{tutStop();toast("Tutorial closed. Your workshop is back.");});
+  $("coachNext").addEventListener("click",()=>{const st=TUT_STEPS[TUT.i];if(!st)return;if(st.go)st.go();else if(st.last)tutStop();else tutGo(TUT.i+1);});
+  $("coachSkip").addEventListener("click",()=>{const st=TUT_STEPS[TUT.i];if(st&&st.skip){tutGo(TUT.i+1);return;}tutStop();toast("Tutorial closed. Your workshop is back.");});
   $("panel").addEventListener("scroll",()=>{if(TUT_ON)tutPlace();},{passive:true});
   window.addEventListener("resize",()=>{if(TUT_ON)tutPlace();});}
 function tutGo(i){TUT.i=i;const st=TUT_STEPS[i];if(!st){tutStop();return;}
@@ -164,7 +168,7 @@ function tutGo(i){TUT.i=i;const st=TUT_STEPS[i];if(!st){tutStop();return;}
   if(st.tab&&curTab!==st.tab)showTab(st.tab);else if(st.tab&&TAB_RENDER[st.tab])TAB_RENDER[st.tab]();
   document.documentElement.classList.add("tut");$("coach").hidden=false;
   $("coachStep").textContent=`Tutorial · ${Math.min(i+1,TUT_STEPS.length)} of ${TUT_STEPS.length}`;$("coachT").textContent=st.t;$("coachX").textContent=st.x();
-  const nx=$("coachNext");nx.hidden=!st.n;nx.textContent=st.n||"";$("coachSkip").hidden=!!st.last;
+  const nx=$("coachNext");nx.hidden=!st.n;nx.textContent=st.n||"";$("coachSkip").hidden=!!st.last;$("coachSkip").textContent=st.skip||"Leave the tutorial";
   TUT.scrolled=-1;tutPlace();}
 /* the control the step points at, when it's on screen */
 function tutTarget(){const st=TUT_STEPS[TUT.i];if(!st||!st.sel)return null;const el=document.querySelector(st.sel);if(!el||!el.getClientRects().length)return null;return el;}

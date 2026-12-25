@@ -8,7 +8,7 @@
      the last ten  the round clock turns red and ticks
      torn off      a weapon, wheel or plate destroyed gets a line ("Their weapon is out") and, in a live fight, the
                    picture stops dead for FEEL.stopMs
-     coaching      the tutorial's first fight: one line at a time that waits for you to do it (FL_COACH)
+     coaching      the tutorial's two fights: one line at a time that waits for you to do it (FL_COACH, FL_COACH2)
    Motion reduced: no stop, no shake, and the stamp and the count fade in instead of landing. */
 const FEEL={beat:{ko:1500,pit:1500,judges:800,draw:800},countS:5,lastS:10,stopMs:90,callMs:1500,callGap:900,coachS:2};
 const FL={stopT:0,callT:0,cnt:"",tick:0,coach:-1,coachT:-9,t:0};
@@ -59,10 +59,16 @@ const FL_COACH=[
   {x:()=>"Get your front edge under them and keep pushing.",done:F=>F.log.some(e=>e.k==="under"&&e.a===0)},
   {x:()=>"You're under them: no grip. Now shove them into a wall.",done:(F,me,o)=>{const h=F.arena.half-Math.max(o.rad||0,me.rad||0)*1.4;return Math.max(Math.abs(o.x),Math.abs(o.y))>h&&Math.hypot(me.x-o.x,me.y-o.y)<(me.rad+o.rad)*1.3;}},
   {x:F=>F.arena.pit&&SIM.pitOpen(F)?"The pit is open. Push them in to win, and stay out of it yourself.":"That's how a wedge wins. Keep your front on them until the bell."}];
-function flCoach(F,run){const el=$("fov"),me=F.bots[0],o=F.bots.find(b=>b.team!==me.team&&!b.mini);if(!el||!o)return;
+/* the second one, in the spinner you fitted (0.1.82.0) */
+const flSpin=me=>me.b.weapon.omega>0?me.wp.om/me.b.weapon.omega:0;
+const FL_COACH2=[
+  {x:()=>"Your weapon is at the front. Drive it into them.",done:F=>F.log.some(e=>(e.k==="hit"||e.k==="clash")&&e.a===0)},
+  {x:()=>"That's a hit. It slows your weapon, so let it get back up to speed.",done:(F,me)=>flSpin(me)>0.9},
+  {x:F=>F.arena.pit&&SIM.pitOpen(F)?"The pit is open. Knock them in to win, and stay out of it yourself.":"Up to speed. Hit them again, and keep your rear turned away."}];
+function flCoach(F,run){const el=$("fov"),me=F.bots[0],o=F.bots.find(b=>b.team!==me.team&&!b.mini);if(!el||!o)return;const L=me.b.weapon.type==="spinner"?FL_COACH2:FL_COACH;
   if(FL.coach<0){FL.coach=0;FL.coachT=F.t;FL.x0=me.x;FL.y0=me.y;}
-  if(run&&F.t-FL.coachT>=FEEL.coachS)for(let i=FL_COACH.length-2;i>=FL.coach;i--)if(FL_COACH[i].done(F,me,o)){FL.coach=i+1;FL.coachT=F.t;ftTips().drive=true;break;}   // you've driven it: the Before you drive card has nothing to add
-  let d=el.querySelector(".fcoach");const tx=run?FL_COACH[FL.coach].x(F):"";
+  if(run&&F.t-FL.coachT>=FEEL.coachS)for(let i=L.length-2;i>=FL.coach;i--)if((L===FL_COACH||i===FL.coach)&&L[i].done(F,me,o)){FL.coach=i+1;FL.coachT=F.t;ftTips().drive=true;break;}   // you've driven it: the Before you drive card has nothing to add
+  let d=el.querySelector(".fcoach");const tx=!run?"":L===FL_COACH2&&!CTL.wToggle?"Your weapon is off. Tap Weapon to switch it back on.":L[FL.coach].x(F);
   if(!tx){if(d)d.remove();return;}
   if(!d){d=document.createElement("p");d.className="fcoach";d.setAttribute("role","status");el.appendChild(d);}
   if(d.textContent!==tx){d.textContent=tx;d.classList.remove("new");void d.offsetWidth;d.classList.add("new");}}

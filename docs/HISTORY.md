@@ -517,3 +517,12 @@ For players: push the stick away from a wall and the bot backs off it and turns,
 - Point to go turns the bot on the spot and drives once it roughly faces the push. Against a wall or in a corner there is no room to turn, so it sat still however hard you pushed: about 50 seconds of a 90-second career fight in the playtest. `ctlFree` (`src/app/controls.js`, `CTL_FREE`): when the push asks for a turn, the bot is against a wall or another bot, and it has hardly moved for a quarter of a second, it drives straight for a moment, forward or back, whichever is clear, then turns again. Never into an open pit.
 - Measured in node with the starting builds put against a wall or in a corner and the stick held away from it, how many hadn't got clear in 4 seconds: beetle 282 of 689 before, 8 after; ant 188 to 71, hobby 338 to 53, feather 339 to 87, heavy 403 to 182. A bot held by a wedge or a crusher is still held.
 - Your own stick only (Point to go; keys and gamepads too). From the seat, tap to drive, the AI and the sim are untouched, so replays and codes play as before.
+
+## 0.1.82.0: the tutorial ends on a second fight, in the spinner you built (Kelbo, 25 December 2026)
+
+For players: the tutorial now lets you fight with the spinner you fitted, against the same opponent. You can skip it.
+
+- Kelbo's pick from the playtest of 25 December: the tutorial's only fight was in a wedge with no weapon, so the first fight with one came two weeks into the career.
+- `TUT_STEPS` (`src/app/help.js`): step 7 of 8, Fight them again. Its card has **Fight** and **Skip this fight** (`go`, `skip` on a step); the results lead to the last card.
+- `FL_COACH2` (`src/app/feel.js`): three lines for the spinner, drive the weapon into them, let it get back up to speed, hit again or use the pit. If the weapon is switched off the line says how to switch it back on. The wedge fight's lines are unchanged.
+- Nothing is saved from it, as with the rest of the tutorial. No new voice lines, and the play count is the one the tutorial already sends.
