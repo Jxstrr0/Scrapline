@@ -501,3 +501,11 @@ For players: with nothing fitted for the next event, the Career page says so and
 - `bFitDo` (`src/app/build.js`) redraws the Career tab too, so after fitting from there the Enter button is ready.
 - The tutorial, started from a career, ends on Career › This week instead of Build, and its last card says what is next (`tutCareer`, `tutStop`, `src/app/help.js`).
 - "Give it some teeth" (step 3 of 7) shows again: the loaner's draft was the default vertical spinner, so the step counted as done and Next went from 2 to 4 with a bot nobody had picked. The draft now starts as the fitted wedge. Undo on "Fit it" goes back a step instead of leaving it with nothing to tap (`back`).
+
+## 0.1.81.5: a lost decision gives the right score and the right reason (AI playtest, 25 December 2026)
+
+For players: after Watch it, the card shows this fight's judges' score, and a fight lost on the judges says which part of the judging lost it.
+
+- `crHowTxt` (`src/app/career.js`) read `FT.F` for the judges' totals. For Watch it the banner is written before the fight is shown, so that was still the fight before: the card said 40.2 to 59.8 over a table that said 42.5 to 57.5. `crBanner` now hands it the bout's own last fight.
+- `rpHint` (`src/app/report.js`): a fight lost on the judges by control or aggression says so ("You lost it on control, 2.8 to 22.2.") and what that column counts (`rpJudged`, `RP_JUDGED`). It used to pick the plate that took the most, "a thicker plate there", in a fight where you had done more damage than they had. A wedge under you, a bent disc, a flat battery and the rest still come first, and a loss on damage still names the plate.
+- The commentator's line follows the hint's kind: `pinned` when the pin rule had to free you, else `gen`. No new voice lines.
