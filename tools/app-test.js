@@ -189,6 +189,14 @@ check("from season 2 Build shows the disc as the season's energy cap lets it tur
   assert(Math.abs(r("F.bots[0].b.weapon.rpm") - w.rpm) < 1e-6, "Build and the fight disagree");
 });
 
+check("a test-dummy replay makes a code that can be watched, capped or not (1.20)", () => {
+  const r = career(); r("var C=clone(S.bots.beetle.cfg);C.weapon='vsp';C.tune=Object.assign({},C.tune,{volt:2});");
+  for (const season of [0, 2]) {   // 0: before the cap, 2: capped
+    r(`S.career.season=${season};var F=SIM.newFight(SIM.benchDummySpec(bnBuild(C).b,SIM.BENCH_DUMMIES[0]));for(let i=0;i<60;i++)SIM.stepFight(F);var L=SIM.fightResult(F).log;`);
+    assert.strictEqual(r("rcRead(rcCode(L)).rules.capJ"), season ? 150 : undefined, "season " + season);
+  }
+});
+
 check("an off-centre bot gets no pulls warning or drift reading, since no fight drifts (1.21)", () => {
   const r = career(); r("var OC=SIM.evalBuild(clone(S.bots.beetle.cfg));OC.com={x:OC.widthM*0.2,y:OC.com.y};");
   assert(!/pull/i.test(r("JSON.stringify(SIM.stressReport(OC))"))); assert.strictEqual(r("SIM.runBench(OC,'drive').driftMm"), undefined);
