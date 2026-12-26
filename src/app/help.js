@@ -187,7 +187,8 @@ function tutPlace(){const st=TUT_STEPS[TUT.i],spot=$("coachSpot"),box=$("coachBo
   const H=window.innerHeight;let r=el?el.getBoundingClientRect():null;
   if(r&&$("panel").contains(el)){const pr=$("panel").getBoundingClientRect(),t=Math.max(r.top,pr.top),b=Math.min(r.bottom,pr.bottom,$("tabs").getBoundingClientRect().top-4);r=b-t>12?{left:r.left,right:r.right,top:t,bottom:b}:null;}
   if(r){spot.style.display="";spot.style.left=(r.left-6)+"px";spot.style.top=(r.top-6)+"px";spot.style.width=(r.right-r.left+12)+"px";spot.style.height=(r.bottom-r.top+12)+"px";
-    const bh=box.offsetHeight||160;if(r.bottom+16+bh<H-8){box.style.top=(r.bottom+16)+"px";box.style.bottom="auto";}else{box.style.top="auto";box.style.bottom=Math.max(8,H-r.top+16)+"px";}}
+    const bh=box.offsetHeight||160,up=H-r.top+16;if(r.bottom+16+bh<H-8){box.style.top=(r.bottom+16)+"px";box.style.bottom="auto";}
+    else{box.style.top="auto";box.style.bottom=Math.max(8,up+bh<=H-8?up:Math.min(up,H-$("panel").getBoundingClientRect().bottom+8,H-bh-8))+"px";}}   // no room above it either (a phone on its side): the foot of the panel, all of it on the screen (0.1.82.2)
   else{spot.style.display="none";box.style.top="auto";box.style.bottom="calc(var(--tabh) + 16px + env(safe-area-inset-bottom,0px))";}}
 /* after the intro, once: the offer */
 function tutOffer(){if(ST().tutDone||TUT_ON)return;
