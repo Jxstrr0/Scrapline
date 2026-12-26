@@ -44,7 +44,9 @@ self.addEventListener("install", e => {
     if (await brokenLibs()) self.skipWaiting();
     const c = await caches.open(CACHE);
     await Promise.all(PRECACHE.map(async f => {
-      const r = await fetch(new Request(f, { cache: "reload" }));
+      /* "no-cache" asks the server before using the browser's copy, so a stale page is never saved, but an unchanged one costs no
+         second download. The page is asked for at "./", the address it was opened on: index.html is a second one to a browser */
+      const r = await fetch(new Request(f === "index.html" ? "./" : f, { cache: "no-cache" }));
       if (!r.ok) throw new Error(f + " " + r.status);
       await c.put(f, r);
     }));
