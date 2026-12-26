@@ -200,6 +200,12 @@ check("Controls and Hand changed from a paused fight apply on Resume (1.22)", ()
   assert.strictEqual(r("CTL.scheme+CTL.left+CTL.wToggle"), "tacticaltruefalse");
 });
 
+check("the end of the twentieth season is saved and counted right (1.23)", () => {
+  const r = career(); r("var c=S.career;c.season=19;c.year+=19;c.week=TIME.weeks;c.money=9999;for(let i=0;i<50;i++)c.events[(2026+i%10)+':x'+i]={place:i<30?1:2};crRender=()=>{};save();var endY=c.year;crClose(true);");
+  assert.strictEqual(JSON.parse(r.ls["scr-save"]).career.over, true); assert.strictEqual(r.json("S.hall")[0].y1, r("endY"));
+  assert(/^20 seasons · 50 events · 30 won/.test(r("crSummary()")), r("crSummary()"));
+});
+
 /* ---- run them ---- */
 (async () => {
   let bad = 0;
