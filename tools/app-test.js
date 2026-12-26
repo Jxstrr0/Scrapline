@@ -76,6 +76,34 @@ check("when the browser won't save, the game says so until a save works (1.11)",
   o.full = false; r("save()"); assert.strictEqual(r("savSt"), ""); assert(/Saved as you play/.test(r("mPhoneNote()")));
 });
 
+/* ---- cloud backup (app/cloud.js): the Worker is a variable here ---- */
+const worker = () => { const w = { copy: null, puts: 0 }; w.fetch = async (u, o) => { if (!o || !o.method) return { ok: !!w.copy, status: w.copy ? 200 : 404, json: async () => w.copy }; w.copy = JSON.parse(o.body); w.puts++; return { ok: true, status: 200, json: async () => ({}) }; }; return w; };
+const online = (r, w) => r.json(`buRead(${JSON.stringify(w.copy.code)}).data.save.career.week`);
+check("two phones on one cloud code: the older one never writes over the newer game, and asks which to keep (1.2)", async () => {
+  const w = worker(), a = career(null, w); a("S.career.week=3;save();clState().on=true;clDirty=true;clSend(false)"); await wait();
+  assert.strictEqual(online(a, w), 3); assert(a("clState().last") > 0); assert.strictEqual(a("clErr"), "");
+  const b = career(null, w); b(`clFind(${JSON.stringify(a("clState().code"))},document.getElementById("clErr"))`); await wait();
+  assert.strictEqual(b("S.career.week"), 3); b("S.career.week=8;save();clSend(false)"); await wait(); assert.strictEqual(online(a, w), 8, "phone B's own next copy should go up");
+  const a2 = load(a.ls, w).start(); a2("showTab('shop');S.career.money+=1;save();clSend(false)"); await wait();
+  assert.strictEqual(online(a, w), 8, "the old phone wrote over week 8"); assert.strictEqual(a2("clStatus()"), "Paused");
+  assert(/week 8/.test(a2("clInfo()")) && /week 3/.test(a2("clInfo()"))); assert(!/data-cl-two hidden/.test(a2("clHtml()"))); assert.strictEqual(a2("mPlaces()"), 1);
+  a2("clDirty=true;clSend(true)"); await wait(); assert.strictEqual(online(a, w), 8, "it went up as the page closed");
+  a2("clKeep()"); await wait(); assert.strictEqual(online(a, w), 3); assert.strictEqual(a2("clErr"), "");
+  b("S.career.week=9;save();clSend(false)"); await wait(); assert.strictEqual(b("clStatus()"), "Paused");
+});
+check("a phone that restored before 0.1.82.2 (no fingerprint) still sends its next copy (1.2)", async () => {
+  const w = worker(), a = career(null, w); a("clState().on=true;clDirty=true;clSend(false)"); await wait();
+  a("clState().fp='';clState().last=" + w.copy.savedAt + ";S.career.week=4;save();clSend(false)"); await wait(); assert.strictEqual(online(a, w), 4);
+});
+check("a save the game couldn't read never sends an empty game to the cloud (1.10)", async () => {
+  const w = worker(), a = career(null, w); a("S.career.week=5;save();clState().on=true;clDirty=true;clSend(false)"); await wait();
+  const r = load(Object.assign({}, a.ls, { "scr-save": a.ls["scr-save"].slice(0, -40) }), w).start(); r("showTab('shop');clForce=clDirty=true;clSend(false)"); await wait();
+  assert.strictEqual(online(a, w), 5);
+});
+check("cloud backup counts as a safe place only once a copy has gone up (1.12)", () => {
+  const r = career(); r("clState().on=true;clState().code=clNew();"); assert.strictEqual(r("mPlaces()"), 1); r("clState().last=Date.now();"); assert.strictEqual(r("mPlaces()"), 2);
+});
+
 /* ---- run them ---- */
 (async () => {
   let bad = 0;
