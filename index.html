@@ -1682,6 +1682,10 @@ function evalBuild(cfgIn,opts){
       /* the most one hit can land (0.1.48.2): a hit only takes the disc's bite out of what it stores, at the top of the bite's
          jitter, and a vertical on a sloped front catches the lip. Bending and shearing are judged on this, not on storedJ */
       hitMaxJ:storedJ*Math.min(0.98,Math.min(0.98,wp.bite*wm.bite*TT.bite*(1+FIGHT.biteJitter))*(FIGHT.lip[wp.id]||1)),reachM:radM,sawJps:wp.sawJps?wp.sawJps*M.power:0});}
+  /* opts.capJ (0.1.82.2): a season's spinner energy cap, so Build and the Bench show the disc as a career fight turns it (the
+     same cut as newBot, sim/fight.js, which never evaluates with a cap of its own) */
+  if((wp.type==="spinner"||wp.type==="saw")&&opts&&opts.capJ>0&&weapon.storedJ>opts.capJ){const cap=opts.capJ,k=Math.sqrt(cap/weapon.storedJ);
+    Object.assign(weapon,{omega:weapon.omega*k,rpm:weapon.rpm*k,tipSpeed:weapon.tipSpeed*k,spinUpS:weapon.spinUpS*cap/weapon.storedJ,hitMaxJ:weapon.hitMaxJ*cap/weapon.storedJ,storedJ:cap,energyJ:cap,capped:true});}
   if(wp.type==="flipper"){const F=wp.forceN*M.mass,stroke=wp.strokeMm*M.len/1000,launchJ=F*stroke;
     Object.assign(weapon,{shots:wp.shots,forceN:F,launchJ,energyJ:launchJ,rechargeS:wp.rechargeS,canLiftKg:F/(K.g*K.flipLever),
       flipHeightM:Math.max(0,launchJ*K.flipEff/(limitKg*K.g)-stroke),reachM:wp.reachMm*M.len/1000,bite:wm.bite});}
@@ -2092,7 +2096,7 @@ function benchDrop(x){const b=asBuild(x),M=classMult(b.cls),hM=BENCH.dropM*M.len
    or no drive on either side). For each: hits landed, energy dealt, the biggest hit, the damage as a share of all the
    dummy has, what broke first and when, when it was first put on its back, what the bot did to itself (recoil, its own
    weapon), and a trace [t, share] for the chart. spec is the fight (newFight's options) so the app can play it back. */
-function benchDummySpec(b,d){const cls=b.cls;return{seed:BENCH.dummy.seed,arena:"box",rules:{roundS:BENCH.dummy.S,koS:1e9},
+function benchDummySpec(b,d){const cls=b.cls;return{seed:BENCH.dummy.seed,arena:"box",rules:{roundS:BENCH.dummy.S,koS:1e9,capJ:b.weapon.capped?b.weapon.storedJ:0},
   bots:[{cfg:b.cfg,name:"Your bot",driver:{style:BENCH.dummy.style,skill:BENCH.dummy.skill}},{cfg:Object.assign({},d.cfg,{cls}),name:d.name}]};}
 function benchDummy(x){const b=asBuild(x),rows=[];
   for(const d of BENCH_DUMMIES){const F=newFight(benchDummySpec(b,d)),me=F.bots[0],t=F.bots[1],trace=[[0,0]];let seen=0,bigJ=0,first=null,invT=null,outT=null,next=BENCH.dummy.traceS;
@@ -8870,8 +8874,9 @@ const FACE_LBL={front:"Front",back:"Rear",left:"Left",right:"Right",top:"Top"};
 const SEV_LBL={bad:["broke","Bad"],warn:["worn","Weak"],info:["info","Note"],good:["ok","Good"]};
 const VERDICT={valid:["ok","Ready"],flaws:["worn","Flaws"],over:["broke","Over"],invalid:["broke","Can't fit"]};
 const clone=o=>JSON.parse(JSON.stringify(o));
-/* evalBuild at the season's weight limit (the career's rule changes, app/team.js crLimitG) */
-const bEv=cfg=>SIM.evalBuild(cfg,{limitG:crLimitG(SIM.normCfg(cfg).cls)});
+/* evalBuild under the season's rules: the weight limit and the spinner energy cap (app/team.js crLimitG, crCapJ) */
+const bRules=cls=>({limitG:crLimitG(cls),capJ:crCapJ(cls)});
+const bEv=cfg=>SIM.evalBuild(cfg,bRules(SIM.normCfg(cfg).cls));
 
 /* ---- the bot and its draft for the class on the Build tab ---- */
 function bCls(){const c=ST().buildCls;return tblGet(SIM.CLASSES,c)?c:"beetle";}   // tblGet: one of the table's own classes (state.js)
@@ -8889,7 +8894,7 @@ function bBot(cls){cls=cls||bCls();if(!tblGet(SIM.CLASSES,cls))cls=bCls();   // 
 const draft=()=>bBot().draft;
 /* evalBuild results for this draft, kept until it changes */
 let bEvalKey="",bEvalRes=null;
-function bEval(){const k=crLimitG(bCls())+JSON.stringify(draft());if(k!==bEvalKey){bEvalKey=k;bEvalRes=bEv(draft());}return bEvalRes;}
+function bEval(){const k=JSON.stringify(bRules(bCls()))+JSON.stringify(draft());if(k!==bEvalKey){bEvalKey=k;bEvalRes=bEv(draft());}return bEvalRes;}
 const bTry=mut=>{const c=clone(draft());mut(c);return c;};
 
 /* change the draft. Refused (with the grams) if it would put the bot over the limit, or further over than it is: that
@@ -8910,7 +8915,7 @@ const buzz=ms=>{try{if(!reduced()&&navigator.vibrate)navigator.vibrate(ms);}catc
 function bStress(){const r=bEval(),m=typeof benchMeasured==="function"?benchMeasured(bCls(),draft()):null,eng=tmHas("engineer");
   if(!eng)return m?SIM.stressReport(r,m):r.stress;
   /* the engineer works the impact and drop tests out on paper for the draft (kept until the draft changes) */
-  const k=JSON.stringify(draft());if(bStress.k!==k){bStress.k=k;bStress.paper={impact:SIM.runBench(r,"impact"),drop:SIM.runBench(r,"drop")};}
+  const k=bEvalKey;if(bStress.k!==k){bStress.k=k;bStress.paper={impact:SIM.runBench(r,"impact"),drop:SIM.runBench(r,"drop")};}
   const mm=Object.assign({},bStress.paper,m||{}),bench=id=>(SIM.COMBOS.find(c=>c.id===id)||{}).bench;
   return SIM.stressReport(r,mm).map(l=>l.measured&&!(m&&m[bench(l.id)])?Object.assign({},l,{measured:false,paper:tmFirst(eng.name)}):l);}
 
@@ -9339,7 +9344,7 @@ function bnSig(cfg){const k=JSON.stringify(bnNorm(cfg));let s=bnSigMemo.get(k);
   if(s==null){const n=bnNorm(cfg);n.layout=SIM.autoLayout(n).place;s=JSON.stringify(n);if(bnSigMemo.size>200)bnSigMemo.clear();bnSigMemo.set(k,s);}
   return cleanStr(s);}   // cleanStr: the same swap a loaded save gets (state.js), so a stored fingerprint still matches after a reload
 let bnCache={sig:"",b:null,res:{}};
-function bnBuild(cfg){const sig=bnSig(cfg);if(bnCache.sig!==sig)bnCache={sig,b:bEv(cfg),res:{}};return bnCache;}
+function bnBuild(cfg){const sig=bnSig(cfg),key=sig+JSON.stringify(bRules(SIM.normCfg(cfg).cls));if(bnCache.sig!==key)bnCache={sig:key,b:bEv(cfg),res:{}};return bnCache;}
 function bnResult(cfg,id){const c=bnBuild(cfg);if(!c.res[id])c.res[id]=SIM.runBench(c.b,id);return c.res[id];}
 /* the tests that have run on this bot as it is fitted now ([] if none, or if it has changed since) */
 function bnDone(bot){const r=bot&&bot.bench;return bot&&bot.cfg&&r&&typeof r==="object"&&Array.isArray(r.done)&&r.sig===bnSig(bot.cfg)?r.done.filter(id=>SIM.BENCH_TESTS.some(t=>t.id===id)):[];}
@@ -12188,8 +12193,10 @@ function crLimitG(cls){const base=SIM.CLASSES[cls].limitG;if(!crOn())return base
 /* a career fight's arena (an ARENAS id, or a copy with the season's extra hazards) and its rules for newFight. The arena
    is the venue's (WORLD.venues[v].arena, 0.1.28.0) where it has one, else the class's own */
 const crArenaId=(cls,venue)=>{const v=venue&&WORLD.venues[venue];return v&&v.arena&&SIM.ARENAS[v.arena]?v.arena:SIM.CLASSES[cls].arenaId;};
+/* the season's spinner energy cap for a class, in J (0: none) */
+function crCapJ(cls){const c=crOn()?crRules(tmSeason()).capJ:0;return c?Math.round(c*SIM.classMult(cls).mass*10)/10:0;}
 function crFightRules(cls,venue){const id=crArenaId(cls,venue);if(!crOn())return{arena:id,rules:undefined};const R=crRules(tmSeason()),rules={};
-  if(R.capJ)rules.capJ=Math.round(R.capJ*SIM.classMult(cls).mass*10)/10;if(R.koS)rules.koS=R.koS;
+  if(R.capJ)rules.capJ=crCapJ(cls);if(R.koS)rules.koS=R.koS;
   const extra=R.hazards[id],arena=extra?Object.assign({},SIM.ARENAS[id],{hazards:SIM.ARENAS[id].hazards.concat(extra)}):id;
   return{arena,rules:Object.keys(rules).length?rules:undefined};}
 /* order a shuffled pool: the season's favoured weapons first (a stable sort keeps the shuffle inside each group) */

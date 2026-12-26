@@ -221,6 +221,10 @@ function evalBuild(cfgIn,opts){
       /* the most one hit can land (0.1.48.2): a hit only takes the disc's bite out of what it stores, at the top of the bite's
          jitter, and a vertical on a sloped front catches the lip. Bending and shearing are judged on this, not on storedJ */
       hitMaxJ:storedJ*Math.min(0.98,Math.min(0.98,wp.bite*wm.bite*TT.bite*(1+FIGHT.biteJitter))*(FIGHT.lip[wp.id]||1)),reachM:radM,sawJps:wp.sawJps?wp.sawJps*M.power:0});}
+  /* opts.capJ (0.1.82.2): a season's spinner energy cap, so Build and the Bench show the disc as a career fight turns it (the
+     same cut as newBot, sim/fight.js, which never evaluates with a cap of its own) */
+  if((wp.type==="spinner"||wp.type==="saw")&&opts&&opts.capJ>0&&weapon.storedJ>opts.capJ){const cap=opts.capJ,k=Math.sqrt(cap/weapon.storedJ);
+    Object.assign(weapon,{omega:weapon.omega*k,rpm:weapon.rpm*k,tipSpeed:weapon.tipSpeed*k,spinUpS:weapon.spinUpS*cap/weapon.storedJ,hitMaxJ:weapon.hitMaxJ*cap/weapon.storedJ,storedJ:cap,energyJ:cap,capped:true});}
   if(wp.type==="flipper"){const F=wp.forceN*M.mass,stroke=wp.strokeMm*M.len/1000,launchJ=F*stroke;
     Object.assign(weapon,{shots:wp.shots,forceN:F,launchJ,energyJ:launchJ,rechargeS:wp.rechargeS,canLiftKg:F/(K.g*K.flipLever),
       flipHeightM:Math.max(0,launchJ*K.flipEff/(limitKg*K.g)-stroke),reachM:wp.reachMm*M.len/1000,bite:wm.bite});}

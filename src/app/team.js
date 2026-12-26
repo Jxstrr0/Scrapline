@@ -74,8 +74,10 @@ function crLimitG(cls){const base=SIM.CLASSES[cls].limitG;if(!crOn())return base
 /* a career fight's arena (an ARENAS id, or a copy with the season's extra hazards) and its rules for newFight. The arena
    is the venue's (WORLD.venues[v].arena, 0.1.28.0) where it has one, else the class's own */
 const crArenaId=(cls,venue)=>{const v=venue&&WORLD.venues[venue];return v&&v.arena&&SIM.ARENAS[v.arena]?v.arena:SIM.CLASSES[cls].arenaId;};
+/* the season's spinner energy cap for a class, in J (0: none) */
+function crCapJ(cls){const c=crOn()?crRules(tmSeason()).capJ:0;return c?Math.round(c*SIM.classMult(cls).mass*10)/10:0;}
 function crFightRules(cls,venue){const id=crArenaId(cls,venue);if(!crOn())return{arena:id,rules:undefined};const R=crRules(tmSeason()),rules={};
-  if(R.capJ)rules.capJ=Math.round(R.capJ*SIM.classMult(cls).mass*10)/10;if(R.koS)rules.koS=R.koS;
+  if(R.capJ)rules.capJ=crCapJ(cls);if(R.koS)rules.koS=R.koS;
   const extra=R.hazards[id],arena=extra?Object.assign({},SIM.ARENAS[id],{hazards:SIM.ARENAS[id].hazards.concat(extra)}):id;
   return{arena,rules:Object.keys(rules).length?rules:undefined};}
 /* order a shuffled pool: the season's favoured weapons first (a stable sort keeps the shuffle inside each group) */

@@ -172,7 +172,7 @@ function benchDrop(x){const b=asBuild(x),M=classMult(b.cls),hM=BENCH.dropM*M.len
    or no drive on either side). For each: hits landed, energy dealt, the biggest hit, the damage as a share of all the
    dummy has, what broke first and when, when it was first put on its back, what the bot did to itself (recoil, its own
    weapon), and a trace [t, share] for the chart. spec is the fight (newFight's options) so the app can play it back. */
-function benchDummySpec(b,d){const cls=b.cls;return{seed:BENCH.dummy.seed,arena:"box",rules:{roundS:BENCH.dummy.S,koS:1e9},
+function benchDummySpec(b,d){const cls=b.cls;return{seed:BENCH.dummy.seed,arena:"box",rules:{roundS:BENCH.dummy.S,koS:1e9,capJ:b.weapon.capped?b.weapon.storedJ:0},
   bots:[{cfg:b.cfg,name:"Your bot",driver:{style:BENCH.dummy.style,skill:BENCH.dummy.skill}},{cfg:Object.assign({},d.cfg,{cls}),name:d.name}]};}
 function benchDummy(x){const b=asBuild(x),rows=[];
   for(const d of BENCH_DUMMIES){const F=newFight(benchDummySpec(b,d)),me=F.bots[0],t=F.bots[1],trace=[[0,0]];let seen=0,bigJ=0,first=null,invT=null,outT=null,next=BENCH.dummy.traceS;

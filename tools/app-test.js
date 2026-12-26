@@ -178,6 +178,16 @@ check("a club-box fight from season 3 on can be shared and kept as a highlight; 
   assert.strictEqual(r("rcRead(rcCode(L)+'\\n\\nSent from my phone').steps"), r("L.steps"));   // 1.16: the same reader
 });
 
+check("from season 2 Build shows the disc as the season's energy cap lets it turn (1.20)", () => {
+  const r = career(); r("var C=clone(S.bots.beetle.cfg);C.weapon='vsp';C.tune=Object.assign({},C.tune,{volt:2});");
+  assert(r("bEv(C).weapon.storedJ") > 150 && r("bnBuild(C).b.weapon.storedJ") > 150);
+  r("S.career.season=2;");
+  const w = r.json("bEv(C).weapon"); assert.strictEqual(w.storedJ, 150); assert(w.hitMaxJ < 150 && w.spinUpS > 0);
+  assert.strictEqual(r("bnBuild(C).b.weapon.storedJ"), 150, "the bench kept last season's disc");
+  r("var F=SIM.newFight({seed:1,rules:crFightRules('beetle').rules,bots:[{cfg:C},{cfg:SIM.TEST_BUILDS[0].cfg}]})");
+  assert(Math.abs(r("F.bots[0].b.weapon.rpm") - w.rpm) < 1e-6, "Build and the fight disagree");
+});
+
 /* ---- run them ---- */
 (async () => {
   let bad = 0;
