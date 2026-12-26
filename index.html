@@ -563,6 +563,7 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 .fbinfo small.stw{color:var(--read)}
 /* a phone on its side: short cards so the arena keeps its height */
 @media (max-height:560px) and (orientation:landscape){.fbots{top:52px}.fmap{width:52px;height:52px}.fbots.many .fmap{width:40px;height:40px}.fbinfo small.fbst{display:none}.fbar{height:5px}}
+@media (max-height:420px) and (orientation:landscape){.fbots.many{display:grid;grid-template-columns:150px 150px;justify-content:space-between}.fbots.many .fbot{width:auto}}   /* four bots on a short screen sideways: two columns at the edges, so the 2D map has the middle (0.1.82.2) */
 .fcv{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,calc(100% - 150px));aspect-ratio:1/1;max-height:calc(100% - 150px);border-radius:10px;background:#161A1D}
 .fpause,.fend{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 32px));padding:18px;border-radius:14px;background:#1D2226f2;border:1px solid var(--rule);text-align:center;pointer-events:auto}
 .fpause p{margin:0 0 12px;font-size:18px;font-weight:700}
