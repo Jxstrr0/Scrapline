@@ -329,8 +329,14 @@ function crPlaceTxt(kind,place){const k=tblGet(EVENT_KINDS,kind),f=k?k.format:""
    - a result or a trophy that isn't a record is dropped, and so is a trophy in a class the game doesn't have, and a kit line
      whose class doesn't exist or isn't its design's class;
    - an R&D project that isn't in RND is put down.
-   A real save passes untouched. */
-function crSaveGuard(){const c=S.career;if(!buObjS(c))return;
+   A real save passes untouched, but for one thing (0.1.82.2): a bot that was fitted with a new controller or battery before then
+   may still carry the old one's failure, with nothing on the bill to mend it. A dead controller always has a damaged part
+   behind it, and so does a smoking or dead battery, so a failure on a whole part is dropped. */
+function crSaveGuard(){const c=S.career;
+  const heal=(d,f)=>{if(!buObjS(f))return;d=buObjS(d)?d:{};if(!(d.electronics>0))delete f.esc;if(!(d.battery>0)){delete f.smoke;delete f.cell;}};
+  for(const g of [S.bots,S.parked])for(const k in g)if(buObjS(g[k]))heal(g[k].damage,g[k].flags);
+  if(!buObjS(c))return;
+  if(buObjS(c.day)&&Array.isArray(c.day.field))for(const e of c.day.field)if(buObjS(e))heal(e.dmg,e.flags);
   const isCls=x=>!!tblGet(SIM.CLASSES,x);
   if(Array.isArray(c.results))c.results=c.results.filter(buObjS);
   if(Array.isArray(c.trophies))c.trophies=c.trophies.filter(t=>buObjS(t)&&(t.cls==null||isCls(t.cls)));
@@ -349,7 +355,7 @@ function crFinish(day){const c=S.career,e=crEv(day.ev),k=EVENT_KINDS[day.kind],p
   const T0=e.id===LEGACY.final?crTitle(c):null,holder=!!(T0&&T0.held&&c.act>=3),def=holder&&place===1;
   if(def){prize=Math.round(prize*(1+LEGACY.prizeStep*T0.level));rep+=LEGACY.repDefend;}
   if(prize>0)crEarn(prize,`${e.name}: ${def?"title defended":crPlaceTxt(day.kind,place)}`);c.rep+=rep;
-  const b=bBot(day.cls),me=day.field[0];if(bnSig(b.cfg)===bnSig(me.cfg)){b.damage=clone(me.dmg);b.flags=crFlags(me.flags);}
+  const b=bBot(day.cls),me=day.field[0];if(SIM.sameParts(b.cfg,me.cfg)){b.damage=clone(me.dmg);b.flags=crFlags(me.flags);}
   c.events[day.key]={place,prize,rep};
   c.seq=(c.seq||0)+1;c.results.unshift({seq:c.seq,y:c.year,w:c.week,ev:e.id,name:e.name,cls:day.cls,kind:day.kind,place,prize,rep,fights:day.fights});if(c.results.length>40)c.results.length=40;
   if(place===1)tpAward(def?"defend":day.kind==="champ"?"title":"win",def?{id:e.id,name:`${e.name}: defence ${T0.run}`,venue:e.venue}:e,day.cls);   // a trophy card (app/help.js)
@@ -439,7 +445,7 @@ function crClose(force){const c=S.career;if(!crOn())return;
     if(e&&!c.events[crKey(e)]&&!crCantEnter(e)){openSheet("Skip this week's event?",`<p><b>${esc(e.name)}</b> is this week and you haven't entered. Closing the week skips it.</p><div class="row"><button type="button" class="btn pri" data-cr="close-ok">Skip it and close the week</button></div><p class="hint">To fight it instead, close this and enter it from its card on the Career tab.</p>`);return;}}
   if(!c.day&&!force){const w=SIM.CLASS_IDS.map(cls=>crBill(cls)).filter(b=>b&&b.lines.length),can=w.some(b=>b.lines.some(l=>l.cost<=c.money&&l.hours<=c.hours));   // only ask when something could be fixed now
     if(can){const cost=w.reduce((a,b)=>a+b.cost,0);openSheet("Close the week with repairs waiting?",`<p>There ${w.length>1?"are repairs":"is a repair list"} of <b>${fmt$(cost)}</b> still on the Workshop: repairs card. A bot goes to its next event with whatever isn't fixed.</p><div class="row"><button type="button" class="btn pri" data-cr="close-ok">Close the week anyway</button></div><p class="hint">To fix it first, close this and use Fix everything on the Career tab.</p>`);return;}}
-  if(c.day){const d=c.day;d.out=true;const b=bBot(d.cls);if(bnSig(b.cfg)===bnSig(d.field[0].cfg)){b.damage=clone(d.field[0].dmg);b.flags=crFlags(d.field[0].flags);}
+  if(c.day){const d=c.day;d.out=true;const b=bBot(d.cls);if(SIM.sameParts(b.cfg,d.field[0].cfg)){b.damage=clone(d.field[0].dmg);b.flags=crFlags(d.field[0].flags);}
     c.events[d.key]={place:null,prize:0,rep:0,forfeit:true};c.day=null;c.entered=null;}
   closeSheet();crCloseWeek();if(c.over)return;save();hud();crRender();
   const e=crThisWeek();toast(`Week ${c.week}${e?` · ${e.name} this week`:""}`);shopSfx("charger");}

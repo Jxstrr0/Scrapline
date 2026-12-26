@@ -104,6 +104,32 @@ check("cloud backup counts as a safe place only once a copy has gone up (1.12)",
   const r = career(); r("clState().on=true;clState().code=clNew();"); assert.strictEqual(r("mPlaces()"), 1); r("clState().last=Date.now();"); assert.strictEqual(r("mPlaces()"), 2);
 });
 
+/* ---- damage and fitting (app/build.js, app/career.js) ---- */
+const fit = "(cfg=>{const b=bBot('beetle');b.draft=Object.assign(clone(b.cfg),cfg);bNormed.add(b.draft);S.career.money=9000;S.career.hours=60;bFitDo();return b;})";
+check("a new controller, battery or weapon doesn't carry the old one's failure (1.4)", () => {
+  const r = career(), F = "S.bots.beetle.flags={esc:'right',smoke:true,cell:true,bent:true};S.bots.beetle.damage={electronics:3,battery:3,weapon:1};";
+  r(F + fit + "({electronics:'failsafe'})"); assert.deepStrictEqual(r.json("S.bots.beetle.flags"), { smoke: true, cell: true, bent: true });
+  r(F + fit + "({battery:'med'})"); assert.deepStrictEqual(r.json("S.bots.beetle.flags"), { esc: "right", bent: true });
+  r(F + fit + "({weapon:'drum'})"); assert.deepStrictEqual(r.json("S.bots.beetle.flags"), { esc: "right", smoke: true, cell: true });
+  /* a save already stuck is mended as it loads; a real failure stays */
+  r("S.bots.beetle.flags={esc:'right',smoke:true};S.bots.beetle.damage={battery:3};S.parked={ant:{cfg:null,damage:{},flags:{cell:true}}};save();loadSaved();");
+  assert.deepStrictEqual(r.json("S.bots.beetle.flags"), { smoke: true }); assert.deepStrictEqual(r.json("S.parked.ant.flags"), {});
+});
+check("another metal keeps the weapon's share of its damage (1.6)", () => {
+  const r = career(); r("S.bots.beetle.damage={weapon:pitHp(SIM.evalBuild(S.bots.beetle.cfg),'weapon')};" + fit + "({weaponMaterial:'alu'})");
+  assert.strictEqual(r("crBill('beetle').lines.find(l=>l.key==='weapon').state"), "destroyed");
+  r("S.bots.beetle.damage={weapon:pitHp(SIM.evalBuild(S.bots.beetle.cfg),'weapon')/2};" + fit + "({weaponMaterial:'steel'})");
+  assert(Math.abs(r("crBill('beetle').lines.find(l=>l.key==='weapon').lost") - 0.5) < 0.01);
+  r(fit + "({weapon:'drum'})"); assert.strictEqual(r("S.bots.beetle.damage.weapon"), undefined, "a new weapon is whole");
+});
+check("the day's damage comes home whatever is done with the dials, and dials wait for the end of an event (1.5)", () => {
+  const day = turn => { const r = career(); r("S.career.week=3;S.career.money=2000;CR.kit='none';crEnter();crQuick();"); assert(r("!!S.career.day"));
+    if (turn === "tap") { r("T.toasts.length=0;bSet(c=>{c.tune=Object.assign({},c.tune,{bias:-1});})"); assert(/at an event/.test(r("T.toasts.join()"))); assert.strictEqual(r("S.bots.beetle.cfg.tune.bias"), 0); }
+    if (turn === "old") r("S.bots.beetle.cfg.tune=Object.assign({},S.bots.beetle.cfg.tune,{bias:-1})");   // a save from before, already turned
+    r("for(let k=0;S.career.day&&k<9;k++)crQuick();"); return r("crBill('beetle').cost"); };
+  const home = day(); assert(home > 0); assert.strictEqual(day("tap"), home); assert(day("old") > 0);
+});
+
 /* ---- run them ---- */
 (async () => {
   let bad = 0;

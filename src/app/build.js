@@ -49,6 +49,9 @@ const bTry=mut=>{const c=clone(draft());mut(c);return c;};
 function bSet(mut,why){const before=bEval(),c=bTry(mut),r=bEv(c),over=r.totalG-r.limitG;
   if(over>0&&over>Math.max(0,before.totalG-before.limitG)){
     toast(r.limitG<before.limitG?`That lowers the limit to ${fmtG(r.limitG)}: the bot would be ${fmtG(over)} over. Take something off first.`:`${fmtG(over)} over the ${r.className} limit. Take something off first.`);buzz(30);return false;}
+  {const b=bBot(),free=x=>JSON.stringify([x.layout,x.tune]);   // the fitted bot is in the arena: like fitting, dials and moved parts wait (0.1.82.2)
+    if(crOn()&&S.career.day&&S.career.day.cls===bCls()&&b.cfg&&SIM.sameParts(b.cfg,b.draft)&&SIM.sameParts(b.cfg,c)&&free(c)!==free(b.draft)){
+    toast("You're at an event: turn dials and move parts after it");return false;}}
   bBot().draft=SIM.normCfg(c);bNormed.add(bBot().draft);bLayoutSync();save();bRender();if(why)toast(why);return true;}
 /* moving parts and turning the dials are free: if the draft and the fitted bot have the same parts, the fitted bot takes
    the new layout and dials (0.1.33) */
@@ -362,13 +365,23 @@ function bFitDo(){const b=bBot(),bill=SIM.fitBill(b.cfg,b.draft),c=crOn()?S.care
   bClearDamage(b,bill);b.cfg=clone(b.draft);bNormed.add(b.cfg);save();hud();closeSheet();bRender();toast(c?`Fitted · ${fmt$(bill.cost)}`:"Fitted");buzz([10,30,10]);shopSfx("ratchet");if((curTab==="bench"||curTab==="fight"||curTab==="career")&&TAB_RENDER[curTab])TAB_RENDER[curTab]();}
 
 /* new parts come undamaged, and parts taken off take their damage with them; everything else keeps its damage. Damage keys
-   are part keys (sim/build.js parts: drive0, wheel1, battery, weapon, selfright ...) or armour_<face> for a plate. */
-function bClearDamage(b,bill){const d=b.damage,hit=k=>{for(const x in d)if(k(x))delete d[x];};
-  for(const l of bill.lines.concat(bill.removed)){const s=l.slot;
+   are part keys (sim/build.js parts: drive0, wheel1, battery, weapon, selfright ...) or armour_<face> for a plate. A
+   failure goes with its part too (0.1.82.2): a dead controller, a smoking or dead battery, a bent disc. Another metal or
+   disc profile alone buys a new disc, not a new weapon, so the weapon keeps its share of the damage (its hit points
+   follow the metal); a disc that was bent is straight again. Call it before the draft goes on. */
+function bClearDamage(b,bill){const d=b.damage,f=b.flags||(b.flags={}),hit=k=>{for(const x in d)if(k(x))delete d[x];};
+  const lines=bill.lines.concat(bill.removed),has=s=>lines.some(l=>l.slot===s);
+  if(has("electronics"))delete f.esc;
+  if(has("battery")){delete f.smoke;delete f.cell;}
+  if(has("weapon")||has("weaponMaterial"))delete f.bent;
+  if(d.weapon>0&&has("weaponMaterial")&&!has("weapon")){const was=pitHp(SIM.evalBuild(b.cfg),"weapon"),now=pitHp(SIM.evalBuild(b.draft),"weapon");
+    d.weapon=d.weapon>=was-0.01?Math.ceil(now):Math.round(now*d.weapon/was*100)/100;}   // a destroyed one stays destroyed
+  for(const l of lines){const s=l.slot;
     if(s==="armour")hit(x=>x==="armour_"+l.face);
     else if(s==="drive")hit(x=>/^drive\d$/.test(x));
     else if(s==="wheels")hit(x=>/^wheel\d$/.test(x));
-    else if(s==="weapon"||s==="weaponMaterial")hit(x=>x==="weapon");
+    else if(s==="weapon")hit(x=>x==="weapon");
+    else if(s==="weaponMaterial")continue;
     else if(s==="extras")hit(x=>x===l.id);
     else hit(x=>x===s);}}
 
