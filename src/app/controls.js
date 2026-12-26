@@ -31,7 +31,7 @@ function ctlMount(host){ctlUnmount();CTL.scheme=ST().controls==="tactical"?"tact
     :`<div class="ctltap" data-c="tap" aria-hidden="true"></div><i class="ctlmark" hidden></i>
       <p class="ctlhint2">Tap the floor to drive there · tap them to attack · tap your bot to back off</p>
       <button type="button" class="ctlbtn ctlsr" data-c="sr" aria-label="Self-right" hidden><span>Self-right</span></button>`;
-  host.appendChild(el);CTL.el=el;CTL.on=true;
+  host.appendChild(el);CTL.el=el;CTL.on=true;CTL.host=host;
   const pad=el.querySelector("[data-c=pad]"),wpn=el.querySelector("[data-c=wpn]"),sr=el.querySelector("[data-c=sr]"),sl=el.querySelector("[data-c=sl]"),tap=el.querySelector("[data-c=tap]");
   const cap=(e)=>{try{e.target.setPointerCapture(e.pointerId);}catch(x){}};
   if(pad){pad.addEventListener("pointerdown",e=>{if(CTL.stick)return;e.preventDefault();cap(e);const r=pad.getBoundingClientRect();
@@ -53,6 +53,9 @@ function ctlMount(host){ctlUnmount();CTL.scheme=ST().controls==="tactical"?"tact
    shot (0.1.81.2). A gamepad is read only on live steps, so ctlRead skips a button already held at the first of them (no CTL.last yet) */
 function ctlPress(){const F=FT.F;if(F&&!F.over&&!FT.hold&&!FT.tipHold&&!FT.paused)CTL.wPress=true;}
 function ctlUnmount(){if(CTL.el&&CTL.el.parentNode)CTL.el.parentNode.removeChild(CTL.el);CTL.el=null;CTL.on=false;CTL.stick=null;CTL.keys={};}
+/* Controls or Hand changed in Settings from a paused fight: build the overlay again as the fight goes on (0.1.82.2) */
+function ctlRemount(o){if(!CTL.el||(CTL.scheme===(ST().controls==="tactical"?"tactical":"direct")&&CTL.left===!!ST().leftHanded))return false;
+  const spin=CTL.wToggle;ctlMount(CTL.host);CTL.wToggle=spin;if(o)ctlButtons(o,false);return true;}
 /* the stick: knob offset from where the thumb landed, at most 56 px */
 const CTL_R=56;
 function ctlStickVec(){const s=CTL.stick;if(!s)return null;let dx=s.x-s.x0,dy=s.y-s.y0;const d=Math.hypot(dx,dy);if(d>CTL_R){dx*=CTL_R/d;dy*=CTL_R/d;}

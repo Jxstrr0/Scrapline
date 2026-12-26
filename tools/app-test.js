@@ -194,6 +194,12 @@ check("an off-centre bot gets no pulls warning or drift reading, since no fight 
   assert(!/pull|straight/i.test(r("BN_TEXT.drive(SIM.runBench(OC,'drive'),OC).join(' ')")));
 });
 
+check("Controls and Hand changed from a paused fight apply on Resume (1.22)", () => {
+  const r = career(); r("var BOT={b:{weapon:{type:'spinner'},back:{},height:{}}};FT.F={over:false,bots:[BOT]};FT.on=true;FT.you=true;ftOverlay=ftLoop=ftInsets=()=>{};ctlButtons=()=>{};ctlMount(document.body);CTL.wToggle=false;");
+  r("ftPause(true);ST().controls='tactical';ST().leftHanded=true;ftPause(false);");
+  assert.strictEqual(r("CTL.scheme+CTL.left+CTL.wToggle"), "tacticaltruefalse");
+});
+
 /* ---- run them ---- */
 (async () => {
   let bad = 0;
