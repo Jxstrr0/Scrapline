@@ -24,7 +24,7 @@ function flFinish(F){if(!flBeats(F))return 0;const ms=FEEL.beat[F.reason],el=$("
   d.innerHTML=`<b>${F.reason==="ko"?"Knockout":F.reason==="pit"?"In the pit":"Time"}</b><span>${big?esc(win.name)+" wins":"It goes to the judges"}</span>`;el.appendChild(d);
   if(big){const o=F.bots.filter(o=>!o.mini&&o.team!==F.winner&&o.out).sort((a,b)=>b.outAt-a.outAt)[0];
     if(o&&!FT.view2d)SCRAP_VIS.fx([{k:"finish",v:o.i}]);
-    if(!FT.rp&&!reduced())SCRAP_VIS.setRun({ring:true});   // down to ringside for the finish; the next fight starts high again (ftEnter)
+    if(!FT.rp&&!reduced()&&window.SCRAP_VIS)SCRAP_VIS.setRun({ring:true});   // down to ringside for the finish; the next fight starts high again (ftEnter)
     if(!FT.rp)buzz(mine?[40,60,40,60,120]:[160]);}
   else if(!FT.rp)buzz([20,40,20]);
   return ms;}
