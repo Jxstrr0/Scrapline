@@ -7492,7 +7492,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.82.2";
+const VERSION="0.1.82.3";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
@@ -10013,6 +10013,9 @@ function ftOpp(cls,id){id=id||FT.opp||ftOppDef(cls);const op=SIM.OPPONENTS.find(
 function ftRumble(cls,seed,skip){const pool=SIM.OPPONENTS.filter(o=>o.cls===cls).map(o=>o.id).concat(SIM.TEST_BUILDS.filter(t=>t.id!=="sloppy").map(t=>t.id)).filter(id=>id!==skip),out=[];
   let k=seed>>>3;while(out.length<2&&pool.length){const id=pool.splice(k%pool.length,1)[0];out.push(ftOpp(cls,id));k=(k*2654435761>>>7)+1;}return out;}
 
+/* a spar's rules for newFight: in a career the season's spinner energy cap, for every bot in it, as at an event; none in the
+   Sandbox (0.1.82.3, Kelbo). They go into the fight's log, so its replay and its code keep the cap it was fought under */
+const ftSparRules=cls=>{const capJ=crCapJ(cls);return capJ?{capJ}:undefined;};
 function ftStart(){const bot=bBot(),cls=bCls();if(!bot.cfg)return;
   const opp=ftOpp(cls),you=FT.style==="you";
   const seed=((Date.now()&0x7fffffff)^(++FT.fights*0x9E3779B1))>>>0;   // the app picks the seed; the sim is deterministic from it
@@ -10021,8 +10024,9 @@ function ftStart(){const bot=bBot(),cls=bCls();if(!bot.cfg)return;
   lvField(bots);
   FT.you=you;FT.sig=bnSig(bot.cfg);FT.oppKey=metOppId(opp);FT.rounds=[];FT.rv=0;FT.rp=null;FT.ext=null;
   const kit=()=>Object.assign({},PIT_KITS[FT.kit].allow);
-  FT.bout=FT.mode==="bo3"?{seed,bots,kit:FT.kit,wins:{0:0,1:0},n:0,dmg:[{},{}],flags:[{},{}],left:[kit(),kit()],pits:[],over:false}:null;
-  ftGo(SIM.newFight({seed,fx:true,arena:ftArena(cls),bots}));}
+  const rules=ftSparRules(cls);
+  FT.bout=FT.mode==="bo3"?{seed,rules,bots,kit:FT.kit,wins:{0:0,1:0},n:0,dmg:[{},{}],flags:[{},{}],left:[kit(),kit()],pits:[],over:false}:null;
+  ftGo(SIM.newFight({seed,fx:true,arena:ftArena(cls),rules,bots}));}
 /* a fight (a round, or a replay) into fight mode */
 function ftGo(F){FT.F=F;FT.flashes=[];FT.logN=0;FT.acc=0;FT.paused=false;FT.last=performance.now();FT.partN=0;FT.flung={};FT.spin={};FT.whl={};FT.crowdT=0;ftFrame.done=null;flReset();
   ftEnter();ftVoiceBegin(F);ftLoop();}
@@ -10075,7 +10079,7 @@ function ftPit(){const B=FT.bout,F=FT.F;if(!B||B.over)return;const e=$("fEnd");i
     onDone:r=>{B.pits.push({mine:r.done,lost:r.lost,theirs});ftNextRound();}});}
 function ftNextRound(){const B=FT.bout;const seed=B.ev?B.ev.seedN(B.n):(B.seed+Math.imul(B.n,0x9E3779B1))>>>0;
   const bots=B.bots.map((b,i)=>Object.assign({},b,{damage:clone(B.dmg[i]),flags:Object.assign({},B.flags[i])}));
-  ftGo(SIM.newFight({seed,fx:true,arena:B.ev?B.ev.arena:ftArena(FT.F.cls),rules:B.ev?B.ev.rules:undefined,bots}));
+  ftGo(SIM.newFight({seed,fx:true,arena:B.ev?B.ev.arena:ftArena(FT.F.cls),rules:B.ev?B.ev.rules:B.rules,bots}));
   const t=B.pits[B.pits.length-1].theirs;toast(`${FT.F.bots[1].name}'s crew: ${t.length?t.map(x=>PIT_NAMES[x.kind].toLowerCase()).join(", "):"nothing to fix"}`);}
 /* ---- career events (app/career.js) ----
    ftEvent(o): one of your bouts at an event, driven by you. o: {bots (newFight specs, with the day's damage), seed,
@@ -12122,7 +12126,7 @@ document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest
   if(a==="start-ok")crStart();else if(a==="enter-ok")crEnter();else if(a==="close-ok")crClose(true);else if(a==="skip-ok")crSkip();else if(a==="restart")crRestart();});
 TAB_RENDER.career=function(){if(!crRender.bound){crRender.bound=true;$("tab-career").addEventListener("click",crClick);}crRender();};
 /* ===================== app/team.js: R&D, team, sponsors, meta, rule changes, kit line =====================
-   Plan section 12, in the career only (sparring stays free practice with everything open).
+   Plan section 12, in the career only (sparring stays free practice with everything open, but for the season's spinner energy cap: ftSparRules, app/fight.js).
    R&D (RND): one project at a time. Starting one pays its price; then you put workshop hours into it from the Shop tab
      until it has its hours. A finished project goes into S.unlocks.rnd and unlocks the parts marked "rnd:<id>" (and your
      own disc profile, "disc", on the Build tab). Custom work (RND fab) also needs a fabricator on the team to fit.

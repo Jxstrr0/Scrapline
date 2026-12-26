@@ -548,3 +548,13 @@ For players: your career is harder to lose, repairs and damage add up right, and
 - **Numbers and words.** From season 2 Build and the Bench show the disc under the energy cap, and from season 4 the pit checks the right weight limit. The "pulls left" warning and the bench's drift reading are gone (Kelbo, 26 December 2026: no fight ever drifted; bent wheels still pull). The Sandbox says fitting is free there.
 - **Codes, sound, data.** Club-box fights from season 3 share again, and a code with a mail footer under it reads. A tap no longer leaves the sound engine running. A first visit downloads the game page once.
 - The fight sim is unchanged, so replays, codes and highlights play as before. No new save key and `SAVE_V` is still 21. New checks: `tools/app-test.js`.
+
+## 0.1.82.3: career spars follow the disc cap (Kelbo, 26 December 2026)
+
+For players: from season 2 a spar in your career is fought under the season's spinner energy cap, like an event, so the numbers on Build are the ones you fight with.
+
+- `ftSparRules` (`src/app/fight.js`) gives a career spar `rules.capJ` for its class (`crCapJ`), in a single fight, a best of three (every round) and a rumble. The sim applies it to every bot in the box, as at an event. Only the disc cap: the shorter count of season 6 and the season's extra hazards stay at events.
+- No cap in the Sandbox, in season 1 or once a career is over. The Daily challenge, the driving school, the test dummy and the tutorial are unchanged.
+- The cap is written into the fight's log, so the replay, the post-mortem and a shared code play the same fight again. Replays, codes and highlights from before carry no cap and play as they were recorded. The fight sim is unchanged, there is no new save field and `SAVE_V` is still 21.
+- No named opponent or club regular stores more than the cap, so only a bot with a tuned disc or a heavy rim fights differently.
+
