@@ -106,22 +106,27 @@ function buTry(o){const keep=S;let ok=false;
 function buFullOk(d){return buObj(d)&&d.v===BU_V&&buSaveOk(d.save)&&Array.isArray(d.slots)&&d.slots.length<=SLOTS
   &&d.slots.every(o=>o===null||buSaveOk(o));}
 
+/* a code out of a pasted text: {s: the text with its spaces and line breaks gone, m: the match of re (its first group is the
+   format number), body: the packed part, or null when no checksum fits}. A long code may arrive broken over several lines, so
+   the pieces are joined first; text on a line under it (a mail's footer) is then glued to its end. So when the whole doesn't
+   check out, the breaks after the code are tried as its end, the last 200 of them, from the end back (0.1.82.2). */
+function buPick(text,re){const parts=String(text==null?"":text).split(/[\s\u200B-\u200D\u2060\uFEFF]+/),s=parts.join(""),m=re.exec(s);if(!m)return{s,m:null,body:null};
+  const from=m.index+m[0].length,ends=[];let n=0;for(const p of parts){n+=p.length;if(n>from)ends.push(n);}
+  for(const e of ends.slice(-200).reverse()){const c=s.slice(from,e).replace(/[^A-Za-z0-9_-].*$/,"");   // drop quotes or punctuation pasted after it
+    if(c.length>=7&&buSum(c.slice(0,-6))===c.slice(-6))return{s,m,body:c.slice(0,-6)};}
+  return{s,m,body:null};}
 /* ---- reading a code: {kind:"full",data}. Spaces, line breaks and text around the code are fine.
    Throws buFail(...) with a message for the player. ---- */
 function buRead(text){
-  const s=String(text==null?"":text).replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g,"");
+  const{s,m,body}=buPick(text,/SCR(\d+):/);
   if(!s)throw buFail("empty");
-  const m=/SCR(\d+):/.exec(s);
   if(!m){
     if(/SCRRP\d+:/.test(s))throw buFail("replay");
     if(/(^|[^A-Za-z0-9])[A-Za-z]{2,8}\d+:[A-Za-z0-9_-]/.test(s))throw buFail("other");   // e.g. PEW1:... from another game
     throw buFail("notcode");}
   const n=+m[1];
   if(n!==BU_V)throw buFail(n>BU_V?"newer":"notcode");
-  const c=s.slice(m.index+m[0].length).replace(/[^A-Za-z0-9_-].*$/,"");   // drop quotes or punctuation pasted after it
-  if(c.length<7)throw buFail("damaged");
-  const body=c.slice(0,-6);
-  if(buSum(body)!==c.slice(-6))throw buFail("damaged");
+  if(body==null)throw buFail("damaged");
   let d;try{d=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(new Uint8Array(buUnzip(body))));}catch(e){throw buFail("damaged");}
   if(!buFullOk(d))throw buFail("bad");
   cleanText(d);   // nothing in a restored game or its slots can open a tag (state.js)
