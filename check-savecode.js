@@ -331,6 +331,14 @@ check("a career year no real game could reach is put back, and the title count n
   }
 });
 
+check("a code reads with text around it, broken over lines, or with a mail footer under it (0.1.82.2)", () => {
+  const ctx = load(); ctx.live = game(); ctx.S = ctx.live;
+  const code = ctx.buCode(), want = JSON.stringify(ctx.buRead(code).data), wrapped = code.replace(/(.{76})/g, "$1\r\n");
+  for (const t of ["Here it is: " + code, code + "\n\nSent from my phone", code + " thanks", wrapped + "\n--\nSent from my phone\non a bus", "Hi\n" + wrapped + "\n\nSee you Friday"])
+    assert.strictEqual(JSON.stringify(ctx.buRead(t).data), want, t.slice(-40));
+  for (const t of [code.slice(0, -1) + "\nSent from my phone", code.slice(0, -3)]) assert.throws(() => ctx.buRead(t), e => e.bu === "damaged");
+});
+
 /* ---- cloud backup (src/app/cloud.js): the code, this phone's key, and what a backup holds ---- */
 function loadCloud(store, itch) {
   const ctx = { localStorage: store || fakeStorage(), crypto: require("crypto").webcrypto, S: null, navigator: {}, setTimeout, clearTimeout, toast() {} };

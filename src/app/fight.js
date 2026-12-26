@@ -203,7 +203,7 @@ function ftVoicePm(F){if(F.pmSaid||F.drill||!F.over||F.reason==="stopped"||FT.on
 SCRAP_VOICE.onCap=(text,who)=>{const el=$("fCap");if(!el||!FT.on)return;el.textContent=(who==="a"?"Duncan: ":"Jess: ")+text;el.hidden=false;el.classList.toggle("fcom",who!=="a");
   clearTimeout(ftVoicePm.t);ftVoicePm.t=setTimeout(()=>{el.hidden=true;},Math.max(2200,text.length*70));};
 function ftLoop(){if(!FT.raf)FT.raf=requestAnimationFrame(ftFrame);}
-function ftPause(on){const F=FT.F;if(!F||F.over)return;FT.paused=on;if(on){SCRAP_SOUND.stop();SCRAP_VOICE.stop();}else{FT.last=performance.now();FT.acc=0;ftLoop();}
+function ftPause(on){const F=FT.F;if(!F||F.over)return;FT.paused=on;if(on){SCRAP_SOUND.stop();SCRAP_VOICE.stop();}else{if(FT.on&&FT.you&&ctlRemount(F.bots[0]))ftInsets();FT.last=performance.now();FT.acc=0;ftLoop();}
   const p=$("fPause");if(p){p.hidden=!on||!!FT.rp;if(on){mPauseFill();const r=p.querySelector("[data-fv=resume]");if(r)r.focus({preventScroll:true});}}const b=document.querySelector('[data-fv="pause"]');if(b)b.setAttribute("aria-pressed",on);if(FT.on)ftOverlay();}
 function ftFrame(now){FT.raf=0;const F=FT.F;if(!F)return;
   if(curTab!=="fight"||document.hidden){if(!F.over&&!FT.paused)ftPause(true);return;}
@@ -325,7 +325,7 @@ function ftEnter(){const F=FT.F;FT.on=true;if(window.SCRAP_VIS)SCRAP_VIS.setRun(
   const pos=$("fRpPos");if(pos){pos.addEventListener("pointerup",()=>{if(FT.rp)FT.rp.drag=false;});pos.addEventListener("blur",()=>{if(FT.rp)FT.rp.drag=false;});
     pos.addEventListener("input",()=>{FT.rp.drag=true;$("fRpT").textContent=ftT(Math.max(0,FT.F.rules.roundS-pos.value/SIM.STEP_HZ));});
     pos.addEventListener("change",()=>{FT.rp.drag=false;ftSeek(+pos.value);});}
-  SCRAP_VIS.setRun({reduce:reduced(),fxLow:fxLow(),mark:FT.you&&!FT.rp?0:null,ring:!!FT.rp&&FT.ring!==false});   // mark: the forward arrow on the bot you drive (vis/arena.js fwdMark); ring: a replay is seen from the low ringside camera (vis/cam.js) until Ringside is switched off
+  if(window.SCRAP_VIS)SCRAP_VIS.setRun({reduce:reduced(),fxLow:fxLow(),mark:FT.you&&!FT.rp?0:null,ring:!!FT.rp&&FT.ring!==false});   // mark: the forward arrow on the bot you drive (vis/arena.js fwdMark); ring: a replay is seen from the low ringside camera (vis/cam.js) until Ringside is switched off
   if(ftGL()){SCRAP_VIS.setFight(F);SCRAP_VIS.setView("arena");}
   if(FT.you){CONTROLS.mount(el);if(FT.F&&FT.F.bots[0])ctlButtons(FT.F.bots[0],false);}   // 0.1.57: the buttons fit the bot from the first frame (no Weapon on a pusher)
   if(tip){const ok=el.querySelector("[data-fv=tipok]");if(ok&&tip.drive)ok.focus({preventScroll:true});}
@@ -345,7 +345,7 @@ function ftCvFit(r,t,bt){const cv=$("fCv");if(!cv)return;const side=Math.round(M
 function ftPinchOn(){const v=$("view");if(!v||FT.pinch)return;const P=FT.ptrs=new Map();let d0=0,z0=1;
   const skip=e=>!!e.target.closest("button,input,[data-c=pad],.fbot,.fpit,.fend,.fpause");
   const dist=()=>{const [a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
-  const set=z=>{FT.zoom=Math.max(0.55,Math.min(1.8,z));SCRAP_VIS.setRun({zoom:FT.zoom});};
+  const set=z=>{FT.zoom=Math.max(0.55,Math.min(1.8,z));if(window.SCRAP_VIS)SCRAP_VIS.setRun({zoom:FT.zoom});};
   const down=e=>{if(e.isPrimary)P.clear();if(!FT.on||skip(e))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){d0=dist();z0=FT.zoom||1;}};
   const move=e=>{const p=P.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(P.size===2&&d0>0)set(z0*d0/Math.max(dist(),1));};
   const up=e=>{P.delete(e.pointerId);if(P.size<2)d0=0;};
@@ -376,7 +376,7 @@ function ftOvClick(e){const b=e.target.closest("[data-fv]");if(!b)return;const a
   else if(a==="rlnext"){const e=$("fEnd");if(e)e.hidden=true;rlNext();}
   else if(a==="rlagain")rlAgain();
   else if(a==="rpslow"){FT.rpAuto=FT.rpAuto===false;b.setAttribute("aria-pressed",FT.rpAuto!==false);}
-  else if(a==="ring"){FT.ring=FT.ring===false;b.setAttribute("aria-pressed",FT.ring);SCRAP_VIS.setRun({ring:FT.ring});}   // like Slow-mo: kept for the visit, not saved
+  else if(a==="ring"){FT.ring=FT.ring===false;b.setAttribute("aria-pressed",FT.ring);if(window.SCRAP_VIS)SCRAP_VIS.setRun({ring:FT.ring});}   // like Slow-mo: kept for the visit, not saved
   else if(a==="results")ftExit();
   else if(a==="2d"){if(!ftTips().map)ftTipDone(false);FT.view2d=!FT.view2d;ST().map2d=FT.view2d;save();b.setAttribute("aria-pressed",FT.view2d);$("fCv").hidden=!FT.view2d;if($("fRing"))$("fRing").hidden=FT.view2d;ftInsets();if(FT.view2d)DEBUGVIEW.draw($("fCv"),F,[],performance.now());}}
 const ftSpLbl=v=>(v===0.5?"½":v===0.25?"¼":v)+"×";

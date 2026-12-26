@@ -39,7 +39,7 @@ function shSlots(){let h="";for(let i=1;i<=SLOTS;i++){const o=buStored(slotKey(i
     h+=`<li><span class="nm"><b>Slot ${i}</b><small>${o?esc(buWhat(o)):"empty"}</small></span><button type="button" class="btn sm" data-shsave="${i}">${SH.ask==="sv:"+i?"Sure?":"Save here"}</button>${o?`<button type="button" class="btn sm ghost" data-shload="${i}">${SH.ask==="ld:"+i?"Sure?":"Load"}</button>`:""}</li>`;}
   return`<div class="card"><h3>On this phone</h3><p>The game saves itself as you play. A slot keeps a copy of it; loading one replaces the game (your settings stay).</p><ul class="shlist">${h}</ul>${ON_ITCH?`<p class="hint">This is the itch.io copy, so its saves are kept apart from the one at scrapline.longlight.games. To move a career across, make a backup code on one and restore it on the other.</p>`:""}</div>`;}
 /* a second tap within the card confirms */
-function shSure(k){if(SH.ask===k){SH.ask=null;return true;}SH.ask=k;shRender();return false;}
+function shSure(k){if(SH.ask===k){if(askSoon())return false;SH.ask=null;return true;}SH.ask=k;askNow();shRender();return false;}   // askSoon: a double tap is not a yes (state.js)
 function shClick(e){if(tmClick(e))return;const x=e.target.closest("[data-shstage],[data-shtool],[data-shsave],[data-shload]");if(!x)return;const c=S.career;
   if(x.dataset.shstage){const w=WORKSHOP_STAGES.find(s=>s.id===x.dataset.shstage);if(!crOn()||!w)return;
     if(c.money<w.price){toast(`Need ${fmt$(w.price-c.money)} more`);return;}if(!shSure("st:"+w.id))return;
@@ -49,7 +49,7 @@ function shClick(e){if(tmClick(e))return;const x=e.target.closest("[data-shstage
     crPay(T.price,`Bought: ${T.name.toLowerCase()}`);S.unlocks.tools[t]=true;save();hud();shRender();toast(`${T.name} bought`);buzz([10,30,10]);return;}
   if(x.dataset.shsave){const i=+x.dataset.shsave;if(TUT_ON){toast("Not during the tutorial: this bot is a loaner");return;}if(!shSure("sv:"+i))return;
     try{localStorage.setItem(slotKey(i),JSON.stringify(S));}catch(err){toast("Couldn't save: storage is full");shRender();return;}shRender();toast(`Saved in slot ${i}`);return;}
-  if(x.dataset.shload){const i=+x.dataset.shload,o=buStored(slotKey(i));if(!o)return;if(!shSure("ld:"+i))return;
+  if(x.dataset.shload){const i=+x.dataset.shload,o=buStored(slotKey(i));if(!o)return;if(buFighting()){toast("Let the fight finish first, then load.");return;}if(!shSure("ld:"+i))return;
     loadSlot(o,`Slot ${i} loaded`);}}
 TAB_RENDER.shop=function(){if(!shRender.bound){shRender.bound=true;$("tab-shop").addEventListener("click",shClick);}SH.ask=null;TM.ask=null;shRender();};
 document.addEventListener("click",e=>{const x=e.target.closest("#shBody [data-shsub]");if(!x)return;SH.sub=x.dataset.shsub;SH.ask=null;shRender();$("panel").scrollTop=0;pageIn($("shBody"));});

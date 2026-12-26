@@ -1,7 +1,7 @@
 /* ---- sim/build.js: K (the build-maths constants) and evalBuild(cfg), the one point where grams and millimetres become
    kg, m, s, J and W. Plan section 4d. It returns, for any cfg (parts.js says the shape):
      valid, errors, totalG / limitG / massKg / limitKg / underBudgetPct   the budget (grams kept for the weight bar)
-     com {x,y} m, comOffsetMm, pull (-1..1, + pulls right), moi kg m^2, polygon [[x,y]..] m, widthM, lengthM
+     com {x,y} m, comOffsetMm, moi kg m^2, polygon [[x,y]..] m, widthM, lengthM
      driveSpeed m/s, accel m/s^2, pushN, turnRate rad/s and turnAccel rad/s^2 (a spin on the spot, as the fight turns it),
      scrubShare (the share of the drive's push the tyres' scrub takes in a turn; 1 or more: it can't pivot), trackM, powerScale (0..1: battery or ESC holding power back), grip,
      wheelbase {id, strafe, latMul, scrubMul, crrMul, underMul, caster, wheels, strafeSpeed} (the wheel layout, 0.1.31),
@@ -191,8 +191,6 @@ function evalBuild(cfgIn,opts){
   const scrubN=FIGHT.scrub*traction*wbScrub,scrubShare=F0>0?scrubN/F0:1;
   const turnRate=trackM>0&&F0>scrubN?2*v0/trackM*(1-scrubN/F0):0;
   const turnAccel=moi>0?Math.max(0,pushN-scrubN)*trackM/2/moi:0;
-  /* pull: with the COM off to one side, the light side's wheels slip first and the heavy side pushes it round */
-  const pull=clamp(-com.x/(trackM/2||1),-1,1);
 
   /* ---- height profile ---- */
   const rWheel=Math.max(wh.radiusMm*M.len*wSize,bd.twoWheel?H*bd.wheelMul/2:0),proud=rWheel-H/2;   // a two-wheel drum's wheels stand taller than it
@@ -221,6 +219,10 @@ function evalBuild(cfgIn,opts){
       /* the most one hit can land (0.1.48.2): a hit only takes the disc's bite out of what it stores, at the top of the bite's
          jitter, and a vertical on a sloped front catches the lip. Bending and shearing are judged on this, not on storedJ */
       hitMaxJ:storedJ*Math.min(0.98,Math.min(0.98,wp.bite*wm.bite*TT.bite*(1+FIGHT.biteJitter))*(FIGHT.lip[wp.id]||1)),reachM:radM,sawJps:wp.sawJps?wp.sawJps*M.power:0});}
+  /* opts.capJ (0.1.82.2): a season's spinner energy cap, so Build and the Bench show the disc as a career fight turns it (the
+     same cut as newBot, sim/fight.js, which never evaluates with a cap of its own) */
+  if((wp.type==="spinner"||wp.type==="saw")&&opts&&opts.capJ>0&&weapon.storedJ>opts.capJ){const cap=opts.capJ,k=Math.sqrt(cap/weapon.storedJ);
+    Object.assign(weapon,{omega:weapon.omega*k,rpm:weapon.rpm*k,tipSpeed:weapon.tipSpeed*k,spinUpS:weapon.spinUpS*cap/weapon.storedJ,hitMaxJ:weapon.hitMaxJ*cap/weapon.storedJ,storedJ:cap,energyJ:cap,capped:true});}
   if(wp.type==="flipper"){const F=wp.forceN*M.mass,stroke=wp.strokeMm*M.len/1000,launchJ=F*stroke;
     Object.assign(weapon,{shots:wp.shots,forceN:F,launchJ,energyJ:launchJ,rechargeS:wp.rechargeS,canLiftKg:F/(K.g*K.flipLever),
       flipHeightM:Math.max(0,launchJ*K.flipEff/(limitKg*K.g)-stroke),reachM:wp.reachMm*M.len/1000,bite:wm.bite});}
@@ -294,7 +296,7 @@ function evalBuild(cfgIn,opts){
 
   const b={cfg,cls:c.id,className:c.name,valid:!errors.length,errors,
     totalG,limitG:c.limitG,massKg,limitKg,underBudgetPct,
-    com,comOffsetMm:Math.hypot(com.x,com.y)*1000,pull,moi,polygon,widthM:W/1000,lengthM:L/1000,
+    com,comOffsetMm:Math.hypot(com.x,com.y)*1000,moi,polygon,widthM:W/1000,lengthM:L/1000,
     driveSpeed,accel,pushN,turnRate,turnAccel,scrubShare,trackM,powerScale,peakW,brushMismatch,grip,
     wheelbase:{id:wb.id,strafe:wb.strafe,latMul:wbLat,scrubMul:wbScrub,crrMul:wb.crrMul,underMul:wb.underMul,caster:!!wb.caster,
       wheels:wheelAt.length,strafeSpeed:v0*wb.strafe,legs:!!wb.legs},

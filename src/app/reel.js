@@ -88,7 +88,7 @@ function rlPlay(ids,title){if(FT.on)return;if(FT.bout&&FT.bout.ev&&!FT.bout.over
    app/daily.js) and each livery goes through lvNorm, so only a real colour, shape and emblem reach the page. A copy: the
    save keeps what it had. null if it isn't a fight log. */
 function rlSafeLog(log){if(!buObjS(log)||!rcOk(Object.assign({},log,{v:RC_V})))return null;
-  return Object.assign({},log,{bots:log.bots.map(b=>Object.assign({},b,{livery:lvNorm(b.livery)}))});}
+  return Object.assign({},log,{arena:rcArena(log.arena),bots:log.bots.map(b=>Object.assign({},b,{livery:lvNorm(b.livery)}))});}
 function rlClip(m){try{const log=rlSafeLog(m.log);if(!log)return null;const s0=Math.max(0,Math.round(m.t0*SIM.STEP_HZ)),s1=Math.min(log.steps,Math.max(s0+1,Math.round(m.t1*SIM.STEP_HZ)));
     const G=ftRpFight(log,s1),k=m.key;
     if(!G.log.some(e=>e.k===k.k&&e.v===k.v&&(k.a==null||e.a===k.a)&&Math.abs(e.t-m.tf)<=REEL.match))return null;

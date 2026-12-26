@@ -32,7 +32,7 @@ setTimeout(function(){if(!fin&&!bad)m.textContent="Still loading… slow connect
    2. Layout, phone first: the 3D view on top (#view), the scrolling tab panel (#panel), the tab bar pinned at the bottom.
       The 3D view and the intro keep the dark colours in both themes: the workshop is lit, not painted.
    3. Shared pieces: cards, buttons, segmented pickers, fields, key-value lists, readouts, the bottom sheet, toast, intro,
-      the update bar (#pwaBar, app/pwa.js) and the backup reminder (#bkBar, app/savecode.js).
+      the update bar (#pwaBar, app/pwa.js), the backup reminder (#bkBar, app/savecode.js) and the "not saving" bar (#svBar, app/state.js).
    4. prefers-reduced-motion (and html.reduce from Settings) and prefers-reduced-transparency, at the bottom.
    Fonts: Titillium Web for the UI, JetBrains Mono (--mono, tabular figures) for readouts. */
 
@@ -310,12 +310,14 @@ html.home #intro .box{margin:auto 0 0}
 /* Settings, Saves and Help open over the start screen */
 html.home #scrim{z-index:85}html.home #sheet{z-index:90}html.home #toast{z-index:95}
 
-#pwaBar,#bkBar{position:absolute;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:60;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:#1D2226;color:#ECEFF1;border:1px solid var(--acc);box-shadow:var(--lift);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .25s,transform .25s}
-#pwaBar.on,#bkBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#pwaBar,#bkBar,#svBar{position:absolute;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:60;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:#1D2226;color:#ECEFF1;border:1px solid var(--acc);box-shadow:var(--lift);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .25s,transform .25s}
+#pwaBar.on,#bkBar.on,#svBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 /* the backup reminder sits under the header, not over the pinned bars and their totals (playtest, 0.1.54.1) */
-#bkBar{bottom:auto;top:calc(58px + env(safe-area-inset-top,0px));transform:translate(-50%,-16px)}
-html.infight #pwaBar,html.infight #bkBar{display:none}   /* never over a fight: they come back after it */
-#pwaBar .btn,#bkBar .btn{flex:0 0 auto}
+#bkBar,#svBar{bottom:auto;top:calc(58px + env(safe-area-inset-top,0px));transform:translate(-50%,-16px)}
+html.infight #pwaBar,html.infight #bkBar,html.infight #svBar{display:none}   /* never over a fight: they come back after it */
+#pwaBar .btn,#bkBar .btn,#svBar .btn{flex:0 0 auto}
+/* the "not saving" bar (0.1.82.2, app/state.js savBar): under a sheet, over the start screen */
+#svBar{z-index:39}html.home #svBar{z-index:82;top:calc(12px + env(safe-area-inset-top,0px))}
 .pwalater{min-width:44px;min-height:44px;padding:0 10px;border-radius:8px;color:#A2AAB1;font-weight:500}
 
 @media (min-width:700px){#app{border-inline:1px solid var(--rule)}#view{flex-basis:42%}}
@@ -561,6 +563,7 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 .fbinfo small.stw{color:var(--read)}
 /* a phone on its side: short cards so the arena keeps its height */
 @media (max-height:560px) and (orientation:landscape){.fbots{top:52px}.fmap{width:52px;height:52px}.fbots.many .fmap{width:40px;height:40px}.fbinfo small.fbst{display:none}.fbar{height:5px}}
+@media (max-height:420px) and (orientation:landscape){.fbots.many{display:grid;grid-template-columns:150px 150px;justify-content:space-between}.fbots.many .fbot{width:auto}}   /* four bots on a short screen sideways: two columns at the edges, so the 2D map has the middle (0.1.82.2) */
 .fcv{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94%,calc(100% - 150px));aspect-ratio:1/1;max-height:calc(100% - 150px);border-radius:10px;background:#161A1D}
 .fpause,.fend{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 32px));padding:18px;border-radius:14px;background:#1D2226f2;border:1px solid var(--rule);text-align:center;pointer-events:auto}
 .fpause p{margin:0 0 12px;font-size:18px;font-weight:700}
@@ -1460,7 +1463,7 @@ const TEST_BUILDS=[
 /* ---- sim/build.js: K (the build-maths constants) and evalBuild(cfg), the one point where grams and millimetres become
    kg, m, s, J and W. Plan section 4d. It returns, for any cfg (parts.js says the shape):
      valid, errors, totalG / limitG / massKg / limitKg / underBudgetPct   the budget (grams kept for the weight bar)
-     com {x,y} m, comOffsetMm, pull (-1..1, + pulls right), moi kg m^2, polygon [[x,y]..] m, widthM, lengthM
+     com {x,y} m, comOffsetMm, moi kg m^2, polygon [[x,y]..] m, widthM, lengthM
      driveSpeed m/s, accel m/s^2, pushN, turnRate rad/s and turnAccel rad/s^2 (a spin on the spot, as the fight turns it),
      scrubShare (the share of the drive's push the tyres' scrub takes in a turn; 1 or more: it can't pivot), trackM, powerScale (0..1: battery or ESC holding power back), grip,
      wheelbase {id, strafe, latMul, scrubMul, crrMul, underMul, caster, wheels, strafeSpeed} (the wheel layout, 0.1.31),
@@ -1650,8 +1653,6 @@ function evalBuild(cfgIn,opts){
   const scrubN=FIGHT.scrub*traction*wbScrub,scrubShare=F0>0?scrubN/F0:1;
   const turnRate=trackM>0&&F0>scrubN?2*v0/trackM*(1-scrubN/F0):0;
   const turnAccel=moi>0?Math.max(0,pushN-scrubN)*trackM/2/moi:0;
-  /* pull: with the COM off to one side, the light side's wheels slip first and the heavy side pushes it round */
-  const pull=clamp(-com.x/(trackM/2||1),-1,1);
 
   /* ---- height profile ---- */
   const rWheel=Math.max(wh.radiusMm*M.len*wSize,bd.twoWheel?H*bd.wheelMul/2:0),proud=rWheel-H/2;   // a two-wheel drum's wheels stand taller than it
@@ -1680,6 +1681,10 @@ function evalBuild(cfgIn,opts){
       /* the most one hit can land (0.1.48.2): a hit only takes the disc's bite out of what it stores, at the top of the bite's
          jitter, and a vertical on a sloped front catches the lip. Bending and shearing are judged on this, not on storedJ */
       hitMaxJ:storedJ*Math.min(0.98,Math.min(0.98,wp.bite*wm.bite*TT.bite*(1+FIGHT.biteJitter))*(FIGHT.lip[wp.id]||1)),reachM:radM,sawJps:wp.sawJps?wp.sawJps*M.power:0});}
+  /* opts.capJ (0.1.82.2): a season's spinner energy cap, so Build and the Bench show the disc as a career fight turns it (the
+     same cut as newBot, sim/fight.js, which never evaluates with a cap of its own) */
+  if((wp.type==="spinner"||wp.type==="saw")&&opts&&opts.capJ>0&&weapon.storedJ>opts.capJ){const cap=opts.capJ,k=Math.sqrt(cap/weapon.storedJ);
+    Object.assign(weapon,{omega:weapon.omega*k,rpm:weapon.rpm*k,tipSpeed:weapon.tipSpeed*k,spinUpS:weapon.spinUpS*cap/weapon.storedJ,hitMaxJ:weapon.hitMaxJ*cap/weapon.storedJ,storedJ:cap,energyJ:cap,capped:true});}
   if(wp.type==="flipper"){const F=wp.forceN*M.mass,stroke=wp.strokeMm*M.len/1000,launchJ=F*stroke;
     Object.assign(weapon,{shots:wp.shots,forceN:F,launchJ,energyJ:launchJ,rechargeS:wp.rechargeS,canLiftKg:F/(K.g*K.flipLever),
       flipHeightM:Math.max(0,launchJ*K.flipEff/(limitKg*K.g)-stroke),reachM:wp.reachMm*M.len/1000,bite:wm.bite});}
@@ -1753,7 +1758,7 @@ function evalBuild(cfgIn,opts){
 
   const b={cfg,cls:c.id,className:c.name,valid:!errors.length,errors,
     totalG,limitG:c.limitG,massKg,limitKg,underBudgetPct,
-    com,comOffsetMm:Math.hypot(com.x,com.y)*1000,pull,moi,polygon,widthM:W/1000,lengthM:L/1000,
+    com,comOffsetMm:Math.hypot(com.x,com.y)*1000,moi,polygon,widthM:W/1000,lengthM:L/1000,
     driveSpeed,accel,pushN,turnRate,turnAccel,scrubShare,trackM,powerScale,peakW,brushMismatch,grip,
     wheelbase:{id:wb.id,strafe:wb.strafe,latMul:wbLat,scrubMul:wbScrub,crrMul:wb.crrMul,underMul:wb.underMul,caster:!!wb.caster,
       wheels:wheelAt.length,strafeSpeed:v0*wb.strafe,legs:!!wb.legs},
@@ -1888,8 +1893,6 @@ const COMBOS=[
   {id:"turn",sev:(b,v)=>v>=1?"bad":"warn",test:b=>b.drive.f0>0&&b.scrubShare>0.8&&b.scrubShare,
     text:(b,v)=>v>=1?"The tyres grip harder than the motors can drag them round: it can't turn on the spot. Fit a stronger drive, or tyres or a wheel layout that scrub less."
       :"Turning is slow ("+n0(b.turnRate*180/Math.PI)+"\u00b0/s): dragging the tyres round takes "+n0(v*100)+"% of the drive's push. A stronger drive or less grippy tyres turn quicker."},
-  {id:"com",sev:"warn",test:b=>Math.abs(b.com.x)>b.widthM*0.02&&b.com.x,
-    text:(b,v)=>"COM "+n0(Math.abs(v)*1000)+" mm off centre: pulls "+(v<0?"right":"left")+"."},
   {id:"nose",sev:"info",test:b=>Math.abs(b.com.y)>b.lengthM*0.15&&b.com.y,
     text:(b,v)=>(v>0?"Nose":"Tail")+"-heavy: the COM sits "+n0(Math.abs(v)*1000)+" mm "+(v>0?"forward":"back")+". "+(v>0?"Good for wedging, worse for turning.":"The front goes light when you push.")},
   {id:"edgeHigh",bench:"gauge",sev:"warn",test:(b,m)=>{const g=WEDGE_GAUGES[b.cls]||[],u=m.gauge?m.gauge.under:g.filter(x=>x<b.height.frontEdgeMm).length;return u>g.length/2&&u;},
@@ -1921,7 +1924,7 @@ function stressReport(b,m){const out=[];m=m||{};
    prediction: the drive test's bot may not reach top speed on the track, a spinner's motor has less torque at low rpm,
    the endurance run has real bursts and real derating. Nothing here is random and nothing is kept: the rig is safe
    (Kelbo, PR 3), so the impact and drop tests report what would break on a fresh bot.
-     benchDrive      a short track: top speed reached, time over it, pull to one side; a spin on the spot
+     benchDrive      a short track: top speed reached, time over it; a spin on the spot
      benchWeapon     spinners: spin-up trace, stored energy, a hit on a fixed anvil, rpm lost, recoil; flippers and
                      lifters: test masses; hammers, crushers, wedges and pushers: strike or ram energy
      benchImpact     a swinging mass hits each face harder and harder (single hits on a fresh bot) until a part behind
@@ -1944,7 +1947,6 @@ const WEDGE_GAUGES={      // the leading-edge heights (mm) of the wedges, lifter
 const BENCH={
   dummy:{S:20,seed:38,style:"aggressive",skill:1,traceS:0.5},   // the test dummy: seconds a dummy, the fight's seed, who drives your bot, the chart's step
   trackM:2.4,        // drive test track, beetle scale (x len)
-  pullYaw:0.12,      // heading drift from an off-centre COM: pull x this x speed / track width (rad/s)
   spinTorque:3,      // a spinner motor's torque runs out below 1/3 of top rpm (full power only above it)
   windage:0.1,       // share of spin-up power lost to air and bearings at top rpm
   kickShare:0.06,    // share of a spinner hit's energy that kicks the attacker back (x the weapon's recoil)
@@ -1991,17 +1993,17 @@ function benchPartName(b,key){const p=b.parts.find(q=>q.key===key);if(!p)return 
   const pp=part(p.slot==="extras"?"extras":p.slot,p.id);return pp?pp.name:key;}
 
 function benchDrive(x){const b=asBuild(x),M=classMult(b.cls),dt=1/STEP_HZ,d=b.drive,m=Math.max(b.massKg,1e-6),track=BENCH.trackM*M.len;
-  const w=Math.max(b.trackM,1e-3),trace=[[0,0,0]];let v=0,s=0,t=0,th=0,lat=0,top=0,n=0;
+  const w=Math.max(b.trackM,1e-3),trace=[[0,0]];let v=0,s=0,t=0,top=0,n=0;
   const moves=d.f0>d.resistN&&d.v0>0;
   while(moves&&s<track&&t<30){const F=Math.min(d.f0*Math.max(0,1-v/d.v0),d.tractionN);v=Math.max(0,v+(F-d.resistN)/m*dt);
-    th+=b.pull*BENCH.pullYaw*v/w*dt;s+=v*Math.cos(th)*dt;lat+=v*Math.sin(th)*dt;t+=dt;if(v>top)top=v;if(++n%3===0)trace.push([t,v,lat]);}
-  if(moves)trace.push([t,v,lat]);
+    s+=v*dt;t+=dt;if(v>top)top=v;if(++n%3===0)trace.push([t,v]);}
+  if(moves)trace.push([t,v]);
   /* the spin on the spot, stepped as the fight steps it (0.1.55.1; sim/fight.js stepDrive at full lock): both sides push
      against the tyres' scrub until they are level */
   const half=w/2,I=Math.max(b.moi,1e-6),scrub=FIGHT.scrub*d.tractionN*b.wheelbase.scrubMul*half/I*dt;
   let om=0,ang=0,ts=0;if(b.turnRate>0)while(ang<2*Math.PI&&ts<20){const Fs=Math.min(d.f0/2*Math.max(0,1-om*half/d.v0),d.tractionN/2);
     om+=2*Fs*half/I*dt;om=om<=scrub?0:om-scrub;ang+=om*dt;ts+=dt;}
-  return{id:"drive",moves,trackM:track,timeS:moves&&s>=track?t:null,topSpeed:top,predicted:b.driveSpeed,driftMm:lat*1000,
+  return{id:"drive",moves,trackM:track,timeS:moves&&s>=track?t:null,topSpeed:top,predicted:b.driveSpeed,
     spinS:ang>=2*Math.PI?ts:null,turnDegS:b.turnRate*180/Math.PI,pushN:b.pushN,trace};}
 
 function benchWeapon(x){const b=asBuild(x),w=b.weapon,dt=1/STEP_HZ,m=Math.max(b.massKg,1e-6),g=K.g,wp=part("weapon",b.cfg.weapon);
@@ -2090,7 +2092,7 @@ function benchDrop(x){const b=asBuild(x),M=classMult(b.cls),hM=BENCH.dropM*M.len
    or no drive on either side). For each: hits landed, energy dealt, the biggest hit, the damage as a share of all the
    dummy has, what broke first and when, when it was first put on its back, what the bot did to itself (recoil, its own
    weapon), and a trace [t, share] for the chart. spec is the fight (newFight's options) so the app can play it back. */
-function benchDummySpec(b,d){const cls=b.cls;return{seed:BENCH.dummy.seed,arena:"box",rules:{roundS:BENCH.dummy.S,koS:1e9},
+function benchDummySpec(b,d){const cls=b.cls;return{seed:BENCH.dummy.seed,arena:"box",rules:Object.assign({roundS:BENCH.dummy.S,koS:1e9},b.weapon.capped?{capJ:b.weapon.storedJ}:null),
   bots:[{cfg:b.cfg,name:"Your bot",driver:{style:BENCH.dummy.style,skill:BENCH.dummy.skill}},{cfg:Object.assign({},d.cfg,{cls}),name:d.name}]};}
 function benchDummy(x){const b=asBuild(x),rows=[];
   for(const d of BENCH_DUMMIES){const F=newFight(benchDummySpec(b,d)),me=F.bots[0],t=F.bots[1],trace=[[0,0]];let seen=0,bigJ=0,first=null,invT=null,outT=null,next=BENCH.dummy.traceS;
@@ -3793,7 +3795,8 @@ function sampPlay(kind,v,e,t){if(!SAMP.on)return false;const ids=(SAMP.sets[kind
   s.playbackRate.value=(0.92+Math.random()*0.16)*(1.08-0.16*e);g.gain.value=Math.min(1,v*1.25);s.connect(g);g.connect(master);s.start(t);return true;}
 /* the ElevenLabs pack (sounds/sfx/): id -> variants (1: "<id>.mp3", n: "<id>1.mp3" .. "<id>n.mp3"); ALL plays on every
    tier, FULL only with samples(on); BEDS are the looped crowds. buf holds decoded files, got the ones asked for. */
-const FX={buf:{},got:{},last:{},until:0,resting:false,want:false,   // want: prep() was asked for before the first tap
+const FX={buf:{},got:{},last:{},until:0,resting:true,want:false,   // resting: asleep until a sound plays (awake)
+     // want: prep() was asked for before the first tap
 
   ALL:{cheer:2,ooh:2,groan:2,clap:2,bell:1,pitopen:1,ratchet:1,drill:1,clamp:1,charger:1,dial:2,flame:2},   // dial: a tuning dial clicks a step (0.1.33); flame: a flame grate lights (0.1.37)
   FULL:{spin_h:1,spin_v:1,spin_drum:1,spin_saw:1,spin_under:1,flip:2,fliphp:1,hammer:2,lifter:1,crush:1,ply:2,hdpe:1,ti:1,ar:1,tyre:2,
@@ -3825,13 +3828,14 @@ function crowd(id){if(!ctx)return;if(id&&!FX.BEDS[id])id=null;if(id===BED.id&&(B
   s.connect(g);g.connect(master);s.start(t,Math.random()*s.buffer.duration);BED.src=s;BED.g=g;}
 /* after stop() the context is suspended (no idle oscillators burning battery); the next hit or whine wakes it */
 function awake(){if(!ctx)return false;FX.resting=false;if(sleepT){clearTimeout(sleepT);sleepT=0;}if(ctx.state==="suspended"){ctx.resume().catch(()=>{});return false;}return ctx.state==="running";}
-function unlock(){if(ctx){if(ctx.state==="suspended")ctx.resume().catch(()=>{});return;}
+/* every tap comes through here. One that makes no sound (no fight on) puts the engine back to sleep (0.1.82.2) */
+function unlock(){if(ctx){if(ctx.state==="suspended")ctx.resume().catch(()=>{});fxDoze();return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{ctx=new AC();}catch(e){ctx=null;return;}
   master=ctx.createGain();master.gain.value=0.55;
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;master.connect(comp);comp.connect(ctx.destination);
   const n=ctx.sampleRate*0.6|0,buf=ctx.createBuffer(1,n,ctx.sampleRate),d=buf.getChannelData(0);let s=22222;
-  for(let i=0;i<n;i++){s=(s*16807)%2147483647;d[i]=s/1073741823.5-1;}noise=buf;sampLoad();FX.WORK.forEach(fxGet);if(FX.want)prep();}
+  for(let i=0;i<n;i++){s=(s*16807)%2147483647;d[i]=s/1073741823.5-1;}noise=buf;sampLoad();FX.WORK.forEach(fxGet);if(FX.want)prep();fxDoze();}
 function hit(e,kind){if(kind==="part"&&!SAMP.on)return;if(!awake())return;const t=ctx.currentTime;
   if(t-lastHit<0.07){if(++hits>3)return;}else hits=0;lastHit=t;
   e=Math.max(0.03,Math.min(1,e||0));const dull=kind==="wall"||kind==="land",vol=0.12+0.6*e;
@@ -7488,7 +7492,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.82.1";
+const VERSION="0.1.82.2";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
@@ -7862,7 +7866,34 @@ const MIGRATE={
 function migrate(o){let v=typeof o.v==="number"?o.v:1;while(v<SAVE_V){if(!MIGRATE[v])return null;o=MIGRATE[v](o);v++;o.v=v;}return o;}
 /* the tutorial (app/help.js) runs on a loaner: nothing it does is written to storage */
 let TUT_ON=false;
-function save(){if(TUT_ON)return;try{localStorage.setItem("scr-save",JSON.stringify(S));}catch(e){return;}buSaved();if(typeof ppSync==="function")ppSync();if(typeof clSoon==="function")clSoon();}   // buSaved: app/savecode.js (asks the browser to keep our storage); ppSync: app/passport.js keeps the Longlight Passport stamp
+/* a save never goes over one this page hasn't seen (0.1.82.2, after PEW's app/savesafe.js). savSeen is the text of scr-save
+   as this page last read or wrote it; savSt says why nothing is being saved ("" when all is well):
+     other    another tab has saved since, so this tab stops here and asks for a reload
+     unread   the stored save couldn't be read (damaged, or from a newer version). It stays where it is until the player
+              restores a backup, loads a slot or starts over
+     fail     the browser refused the write (storage full or blocked); each save tries again
+   The bar (#svBar) says so on every screen but a fight, and the Saves card says "Not saving" (app/menu.js). */
+let savSeen=null,savSt="",savHush=false;
+const SAV_BAR={other:["This game was saved in another tab. Reload to carry on from there.",[["reload","Reload"]]],
+  unread:["Your saved game couldn't be read, so nothing is being saved over it.",[["reload","Reload"],["fresh","Start over"]]],
+  fail:["This phone isn't saving the game. Make a backup code so you don't lose it.",[["code","Back up"],["hush","Later"]]]};
+function savSet(st){if(st===savSt)return;savSt=st;savBar();}
+function savBar(){let b=$("svBar");const m=savHush&&savSt==="fail"?null:SAV_BAR[savSt];
+  if(!b){if(!m)return;b=document.createElement("div");b.id="svBar";b.setAttribute("role","status");($("app")||document.body).appendChild(b);
+    b.addEventListener("click",e=>{const x=e.target.closest("[data-sv]");if(!x)return;const a=x.dataset.sv;
+      if(a==="reload")location.reload();
+      else if(a==="hush"){savHush=true;savBar();}
+      else if(a==="code")buBackupOpen();
+      else if(confirm("Start over? The saved game that couldn't be read is replaced by the one on the screen.")){savMark();save();}});}
+  b.innerHTML=m?`<span>${m[0]}</span>${m[1].map(([k,l],i)=>`<button type="button" class="btn sm${i?"":" pri"}" data-sv="${k}">${l}</button>`).join("")}`:"";
+  b.classList.toggle("on",!!m);}
+/* what is stored now is known to this page, so the next save may replace it (after a restore, a slot or Start over) */
+function savMark(){try{savSeen=localStorage.getItem("scr-save");}catch(e){}savSet("");}
+window.addEventListener("storage",e=>{if(e.key==="scr-save"&&e.newValue!=null&&e.newValue!==savSeen&&savSt!=="unread")savSet("other");});
+function save(){if(TUT_ON||savSt==="other"||savSt==="unread")return;
+  try{const was=localStorage.getItem("scr-save"),now=JSON.stringify(S);if(was!=null&&was!==savSeen){savSet("other");return;}
+    localStorage.setItem("scr-save",now);savSeen=now;}catch(e){savSet("fail");return;}
+  savSet("");buSaved();if(typeof ppSync==="function")ppSync();if(typeof clSoon==="function")clSoon();}   // buSaved: app/savecode.js (asks the browser to keep our storage); ppSync: app/passport.js keeps the Longlight Passport stamp
 function snapshot(){return JSON.parse(JSON.stringify(S));}
 /* saveTrim(o): a save keeps only the top-level fields the game has (the ones freshState() lists). Anything else at the top of
    a save, a save slot or a backup code is left behind (0.1.68.5): the game never read such a field, but it used to carry it
@@ -7889,12 +7920,12 @@ function hydrate(o){if(!buObjS(o)||typeof o.v!=="number"||o.v>SAVE_V||!buObjS(o.
   if(buObjS(n.career)&&"year" in n.career&&!(Number.isInteger(n.career.year)&&n.career.year>=WORLD.startYear&&n.career.year<=WORLD.startYear+9999))n.career.year=WORLD.startYear;
   S=n;if(typeof crSaveGuard==="function")crSaveGuard();   // drops what the game can't run: an unknown event day, R&D project, trophy class (app/career.js)
   return true;}
-function loadSaved(){try{const j=localStorage.getItem("scr-save");if(j&&hydrate(JSON.parse(j)))return true;}catch(e){}S=freshState();return false;}
+function loadSaved(){let j=null;try{j=savSeen=localStorage.getItem("scr-save");if(j&&hydrate(JSON.parse(j)))return true;}catch(e){}S=freshState();if(j)savSet("unread");return false;}
 const SLOTS=3,slotKey=i=>"scr-slot"+i;
 /* a restored game: take it, store it, redraw everything */
-function applyLoaded(o,msg){if(TUT_ON)tutStop();if(!hydrate(o)){toast("That save didn't read right.");return;}if(typeof crReset==="function")crReset();save();applyAll();showTab(ST().tab||"build");toast(msg);}
+function applyLoaded(o,msg){if(TUT_ON)tutStop();if(!hydrate(o)){toast("That save didn't read right.");return;}if(typeof crReset==="function")crReset();save();applyAll();showTab(ST().tab||"build");if(introOn())introPaint();toast(msg);}   // introPaint: a restore from the start screen shows there (0.1.82.2)
 /* loading a save slot keeps this phone's settings (plan section 15) */
-function loadSlot(o,msg){if(TUT_ON)tutStop();const keep=ST();if(!hydrate(o)){toast("That save didn't read right.");return;}if(typeof crReset==="function")crReset();S.settings=keep;save();applyAll();showTab(keep.tab||"build");toast(msg);}
+function loadSlot(o,msg){if(savSt==="other"){toast("Reload first: this game was saved in another tab.");return;}if(TUT_ON)tutStop();const keep=ST();if(!hydrate(o)){toast("That save didn't read right.");return;}if(savSt==="unread")savMark();if(typeof crReset==="function")crReset();S.settings=keep;save();applyAll();showTab(keep.tab||"build");if(introOn())introPaint();toast(msg);}
 
 /* ---- settings that change the page ---- */
 const mqLight=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
@@ -7940,6 +7971,9 @@ function toast(msg){if(toast.hold){(toast.q=toast.q||[]).push(msg);return;}const
 
 /* ---- the bottom sheet (Settings, Back up, Restore …) ---- */
 let sheetBack=null;
+/* a button that asks "Sure?" is answered by tapping it again. A second tap within half a second is the end of a double tap,
+   not an answer (0.1.82.2: it ended careers). askNow() when the question goes up, askSoon() before taking the yes */
+let askT=0;const askNow=()=>{askT=performance.now();},askSoon=()=>performance.now()-askT<500;
 function openSheet(title,html){if(!sheetOn()||!sheetBack)sheetBack=document.activeElement;if(typeof MENU!=="undefined"){MENU.view=null;mBack(false);}if(typeof buRemindHide==="function")buRemindHide();/* the backup reminder never sits over a sheet */$("sheetTitle").textContent=title;$("sheetBody").innerHTML=html;
   $("sheet").classList.add("on");$("scrim").classList.add("on");$("sheetBody").scrollTop=0;$("sheetClose").focus({preventScroll:true});}
 function closeSheet(){if(typeof MENU!=="undefined")MENU.view=null;$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(typeof introOn==="function"&&introOn())introPaint();   /* back on the start screen: a restore or a mode switch shows */if(sheetBack&&sheetBack.focus)sheetBack.focus({preventScroll:true});sheetBack=null;}
@@ -8085,22 +8119,27 @@ function buTry(o){const keep=S;let ok=false;
 function buFullOk(d){return buObj(d)&&d.v===BU_V&&buSaveOk(d.save)&&Array.isArray(d.slots)&&d.slots.length<=SLOTS
   &&d.slots.every(o=>o===null||buSaveOk(o));}
 
+/* a code out of a pasted text: {s: the text with its spaces and line breaks gone, m: the match of re (its first group is the
+   format number), body: the packed part, or null when no checksum fits}. A long code may arrive broken over several lines, so
+   the pieces are joined first; text on a line under it (a mail's footer) is then glued to its end. So when the whole doesn't
+   check out, the breaks after the code are tried as its end, the last 200 of them, from the end back (0.1.82.2). */
+function buPick(text,re){const parts=String(text==null?"":text).split(/[\s\u200B-\u200D\u2060\uFEFF]+/),s=parts.join(""),m=re.exec(s);if(!m)return{s,m:null,body:null};
+  const from=m.index+m[0].length,ends=[];let n=0;for(const p of parts){n+=p.length;if(n>from)ends.push(n);}
+  for(const e of ends.slice(-200).reverse()){const c=s.slice(from,e).replace(/[^A-Za-z0-9_-].*$/,"");   // drop quotes or punctuation pasted after it
+    if(c.length>=7&&buSum(c.slice(0,-6))===c.slice(-6))return{s,m,body:c.slice(0,-6)};}
+  return{s,m,body:null};}
 /* ---- reading a code: {kind:"full",data}. Spaces, line breaks and text around the code are fine.
    Throws buFail(...) with a message for the player. ---- */
 function buRead(text){
-  const s=String(text==null?"":text).replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g,"");
+  const{s,m,body}=buPick(text,/SCR(\d+):/);
   if(!s)throw buFail("empty");
-  const m=/SCR(\d+):/.exec(s);
   if(!m){
     if(/SCRRP\d+:/.test(s))throw buFail("replay");
     if(/(^|[^A-Za-z0-9])[A-Za-z]{2,8}\d+:[A-Za-z0-9_-]/.test(s))throw buFail("other");   // e.g. PEW1:... from another game
     throw buFail("notcode");}
   const n=+m[1];
   if(n!==BU_V)throw buFail(n>BU_V?"newer":"notcode");
-  const c=s.slice(m.index+m[0].length).replace(/[^A-Za-z0-9_-].*$/,"");   // drop quotes or punctuation pasted after it
-  if(c.length<7)throw buFail("damaged");
-  const body=c.slice(0,-6);
-  if(buSum(body)!==c.slice(-6))throw buFail("damaged");
+  if(body==null)throw buFail("damaged");
   let d;try{d=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(new Uint8Array(buUnzip(body))));}catch(e){throw buFail("damaged");}
   if(!buFullOk(d))throw buFail("bad");
   cleanText(d);   // nothing in a restored game or its slots can open a tag (state.js)
@@ -8153,6 +8192,7 @@ function buRestore(text,err){
   {const o=r.data.save,bk=S&&buNum(S.lastBackup)?S.lastBackup:0;if(bk>(buNum(o.lastBackup)?o.lastBackup:0))o.lastBackup=bk;}   // this device's last-backup time survives a restore
   if(!confirm(buAsk(r.data)))return;
   if(!buWrite(r.data)){say("store");return;}
+  if(typeof savMark==="function")savMark();   // the save just written is this page's own (app/state.js)
   closeSheet();applyLoaded(r.data.save,"Backup restored");buPersist();return true;}   // true: restored (the cloud restore, app/cloud.js, needs to know)
 
 /* ===================== SAVE SAFETY: backup files, keep-my-storage, the backup reminder (after PEW 1.76.66) =====================
@@ -8216,7 +8256,7 @@ async function buFileRead(inp){const f=inp.files&&inp.files[0];inp.value="";if(!
    the intro; it tries again later if busy. */
 function buRemindDue(){if(typeof clFresh==="function"&&clFresh(BU_REMIND_DAYS))return false;   // cloud backup on and recent (app/cloud.js)
   return !TUT_ON&&buProgress()&&(!buNum(S.lastBackup)||!S.lastBackup||Date.now()-S.lastBackup>=BU_REMIND_DAYS*864e5);}
-function buBusy(){return buFighting()||sheetOn()||!$("intro").hidden||!!document.querySelector("#pwaBar.on");}
+function buBusy(){return buFighting()||sheetOn()||!$("intro").hidden||!!document.querySelector("#pwaBar.on,#svBar.on");}
 function buRemind(tries){if(buReminded||!buRemindDue())return;
   if(buBusy()){if((tries|0)<20)setTimeout(()=>buRemind((tries|0)+1),30000);return;}
   buReminded=true;
@@ -8249,6 +8289,10 @@ if(typeof document!=="undefined"){   // (check-savecode.js loads this file in no
    Sending: save() (app/state.js) calls clSoon(); the copy goes up once things go quiet (CL_WAIT), never during a fight or
    the tutorial, and not at all when nothing changed since the last copy (fp, a fingerprint of the backup without its
    time). When the page is hidden a pending copy goes with keepalive if it is small enough to.
+   Two phones on one code (0.1.82.2, after PEW 1.76.177): before a copy goes up the one already there is read (clLook). If it
+   isn't the one this phone sent last, another phone has played on, so nothing is sent: backup pauses, the block says what
+   is in the cloud and what is here, and the player picks with Get that game or Keep this one. As the page closes there is
+   no time to look, so a copy only goes then if the last look was under CL_LOOKED ago.
    Restoring: the code typed on another phone fetches the copy, which then goes through the Restore sheet like a pasted
    code: every check (buRead, saveTrim, cleanText, crSaveGuard) and the same confirm. Only then does this phone take on
    the cloud code and back up to it.
@@ -8261,8 +8305,10 @@ if(typeof document!=="undefined"){   // (check-savecode.js loads this file in no
 const CL_URL="https://saves.longlight.games/v1/scrapline/",CL_KEY="scr-cloud";
 const CL_ABC="23456789ABCDEFGHJKMNPQRSTUVWXYZ";   // no 0, 1, I, L or O to misread
 const CL_WAIT=15000,CL_RETRY=60000,CL_KEEPALIVE=60000;   // a keepalive request may carry about 64 KB at most
+const CL_LOOKED=3e5;   // how long one look at the cloud is trusted when the page closes
 const CL_ITCH=typeof ON_ITCH!=="undefined"&&ON_ITCH;   // app/state.js; not defined in the node checks
-let CL=null,clTimer=0,clBusy=false,clErr="",clDirty=false,clForce=false;
+let CL=null,clTimer=0,clBusy=false,clErr="",clDirty=false,clForce=false,clOkAt=0,clThere=null;   // clThere: the other phone's backup, while the player decides
+const clHex=v=>typeof v==="string"?v.replace(/[^0-9a-f]/g,"").slice(0,32):"";
 const clNum=v=>typeof v==="number"&&isFinite(v)&&v>=0&&v<=8.64e15;
 function clClean(t){const c=String(t==null?"":t).toUpperCase().replace(/[^0-9A-Z]/g,"");
   return c.length===16&&[...c].every(ch=>CL_ABC.includes(ch))?c:null;}
@@ -8272,7 +8318,8 @@ function clNew(){let out="";while(out.length<16){const b=crypto.getRandomValues(
 /* this phone's cloud settings, read once; anything odd in the key reads as "off, no code" */
 function clState(){if(CL)return CL;let o=null;if(!CL_ITCH)try{o=JSON.parse(localStorage.getItem(CL_KEY)||"null");}catch(e){}   // the itch copy never reads the key: off, no code
   if(!o||typeof o!=="object"||Array.isArray(o))o={};
-  CL={code:clClean(o.code),on:o.on===true,last:clNum(o.last)?o.last:0,fp:typeof o.fp==="string"?o.fp.replace(/[^0-9a-f]/g,"").slice(0,32):""};
+  CL={code:clClean(o.code),on:o.on===true,last:clNum(o.last)?o.last:0,fp:clHex(o.fp)};
+  if(o.tryFp)CL.tryFp=clHex(o.tryFp);   // a copy that was sent but never answered: it may be up there
   return CL;}
 function clStore(){if(CL_ITCH)return;try{localStorage.setItem(CL_KEY,JSON.stringify(clState()));}catch(e){}}
 /* cyrb128 of the backup without its time: spots a change, nothing more (the server checks every copy on its own) */
@@ -8280,26 +8327,38 @@ function clFp(str){let h1=1779033703,h2=3144134277,h3=1013904242,h4=2773480762;
   for(let i=0;i<str.length;i++){const k=str.charCodeAt(i);h1=h2^Math.imul(h1^k,597399067);h2=h3^Math.imul(h2^k,2869860233);h3=h4^Math.imul(h3^k,951274213);h4=h1^Math.imul(h4^k,2716044179);}
   h1=Math.imul(h3^(h1>>>18),597399067);h2=Math.imul(h4^(h2>>>22),2869860233);h3=Math.imul(h1^(h3>>>17),951274213);h4=Math.imul(h2^(h4>>>19),2716044179);
   h1^=h2^h3^h4;h2^=h1;h3^=h1;h4^=h1;return[h1,h2,h3,h4].map(h=>(h>>>0).toString(16).padStart(8,"0")).join("");}
+/* the fingerprint of a backup, the same before it goes up and after it is read back (buRead tidies the text in one) */
+const clFpOf=d=>clFp(JSON.stringify(Object.assign(cleanText(JSON.parse(JSON.stringify(d))),{at:0})));
+/* is the copy up there the one this phone sent last? True too when there is none, or it can't be read (nothing to lose). A
+   phone that restored before 0.1.82.2 kept no fingerprint, only when that copy was made */
+async function clLook(c){const r=await fetch(CL_URL+c.code,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+  if(r.status!==404){if(!r.ok)throw new Error("cloud "+r.status);
+    const a=await r.json();let d=null;try{d=buRead(a&&a.code).data;}catch(e){}
+    if(d){const f=clFpOf(d);if(f!==c.fp&&f!==c.tryFp&&!(!c.fp&&clNum(a.savedAt)&&a.savedAt<=c.last)){clThere=d;return false;}}}
+  clOkAt=Date.now();return true;}
 const clBusyNow=()=>(typeof TUT_ON!=="undefined"&&TUT_ON)||(typeof buFighting==="function"&&buFighting());
 /* true when cloud backup is on and its last copy is newer than `days` (the backup reminder stays quiet then) */
 function clFresh(days){const c=clState();return c.on&&!!c.code&&c.last>0&&Date.now()-c.last<days*864e5;}
 
-function clSoon(){const c=clState();if(CL_ITCH||!c.on)return;
+function clSoon(){const c=clState();if(CL_ITCH||!c.on||clErr==="newer")return;
   clDirty=true;if(!clTimer)clTimer=setTimeout(()=>clSend(false),CL_WAIT);}
 async function clSend(leaving){clearTimeout(clTimer);clTimer=0;const c=clState();
-  if(CL_ITCH||!c.on||(!clDirty&&!clForce))return;
+  if(CL_ITCH||!c.on||(!clDirty&&!clForce)||clErr==="newer")return;
+  if(typeof savSt!=="undefined"&&(savSt==="other"||savSt==="unread"))return;   // this page's game isn't the one on the phone (app/state.js)
   if(!leaving&&(clBusy||clBusyNow())){clTimer=setTimeout(()=>clSend(false),CL_WAIT);return;}   // never in a fight or the tutorial
   if(leaving&&clBusyNow())return;
   let d,code;try{d=buMake();code=buCode(d);}catch(e){return;}
-  const fp=clFp(JSON.stringify(Object.assign({},d,{at:0})));
+  const fp=clFpOf(d);
   if(fp===c.fp&&!clForce){clDirty=false;return;}
-  if(leaving&&code.length>CL_KEEPALIVE)return;   // too big to go as the page closes: it goes next time
+  if(leaving&&(code.length>CL_KEEPALIVE||clBusy||Date.now()-clOkAt>CL_LOOKED))return;   // too big to go as the page closes, or not sure whose copy is up there: it goes next time
   if(!c.code){c.code=clNew();clStore();}
   clDirty=false;clBusy=true;const was=clForce;clForce=false;
-  try{const r=await fetch(CL_URL+c.code,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({savedAt:Date.now(),code}),keepalive:leaving,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+  try{if(!leaving&&!await clLook(c)){clErr="newer";toast("Another phone has a different game in your cloud backup. See Saves.");return;}
+    c.tryFp=fp;clStore();
+    const r=await fetch(CL_URL+c.code,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({savedAt:Date.now(),code}),keepalive:leaving,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
     if(r.status===413){clErr="big";}
     else if(!r.ok)throw new Error("cloud "+r.status);
-    else{c.last=Date.now();c.fp=fp;clErr="";clStore();}}
+    else{c.last=Date.now();c.fp=fp;delete c.tryFp;clOkAt=Date.now();clErr="";clStore();}}
   catch(e){clDirty=true;clForce=was;clErr=navigator.onLine===false?"offline":"failed";if(!leaving)clTimer=setTimeout(()=>clSend(false),CL_RETRY);}
   finally{clBusy=false;clRender();}}
 
@@ -8309,29 +8368,33 @@ function clAgo(t){const m=Math.round((Date.now()-t)/6e4);if(m<1)return"just now"
   return new Date(t).toLocaleDateString("en-GB",{month:"short",day:"numeric"});}
 const CL_ITCH_INFO="On itch.io every game shares one storage area, so this copy keeps no cloud code and never backs up by itself. Restore from cloud brings a game over from scrapline.longlight.games. To take this one there, use a backup code.";
 function clStatus(){const c=clState();if(CL_ITCH)return"Restore only";
-  return !c.on?"Off":clErr==="offline"?"Offline":clErr?"Not sent":c.last?"Backed up "+clAgo(c.last):"On";}
+  return !c.on?"Off":clErr==="offline"?"Offline":clErr==="newer"?"Paused":clErr?"Not sent":c.last?"Backed up "+clAgo(c.last):"On";}
 function clInfo(){const c=clState();if(CL_ITCH)return CL_ITCH_INFO;
   return !c.on?(c.code?"Off. Your cloud code below still holds the last copy that went up."
       :"Keeps a copy of your backup code online, so it survives a lost phone. Only the game is sent, under a private cloud code, with nothing about you.")
     :clErr==="offline"?"Offline. It backs up once you're connected again."
+    :clErr==="newer"&&clThere?`Backup is paused, because another phone sent a different game. In the cloud: ${buWhat(clThere.save)}${clNum(clThere.at)&&clThere.at?`, sent ${clAgo(clThere.at)}`:""}. On this phone: ${buWhat(S)}. Which one do you want to keep?`
     :clErr==="big"?"This game is too big for cloud backup. Use Save backup file instead."
     :clErr?"The last copy didn't go through. It tries again by itself."
     :c.code?"Keep your cloud code somewhere safe, like a note or a screenshot. It's the only way to bring this game back on a new phone."
     :"It starts with your next save.";}
-function clHtml(){const c=clState();
+const clTwo=()=>clState().on&&clErr==="newer"&&!!clThere;
+function clHtml(){const c=clState(),two=clTwo();
   if(CL_ITCH)return`<p class="clst"><b data-cl-lbl>${clStatus()}</b></p><p class="hint" data-cl-info>${clInfo()}</p>
 <div class="row"><button type="button" class="btn" data-cl-restore>Restore from cloud</button></div>`;   // no switch, no code, no Back up now
   return`<p class="clst"><b data-cl-lbl>${clStatus()}</b></p><p class="hint" data-cl-info>${clInfo()}</p>
 <div class="seg" role="group" data-cl-seg><button type="button" data-cl="1" class="${c.on?"on":""}" aria-pressed="${c.on}">On<small>backs up as you play</small></button><button type="button" data-cl="0" class="${c.on?"":"on"}" aria-pressed="${!c.on}">Off</button></div>
 <div class="clcode" data-cl-box${c.code?"":" hidden"}><span class="lb">Your cloud code</span><code data-cl-code>${c.code?clShow(c.code):""}</code><button type="button" class="btn sm" data-cl-copy>Copy</button></div>
-<div class="row"><button type="button" class="btn" data-cl-now${c.on?"":" hidden"}>Back up now</button><button type="button" class="btn" data-cl-restore>Restore from cloud</button></div>`;}
+<div class="row" data-cl-two${two?"":" hidden"}><button type="button" class="btn pri" data-cl-get>Get that game</button><button type="button" class="btn" data-cl-keep>Keep this one</button></div>
+<div class="row"><button type="button" class="btn" data-cl-now${c.on&&!two?"":" hidden"}>Back up now</button><button type="button" class="btn" data-cl-restore>Restore from cloud</button></div>`;}
 function clRender(){if(typeof document==="undefined")return;const c=clState();
   document.querySelectorAll("[data-cl-lbl]").forEach(el=>{el.textContent=clStatus();});
   document.querySelectorAll("[data-cl-info]").forEach(el=>{el.textContent=clInfo();});
   document.querySelectorAll("[data-cl-seg] button").forEach(b=>{const on=(b.dataset.cl==="1")===c.on;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
   document.querySelectorAll("[data-cl-box]").forEach(el=>{el.hidden=!c.code;});
   document.querySelectorAll("[data-cl-code]").forEach(el=>{el.textContent=c.code?clShow(c.code):"";});
-  document.querySelectorAll("[data-cl-now]").forEach(el=>{el.hidden=!c.on;});}
+  document.querySelectorAll("[data-cl-two]").forEach(el=>{el.hidden=!clTwo();});
+  document.querySelectorAll("[data-cl-now]").forEach(el=>{el.hidden=!c.on||clTwo();});}
 function clRestoreOpen(){
   openSheet("Restore from cloud",`<p class="hint" style="margin-top:0">Type the cloud code from your other phone (Shop › Saves there). It looks like K7QF-2MXP-9WCD-HT4R.</p>
 <input class="clin" id="clIn" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24" spellcheck="false" autocomplete="off" autocapitalize="characters" autocorrect="off" aria-label="Cloud code" aria-describedby="clErr">
@@ -8340,6 +8403,8 @@ function clRestoreOpen(){
   const inp=$("clIn"),err=$("clErr");inp.addEventListener("input",()=>{err.textContent="";});
   inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clFind(inp.value,err);}});
   $("clFind").addEventListener("click",()=>clFind(inp.value,err));}
+function clKeep(){if(!clThere||!confirm("Put this phone's game in the cloud? It replaces the other phone's copy there."))return;
+  const c=clState();c.fp=clFpOf(clThere);clThere=null;clErr="";clStore();clForce=clDirty=true;clSend(false);clRender();}
 async function clFind(text,err){const code=clClean(text);
   if(!code){err.textContent="A cloud code has 16 letters and numbers, like K7QF-2MXP-9WCD-HT4R.";return;}
   if(buFighting()){err.textContent=BU_MSG.busy;return;}
@@ -8354,13 +8419,16 @@ async function clFind(text,err){const code=clClean(text);
   /* the copy is someone else's data until it passes every check: the Restore sheet reads it like a pasted code */
   buRestoreOpen();$("codeIn").value=backup;
   if(buRestore(backup||"\u0000",$("codeErr"))===true&&!CL_ITCH){const c=clState();   // the itch copy forgets the code: nothing to keep in shared storage
-    c.code=code;c.on=true;c.last=clNum(data.savedAt)?Math.min(data.savedAt,Date.now()):Date.now();c.fp="";clErr="";clStore();clRender();}}
+    c.code=code;c.on=true;c.last=clNum(data.savedAt)?Math.min(data.savedAt,Date.now()):Date.now();c.fp=clFpOf(buRead(backup).data);delete c.tryFp;clThere=null;clErr="";clStore();clRender();}}
 if(typeof document!=="undefined"){   // (check-savecode.js loads this file in node, with no page)
-  document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-cl],[data-cl-now],[data-cl-copy],[data-cl-restore]");if(!t)return;const c=clState();
+  document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-cl],[data-cl-now],[data-cl-copy],[data-cl-restore],[data-cl-get],[data-cl-keep]");if(!t)return;const c=clState();
     if(CL_ITCH&&!t.hasAttribute("data-cl-restore"))return;
-    if(t.dataset.cl!=null&&t.closest("[data-cl-seg]")){c.on=t.dataset.cl==="1";clErr="";clStore();if(c.on){clDirty=true;clSend(false);}clRender();}
+    if(t.dataset.cl!=null&&t.closest("[data-cl-seg]")){c.on=t.dataset.cl==="1";clErr="";clThere=null;clStore();if(c.on){clDirty=true;clSend(false);}clRender();}
     else if(t.hasAttribute("data-cl-now")){clForce=true;clDirty=true;clSend(false);document.querySelectorAll("[data-cl-lbl]").forEach(el=>{el.textContent="Sending…";});}
     else if(t.hasAttribute("data-cl-copy")){if(!c.code)return;try{await navigator.clipboard.writeText(clShow(c.code));toast("Cloud code copied");}catch(_){toast("Long-press the code to copy it");}}
+    /* the other phone's game goes through the Restore sheet like any code; keeping this one sends it up */
+    else if(t.hasAttribute("data-cl-get")){if(!clThere)return;clRestoreOpen();$("clIn").value=clShow(c.code);clFind(c.code,$("clErr"));}
+    else if(t.hasAttribute("data-cl-keep"))clKeep();
     else if(t.hasAttribute("data-cl-restore"))clRestoreOpen();});
   addEventListener("pagehide",()=>{if(clDirty)clSend(true);});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&clDirty)clSend(true);});
@@ -8534,12 +8602,14 @@ const PWA=(()=>{
    parts as Shop › Saves, in that order. Its Back button returns to Settings. */
 const MENU={view:null,open:null};
 const SUPPORT_URL="https://longlight.games/support.html";
-function mPlaces(){let n=1;const c=clState();if(c.on&&c.code&&!clErr)n++;
+function mPlaces(){let n=savSt?0:1;const c=clState();if(c.on&&c.code&&c.last>0&&!clErr)n++;
   if(S&&buNum(S.lastBackup)&&S.lastBackup>0&&Date.now()-S.lastBackup<30*864e5)n++;return n;}
-function mBadge(){const n=mPlaces();return n>1?`<span class="mbadge ok">Safe in ${n} places</span>`:`<span class="mbadge worn">Only on this phone</span>`;}
+/* the badge's words; ok when a copy is kept somewhere besides this phone. Not saving: savSt, app/state.js */
+function mSafe(){const n=mPlaces();return savSt?{ok:false,txt:"Not saving"}:n>1?{ok:true,txt:`Safe in ${n} places`}:{ok:false,txt:"Only on this phone"};}
+function mBadge(){const m=mSafe();return`<span class="mbadge ${m.ok?"ok":"worn"}">${m.txt}</span>`;}
 function mCodeNote(){const t=S&&buNum(S.lastBackup)&&S.lastBackup>0?S.lastBackup:0;if(!t)return"Not made yet";
   const d=Math.floor((Date.now()-t)/864e5);return d<1?"Made today":d<2?"Made yesterday":`Made ${d} days ago`;}
-function mPhoneNote(){return"Saved as you play"+(S&&S.mode==="career"&&S.career?" · "+buWhat(S).replace(/, €.*$/,""):"");}
+function mPhoneNote(){if(savSt)return{other:"Saved in another tab since. Reload to carry on.",unread:"The saved game couldn't be read",fail:"This phone isn't saving right now"}[savSt];return"Saved as you play"+(S&&S.mode==="career"&&S.career?" · "+buWhat(S).replace(/, €.*$/,""):"");}
 const mChev='<svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 function mSavesCard(){const c=clState();
   return`<div class="card msaves"><div class="mhd"><h3>Saves</h3>${mBadge()}</div>
@@ -8582,7 +8652,7 @@ function mPauseHtml(){const s=ST();
 <div class="fpnav"><button type="button" class="mrow" data-fv="psaves"><span><b>Saves</b><small data-fpsv></small></span>${mChev}</button><button type="button" class="mrow" data-fv="pset"><span><b>Settings</b></span>${mChev}</button><button type="button" class="mrow" data-fv="phelp"><span><b>Help</b></span>${mChev}</button></div>
 ${typeof whyLink==="function"?whyLink("menu","fsup","Support Longlight"):FT_SUPPORT}</div>`;}
 function mPauseFill(){const p=$("fPctx"),c=$("fClock");if(p)p.textContent=c?c.textContent+" left on the clock":"";
-  const n=mPlaces(),s=document.querySelector("[data-fpsv]");if(s){s.textContent=n>1?`Safe in ${n} places`:"Only on this phone";s.className=n>1?"ok":"worn";}}
+  const m=mSafe(),s=document.querySelector("[data-fpsv]");if(s){s.textContent=m.txt;s.className=m.ok?"ok":"worn";}}
 function mPauseClick(a){if(a==="psaves")mSaves("phone");else if(a==="pset"){MENU.open=null;openSettings();}else if(a==="phelp"){MENU.open="help";openSettings();}}
 document.addEventListener("click",e=>{
   const q=e.target.closest&&e.target.closest("[data-mq]");
@@ -8638,7 +8708,7 @@ function goTo(dest){const[t,s]=String(dest).split("/");
   closeSheet();   // a link inside a sheet (the first event's "Try the Bench first") goes to the page, not behind the sheet
   if(t==="settings"){openSettings();return;}
   showTab(t);$("panel").scrollTop=0;pageIn(document.querySelector("#tab-"+t+">div"));}
-document.addEventListener("click",e=>{const x=e.target.closest("[data-go]");if(x)goTo(x.dataset.go);});
+document.addEventListener("click",e=>{const x=e.target.closest("[data-go]");if(x&&!x.closest("#intro"))goTo(x.dataset.go);});   // the start screen's own Continue and Daily challenge are not tabs (its listener, below)
 /* countTo: a number in the header counts to its new value in half a second, with the change floating under it for a moment */
 function countTo(el,to,fmt,anim){const from=el._v;el._v=to;cancelAnimationFrame(el._raf||0);
   if(!anim||from==null||from===to||reduced()||document.hidden){el.textContent=fmt(to);return;}
@@ -8741,13 +8811,13 @@ function introPaint(){const seen=!!ST().seen,box=$("intro");
   }else{
     const other=S.mode==="career"?"sandbox":"career";
     $("introMain").innerHTML=btn('data-go="continue" class="hcont"',"Continue",esc(introWhere()));
-    $("introMore").innerHTML=btn(`data-mode="${other}"`,other==="career"?"Career":"Sandbox",other==="career"?"Switch to your career garage":"Switch to the sandbox garage")
+    $("introMore").innerHTML=btn(`data-mode="${other}"`,other==="career"?"Career":"Sandbox",other!=="career"?"Switch to the sandbox garage":S.career?"Switch to your career garage":"Its own garage. Twenty seasons to the Scrapline Open.")
       +btn('data-go="daily"',"Daily challenge","One fight, the same for everyone today");
   }
   $("introHint").hidden=seen;
-  const n=mPlaces(),dot=$("introSaves").querySelector(".hdot"),any=seen;
-  dot.hidden=!any;dot.classList.toggle("ok",n>1);
-  $("introSaves").setAttribute("aria-label",!any?"Saves":n>1?`Saves, safe in ${n} places`:"Saves, only on this phone");}
+  const m=mSafe(),dot=$("introSaves").querySelector(".hdot"),any=seen;
+  dot.hidden=!any;dot.classList.toggle("ok",m.ok);
+  $("introSaves").setAttribute("aria-label",any?"Saves, "+m.txt.charAt(0).toLowerCase()+m.txt.slice(1):"Saves");}
 function introClose(){document.documentElement.classList.remove("home");$("intro").hidden=true;}
 $("intro").addEventListener("click",e=>{
   const h=e.target.closest("[data-h]");
@@ -8802,8 +8872,9 @@ const FACE_LBL={front:"Front",back:"Rear",left:"Left",right:"Right",top:"Top"};
 const SEV_LBL={bad:["broke","Bad"],warn:["worn","Weak"],info:["info","Note"],good:["ok","Good"]};
 const VERDICT={valid:["ok","Ready"],flaws:["worn","Flaws"],over:["broke","Over"],invalid:["broke","Can't fit"]};
 const clone=o=>JSON.parse(JSON.stringify(o));
-/* evalBuild at the season's weight limit (the career's rule changes, app/team.js crLimitG) */
-const bEv=cfg=>SIM.evalBuild(cfg,{limitG:crLimitG(SIM.normCfg(cfg).cls)});
+/* evalBuild under the season's rules: the weight limit and the spinner energy cap (app/team.js crLimitG, crCapJ) */
+const bRules=cls=>({limitG:crLimitG(cls),capJ:crCapJ(cls)});
+const bEv=cfg=>SIM.evalBuild(cfg,bRules(SIM.normCfg(cfg).cls));
 
 /* ---- the bot and its draft for the class on the Build tab ---- */
 function bCls(){const c=ST().buildCls;return tblGet(SIM.CLASSES,c)?c:"beetle";}   // tblGet: one of the table's own classes (state.js)
@@ -8821,7 +8892,7 @@ function bBot(cls){cls=cls||bCls();if(!tblGet(SIM.CLASSES,cls))cls=bCls();   // 
 const draft=()=>bBot().draft;
 /* evalBuild results for this draft, kept until it changes */
 let bEvalKey="",bEvalRes=null;
-function bEval(){const k=crLimitG(bCls())+JSON.stringify(draft());if(k!==bEvalKey){bEvalKey=k;bEvalRes=bEv(draft());}return bEvalRes;}
+function bEval(){const k=JSON.stringify(bRules(bCls()))+JSON.stringify(draft());if(k!==bEvalKey){bEvalKey=k;bEvalRes=bEv(draft());}return bEvalRes;}
 const bTry=mut=>{const c=clone(draft());mut(c);return c;};
 
 /* change the draft. Refused (with the grams) if it would put the bot over the limit, or further over than it is: that
@@ -8829,6 +8900,9 @@ const bTry=mut=>{const c=clone(draft());mut(c);return c;};
 function bSet(mut,why){const before=bEval(),c=bTry(mut),r=bEv(c),over=r.totalG-r.limitG;
   if(over>0&&over>Math.max(0,before.totalG-before.limitG)){
     toast(r.limitG<before.limitG?`That lowers the limit to ${fmtG(r.limitG)}: the bot would be ${fmtG(over)} over. Take something off first.`:`${fmtG(over)} over the ${r.className} limit. Take something off first.`);buzz(30);return false;}
+  {const b=bBot(),free=x=>JSON.stringify([x.layout,x.tune]);   // the fitted bot is in the arena: like fitting, dials and moved parts wait (0.1.82.2)
+    if(crOn()&&S.career.day&&S.career.day.cls===bCls()&&b.cfg&&SIM.sameParts(b.cfg,b.draft)&&SIM.sameParts(b.cfg,c)&&free(c)!==free(b.draft)){
+    toast("You're at an event: turn dials and move parts after it");return false;}}
   bBot().draft=SIM.normCfg(c);bNormed.add(bBot().draft);bLayoutSync();save();bRender();if(why)toast(why);return true;}
 /* moving parts and turning the dials are free: if the draft and the fitted bot have the same parts, the fitted bot takes
    the new layout and dials (0.1.33) */
@@ -8839,7 +8913,7 @@ const buzz=ms=>{try{if(!reduced()&&navigator.vibrate)navigator.vibrate(ms);}catc
 function bStress(){const r=bEval(),m=typeof benchMeasured==="function"?benchMeasured(bCls(),draft()):null,eng=tmHas("engineer");
   if(!eng)return m?SIM.stressReport(r,m):r.stress;
   /* the engineer works the impact and drop tests out on paper for the draft (kept until the draft changes) */
-  const k=JSON.stringify(draft());if(bStress.k!==k){bStress.k=k;bStress.paper={impact:SIM.runBench(r,"impact"),drop:SIM.runBench(r,"drop")};}
+  const k=bEvalKey;if(bStress.k!==k){bStress.k=k;bStress.paper={impact:SIM.runBench(r,"impact"),drop:SIM.runBench(r,"drop")};}
   const mm=Object.assign({},bStress.paper,m||{}),bench=id=>(SIM.COMBOS.find(c=>c.id===id)||{}).bench;
   return SIM.stressReport(r,mm).map(l=>l.measured&&!(m&&m[bench(l.id)])?Object.assign({},l,{measured:false,paper:tmFirst(eng.name)}):l);}
 
@@ -9125,7 +9199,7 @@ function bFitBar(r){const b=bBot(),fb=$("fitBar");
   const what=[n?`${n} new part${n===1?"":"s"}`:"",off?`${off} taken off`:""].filter(Boolean).join(", ")||"Parts changed";
   fb.hidden=false;
   const blk=ok?crFitBlock(b.draft):null;
-  fb.innerHTML=`<span class="ft"><b>${b.cfg?what:"Nothing fitted yet"}</b>${!ok?(r.totalG>r.limitG?(crOn()&&bCls()===LEGACY.cls&&crLegend()?`Over the champion's limit: ${fmtG(r.limitG)} at legend level ${crLegend()}, not ${fmtG(SIM.CLASSES[bCls()].limitG)}`:"Over the limit"):"Can't be fitted: "+esc(r.errors[0]||"")):blk?`<span class="worn">${esc(blk)}</span>`:`${fmt$(bill.cost)} · ${b.cfg||!crOn()?crFitHours(bill)+" h in the workshop":"first build, no hours"}`}</span>${b.cfg?'<button type="button" class="btn sm ghost" data-act="undo">Undo</button>':""}<button type="button" class="btn sm pri" data-act="fit"${ok&&!blk?"":" disabled"}>Fit</button>`;}
+  fb.innerHTML=`<span class="ft"><b>${b.cfg?what:"Nothing fitted yet"}</b>${!ok?(r.totalG>r.limitG?(crOn()&&bCls()===LEGACY.cls&&crLegend()?`Over the champion's limit: ${fmtG(r.limitG)} at legend level ${crLegend()}, not ${fmtG(SIM.CLASSES[bCls()].limitG)}`:"Over the limit"):"Can't be fitted: "+esc(r.errors[0]||"")):blk?`<span class="worn">${esc(blk)}</span>`:!crOn()?`Free here · ${fmt$(bill.cost)} in a career`:`${fmt$(bill.cost)} · ${b.cfg?crFitHours(bill)+" h in the workshop":"first build, no hours"}`}</span>${b.cfg?'<button type="button" class="btn sm ghost" data-act="undo">Undo</button>':""}<button type="button" class="btn sm pri" data-act="fit"${ok&&!blk?"":" disabled"}>Fit</button>`;}
 
 /* ---- fit: show the bill, then charge it (once the career exists) ---- */
 function bFitOpen(){const b=bBot(),r=bEval();if(!r.valid)return;const blk=crFitBlock(b.draft);if(blk){toast(blk);return;}
@@ -9142,13 +9216,23 @@ function bFitDo(){const b=bBot(),bill=SIM.fitBill(b.cfg,b.draft),c=crOn()?S.care
   bClearDamage(b,bill);b.cfg=clone(b.draft);bNormed.add(b.cfg);save();hud();closeSheet();bRender();toast(c?`Fitted · ${fmt$(bill.cost)}`:"Fitted");buzz([10,30,10]);shopSfx("ratchet");if((curTab==="bench"||curTab==="fight"||curTab==="career")&&TAB_RENDER[curTab])TAB_RENDER[curTab]();}
 
 /* new parts come undamaged, and parts taken off take their damage with them; everything else keeps its damage. Damage keys
-   are part keys (sim/build.js parts: drive0, wheel1, battery, weapon, selfright ...) or armour_<face> for a plate. */
-function bClearDamage(b,bill){const d=b.damage,hit=k=>{for(const x in d)if(k(x))delete d[x];};
-  for(const l of bill.lines.concat(bill.removed)){const s=l.slot;
+   are part keys (sim/build.js parts: drive0, wheel1, battery, weapon, selfright ...) or armour_<face> for a plate. A
+   failure goes with its part too (0.1.82.2): a dead controller, a smoking or dead battery, a bent disc. Another metal or
+   disc profile alone buys a new disc, not a new weapon, so the weapon keeps its share of the damage (its hit points
+   follow the metal); a disc that was bent is straight again. Call it before the draft goes on. */
+function bClearDamage(b,bill){const d=b.damage,f=b.flags||(b.flags={}),hit=k=>{for(const x in d)if(k(x))delete d[x];};
+  const lines=bill.lines.concat(bill.removed),has=s=>lines.some(l=>l.slot===s);
+  if(has("electronics"))delete f.esc;
+  if(has("battery")){delete f.smoke;delete f.cell;}
+  if(has("weapon")||has("weaponMaterial"))delete f.bent;
+  if(d.weapon>0&&has("weaponMaterial")&&!has("weapon")){const was=pitHp(SIM.evalBuild(b.cfg),"weapon"),now=pitHp(SIM.evalBuild(b.draft),"weapon");
+    d.weapon=d.weapon>=was-0.01?Math.ceil(now):Math.round(now*d.weapon/was*100)/100;}   // a destroyed one stays destroyed
+  for(const l of lines){const s=l.slot;
     if(s==="armour")hit(x=>x==="armour_"+l.face);
     else if(s==="drive")hit(x=>/^drive\d$/.test(x));
     else if(s==="wheels")hit(x=>/^wheel\d$/.test(x));
-    else if(s==="weapon"||s==="weaponMaterial")hit(x=>x==="weapon");
+    else if(s==="weapon")hit(x=>x==="weapon");
+    else if(s==="weaponMaterial")continue;
     else if(s==="extras")hit(x=>x===l.id);
     else hit(x=>x===s);}}
 
@@ -9174,8 +9258,9 @@ function bClick(e){const t=e.target;let x;
   if((x=t.closest("[data-load]"))){const k=x.dataset.load,src=k[0]==="t"?SIM.TEST_BUILDS.find(t=>"t:"+t.id===k):bDesigns()[+k.slice(1)];if(!src||!src.cfg||typeof src.cfg!=="object")return;
     const cfg=Object.assign(clone(src.cfg),{cls:bCls()}),r=bEv(cfg);
     B.sel=null;bBot().draft=SIM.normCfg(cfg);bNormed.add(bBot().draft);bLayoutSync();save();bRender();
-    const bill=SIM.fitBill(bBot().cfg,bBot().draft);toast(r.totalG>r.limitG?`${src.name} is over the limit in this class`:`${src.name} loaded into the draft${bill.lines.length?" · fitting it costs "+fmt$(bill.cost):""}`);return;}
-  if((x=t.closest("[data-del]"))){const k=x.dataset.del;if(B.delKey!==k){B.delKey=k;bRender();clearTimeout(bClick.t);bClick.t=setTimeout(()=>{B.delKey=null;if(curTab==="build")bRender();},3000);return;}
+    const bill=SIM.fitBill(bBot().cfg,bBot().draft);toast(r.totalG>r.limitG?`${src.name} is over the limit in this class`:`${src.name} loaded into the draft${bill.lines.length?" · "+(crOn()?"fitting it costs "+fmt$(bill.cost):"free to fit here, "+fmt$(bill.cost)+" in a career"):""}`);return;}
+  if((x=t.closest("[data-del]"))){const k=x.dataset.del;if(B.delKey!==k){B.delKey=k;bRender();askNow();clearTimeout(bClick.t);bClick.t=setTimeout(()=>{B.delKey=null;if(curTab==="build")bRender();},3000);return;}
+    if(askSoon())return;
     const L=bDesigns(),d=L.splice(+k.slice(1),1)[0];B.delKey=null;save();bRender();toast(`Deleted ${d?d.name:"the design"}`);return;}
   if((x=t.closest("[data-act]"))){const a=x.dataset.act;
     if(a==="armour-all"){const id=draft().armour[B.face];bSet(c=>{for(const f of ["front","back","left","right"])c.armour[f]=id;},`${bName("armour",id)} on all four sides`);}
@@ -9242,7 +9327,7 @@ const BN={anim:{},open:null,pick:[]};
 /* why a test is worth running, for the tests the sheet has no row for */
 const BN_WHY={drop:"a big flipper throw, landing both ways up",dummy:"three boxes that don't fight back, with a replay"};
 const BN_DESC={
-  drive:"A short straight and a spin on the spot: top speed, time over the track, pull to one side.",
+  drive:"A short straight and a spin on the spot: top speed, time over the track, turning.",
   weapon:"Spin-up, stored energy and a hit on a fixed anvil; flippers and lifters against test masses; hammers, crushers, spears and rams by their energy; a flame by its reach and the heat it puts into a motor.",
   impact:"A swinging mass hits each face harder and harder until something behind it breaks: when the plate gives and which part dies first.",
   gauge:"Feeler gauges at the edge heights common in this class, slid under your front edge.",
@@ -9258,7 +9343,7 @@ function bnSig(cfg){const k=JSON.stringify(bnNorm(cfg));let s=bnSigMemo.get(k);
   if(s==null){const n=bnNorm(cfg);n.layout=SIM.autoLayout(n).place;s=JSON.stringify(n);if(bnSigMemo.size>200)bnSigMemo.clear();bnSigMemo.set(k,s);}
   return cleanStr(s);}   // cleanStr: the same swap a loaded save gets (state.js), so a stored fingerprint still matches after a reload
 let bnCache={sig:"",b:null,res:{}};
-function bnBuild(cfg){const sig=bnSig(cfg);if(bnCache.sig!==sig)bnCache={sig,b:bEv(cfg),res:{}};return bnCache;}
+function bnBuild(cfg){const sig=bnSig(cfg),key=sig+JSON.stringify(bRules(SIM.normCfg(cfg).cls));if(bnCache.sig!==key)bnCache={sig:key,b:bEv(cfg),res:{}};return bnCache;}
 function bnResult(cfg,id){const c=bnBuild(cfg);if(!c.res[id])c.res[id]=SIM.runBench(c.b,id);return c.res[id];}
 /* the tests that have run on this bot as it is fitted now ([] if none, or if it has changed since) */
 function bnDone(bot){const r=bot&&bot.bench;return bot&&bot.cfg&&r&&typeof r==="object"&&Array.isArray(r.done)&&r.sig===bnSig(bot.cfg)?r.done.filter(id=>SIM.BENCH_TESTS.some(t=>t.id===id)):[];}
@@ -9281,10 +9366,9 @@ const bn1=v=>(Math.round(v*10)/10).toLocaleString("en-GB"),bn0=v=>Math.round(v).
 const rd=s=>`<b class="readout">${s}</b>`;
 function bnPartList(l){return l.map(p=>esc(p.name)).join(", ");}
 const BN_TEXT={
-  drive:(r,b)=>{const M=SIM.classMult(b.cls),straight=Math.abs(r.driftMm)<4*M.len;
+  drive:(r,b)=>{
     return[`Top speed ${rd(bn1(r.topSpeed)+" m/s")} <small>(predicted ${bn1(r.predicted)})</small>`,
       r.timeS!=null?`${bn1(r.trackM)} m in ${rd(bn1(r.timeS)+" s")}`:`<span class="broke">Doesn't move</span>`,
-      straight?"Runs straight":`Pulls ${r.driftMm<0?"left":"right"} ${rd(bn0(Math.abs(r.driftMm))+" mm")} over the track`,
       r.spinS!=null?`Spins on the spot in ${rd(bn1(r.spinS)+" s")} (${bn0(r.turnDegS)}°/s)`:"Can't spin on the spot",
       `Push ${rd(bn0(r.pushN)+" N")}`];},
   weapon:(r,b)=>{if(r.kind==="spin")return[r.spinUpS!=null?`Full speed ${rd(bn0(r.rpm)+" rpm")} in ${rd(bn1(r.spinUpS)+" s")} <small>(predicted ${isFinite(r.predicted)?bn1(r.predicted):"–"})</small>, 90% in ${bn1(r.t90)} s`:`<span class="broke">Doesn't reach ${bn0(r.rpm)} rpm in a minute</span>${r.t90!=null?`, 90% in ${bn1(r.t90)} s`:""}`,
@@ -9655,7 +9739,7 @@ function ctlMount(host){ctlUnmount();CTL.scheme=ST().controls==="tactical"?"tact
     :`<div class="ctltap" data-c="tap" aria-hidden="true"></div><i class="ctlmark" hidden></i>
       <p class="ctlhint2">Tap the floor to drive there · tap them to attack · tap your bot to back off</p>
       <button type="button" class="ctlbtn ctlsr" data-c="sr" aria-label="Self-right" hidden><span>Self-right</span></button>`;
-  host.appendChild(el);CTL.el=el;CTL.on=true;
+  host.appendChild(el);CTL.el=el;CTL.on=true;CTL.host=host;
   const pad=el.querySelector("[data-c=pad]"),wpn=el.querySelector("[data-c=wpn]"),sr=el.querySelector("[data-c=sr]"),sl=el.querySelector("[data-c=sl]"),tap=el.querySelector("[data-c=tap]");
   const cap=(e)=>{try{e.target.setPointerCapture(e.pointerId);}catch(x){}};
   if(pad){pad.addEventListener("pointerdown",e=>{if(CTL.stick)return;e.preventDefault();cap(e);const r=pad.getBoundingClientRect();
@@ -9677,6 +9761,9 @@ function ctlMount(host){ctlUnmount();CTL.scheme=ST().controls==="tactical"?"tact
    shot (0.1.81.2). A gamepad is read only on live steps, so ctlRead skips a button already held at the first of them (no CTL.last yet) */
 function ctlPress(){const F=FT.F;if(F&&!F.over&&!FT.hold&&!FT.tipHold&&!FT.paused)CTL.wPress=true;}
 function ctlUnmount(){if(CTL.el&&CTL.el.parentNode)CTL.el.parentNode.removeChild(CTL.el);CTL.el=null;CTL.on=false;CTL.stick=null;CTL.keys={};}
+/* Controls or Hand changed in Settings from a paused fight: build the overlay again as the fight goes on (0.1.82.2) */
+function ctlRemount(o){if(!CTL.el||(CTL.scheme===(ST().controls==="tactical"?"tactical":"direct")&&CTL.left===!!ST().leftHanded))return false;
+  const spin=CTL.wToggle;ctlMount(CTL.host);CTL.wToggle=spin;if(o)ctlButtons(o,false);return true;}
 /* the stick: knob offset from where the thumb landed, at most 56 px */
 const CTL_R=56;
 function ctlStickVec(){const s=CTL.stick;if(!s)return null;let dx=s.x-s.x0,dy=s.y-s.y0;const d=Math.hypot(dx,dy);if(d>CTL_R){dx*=CTL_R/d;dy*=CTL_R/d;}
@@ -9838,7 +9925,7 @@ function flFinish(F){if(!flBeats(F))return 0;const ms=FEEL.beat[F.reason],el=$("
   d.innerHTML=`<b>${F.reason==="ko"?"Knockout":F.reason==="pit"?"In the pit":"Time"}</b><span>${big?esc(win.name)+" wins":"It goes to the judges"}</span>`;el.appendChild(d);
   if(big){const o=F.bots.filter(o=>!o.mini&&o.team!==F.winner&&o.out).sort((a,b)=>b.outAt-a.outAt)[0];
     if(o&&!FT.view2d)SCRAP_VIS.fx([{k:"finish",v:o.i}]);
-    if(!FT.rp&&!reduced())SCRAP_VIS.setRun({ring:true});   // down to ringside for the finish; the next fight starts high again (ftEnter)
+    if(!FT.rp&&!reduced()&&window.SCRAP_VIS)SCRAP_VIS.setRun({ring:true});   // down to ringside for the finish; the next fight starts high again (ftEnter)
     if(!FT.rp)buzz(mine?[40,60,40,60,120]:[160]);}
   else if(!FT.rp)buzz([20,40,20]);
   return ms;}
@@ -10091,7 +10178,7 @@ function ftVoicePm(F){if(F.pmSaid||F.drill||!F.over||F.reason==="stopped"||FT.on
 SCRAP_VOICE.onCap=(text,who)=>{const el=$("fCap");if(!el||!FT.on)return;el.textContent=(who==="a"?"Duncan: ":"Jess: ")+text;el.hidden=false;el.classList.toggle("fcom",who!=="a");
   clearTimeout(ftVoicePm.t);ftVoicePm.t=setTimeout(()=>{el.hidden=true;},Math.max(2200,text.length*70));};
 function ftLoop(){if(!FT.raf)FT.raf=requestAnimationFrame(ftFrame);}
-function ftPause(on){const F=FT.F;if(!F||F.over)return;FT.paused=on;if(on){SCRAP_SOUND.stop();SCRAP_VOICE.stop();}else{FT.last=performance.now();FT.acc=0;ftLoop();}
+function ftPause(on){const F=FT.F;if(!F||F.over)return;FT.paused=on;if(on){SCRAP_SOUND.stop();SCRAP_VOICE.stop();}else{if(FT.on&&FT.you&&ctlRemount(F.bots[0]))ftInsets();FT.last=performance.now();FT.acc=0;ftLoop();}
   const p=$("fPause");if(p){p.hidden=!on||!!FT.rp;if(on){mPauseFill();const r=p.querySelector("[data-fv=resume]");if(r)r.focus({preventScroll:true});}}const b=document.querySelector('[data-fv="pause"]');if(b)b.setAttribute("aria-pressed",on);if(FT.on)ftOverlay();}
 function ftFrame(now){FT.raf=0;const F=FT.F;if(!F)return;
   if(curTab!=="fight"||document.hidden){if(!F.over&&!FT.paused)ftPause(true);return;}
@@ -10213,7 +10300,7 @@ function ftEnter(){const F=FT.F;FT.on=true;if(window.SCRAP_VIS)SCRAP_VIS.setRun(
   const pos=$("fRpPos");if(pos){pos.addEventListener("pointerup",()=>{if(FT.rp)FT.rp.drag=false;});pos.addEventListener("blur",()=>{if(FT.rp)FT.rp.drag=false;});
     pos.addEventListener("input",()=>{FT.rp.drag=true;$("fRpT").textContent=ftT(Math.max(0,FT.F.rules.roundS-pos.value/SIM.STEP_HZ));});
     pos.addEventListener("change",()=>{FT.rp.drag=false;ftSeek(+pos.value);});}
-  SCRAP_VIS.setRun({reduce:reduced(),fxLow:fxLow(),mark:FT.you&&!FT.rp?0:null,ring:!!FT.rp&&FT.ring!==false});   // mark: the forward arrow on the bot you drive (vis/arena.js fwdMark); ring: a replay is seen from the low ringside camera (vis/cam.js) until Ringside is switched off
+  if(window.SCRAP_VIS)SCRAP_VIS.setRun({reduce:reduced(),fxLow:fxLow(),mark:FT.you&&!FT.rp?0:null,ring:!!FT.rp&&FT.ring!==false});   // mark: the forward arrow on the bot you drive (vis/arena.js fwdMark); ring: a replay is seen from the low ringside camera (vis/cam.js) until Ringside is switched off
   if(ftGL()){SCRAP_VIS.setFight(F);SCRAP_VIS.setView("arena");}
   if(FT.you){CONTROLS.mount(el);if(FT.F&&FT.F.bots[0])ctlButtons(FT.F.bots[0],false);}   // 0.1.57: the buttons fit the bot from the first frame (no Weapon on a pusher)
   if(tip){const ok=el.querySelector("[data-fv=tipok]");if(ok&&tip.drive)ok.focus({preventScroll:true});}
@@ -10233,7 +10320,7 @@ function ftCvFit(r,t,bt){const cv=$("fCv");if(!cv)return;const side=Math.round(M
 function ftPinchOn(){const v=$("view");if(!v||FT.pinch)return;const P=FT.ptrs=new Map();let d0=0,z0=1;
   const skip=e=>!!e.target.closest("button,input,[data-c=pad],.fbot,.fpit,.fend,.fpause");
   const dist=()=>{const [a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
-  const set=z=>{FT.zoom=Math.max(0.55,Math.min(1.8,z));SCRAP_VIS.setRun({zoom:FT.zoom});};
+  const set=z=>{FT.zoom=Math.max(0.55,Math.min(1.8,z));if(window.SCRAP_VIS)SCRAP_VIS.setRun({zoom:FT.zoom});};
   const down=e=>{if(e.isPrimary)P.clear();if(!FT.on||skip(e))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){d0=dist();z0=FT.zoom||1;}};
   const move=e=>{const p=P.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(P.size===2&&d0>0)set(z0*d0/Math.max(dist(),1));};
   const up=e=>{P.delete(e.pointerId);if(P.size<2)d0=0;};
@@ -10264,7 +10351,7 @@ function ftOvClick(e){const b=e.target.closest("[data-fv]");if(!b)return;const a
   else if(a==="rlnext"){const e=$("fEnd");if(e)e.hidden=true;rlNext();}
   else if(a==="rlagain")rlAgain();
   else if(a==="rpslow"){FT.rpAuto=FT.rpAuto===false;b.setAttribute("aria-pressed",FT.rpAuto!==false);}
-  else if(a==="ring"){FT.ring=FT.ring===false;b.setAttribute("aria-pressed",FT.ring);SCRAP_VIS.setRun({ring:FT.ring});}   // like Slow-mo: kept for the visit, not saved
+  else if(a==="ring"){FT.ring=FT.ring===false;b.setAttribute("aria-pressed",FT.ring);if(window.SCRAP_VIS)SCRAP_VIS.setRun({ring:FT.ring});}   // like Slow-mo: kept for the visit, not saved
   else if(a==="results")ftExit();
   else if(a==="2d"){if(!ftTips().map)ftTipDone(false);FT.view2d=!FT.view2d;ST().map2d=FT.view2d;save();b.setAttribute("aria-pressed",FT.view2d);$("fCv").hidden=!FT.view2d;if($("fRing"))$("fRing").hidden=FT.view2d;ftInsets();if(FT.view2d)DEBUGVIEW.draw($("fCv"),F,[],performance.now());}}
 const ftSpLbl=v=>(v===0.5?"½":v===0.25?"¼":v)+"×";
@@ -10671,9 +10758,9 @@ const PIT_NAMES={wheel:"Wheel swap",belt:"New belt",pod:"Drive pod swap",battery
 function pitTunes(cfg){const t=SIM.normTune(cfg.tune);
   return SIM.TUNE_IDS.filter(k=>SIM.tuneOn(k,cfg.weapon)).map(k=>{const T=SIM.TUNE[k],v=t[k];   // 0.1.48: only the dials this bot has (no Tooth count without a disc)
     return{k,name:T.name,v,label:T.labels[v-T.min],steps:[-1,1].map(d=>{const n=v+d;if(n<T.min||n>T.max)return{d,ok:false,why:"end of the dial"};
-      const r=SIM.evalBuild(Object.assign({},cfg,{tune:Object.assign({},t,{[k]:n})}));return{d,ok:!r.errors.length,why:r.errors.length?"over the limit":""};})};});}
+      const r=bEv(Object.assign({},cfg,{tune:Object.assign({},t,{[k]:n})}));return{d,ok:!r.errors.length,why:r.errors.length?"over the limit":""};})};});}
 function pitFronts(cfg){const w=SIM.part("weapon",cfg.weapon);if(!w||SIM.OWN_FRONT.indexOf(w.type)>=0||SIM.ALL_ROUND.indexOf(w.id)>=0)return null;
-  return SIM.PARTS.front.map(p=>{const lock=crPartLock("front",p.id),r=SIM.evalBuild(Object.assign({},cfg,{front:p.id}));
+  return SIM.PARTS.front.map(p=>{const lock=crPartLock("front",p.id),r=bEv(Object.assign({},cfg,{front:p.id}));   // bEv: against this season's limit, as Build does (app/build.js)
     return{id:p.id,name:p.name,cur:p.id===(cfg.front||"none"),ok:!lock&&!r.errors.length,why:lock||(r.errors.length?"over the limit":"")};});}
 /* hp of a damage key on a build */
 function pitHp(b,key){if(key.indexOf("armour_")===0){const a=b.armourMapJ[key.slice(7)];return a?a.hpJ:0;}
@@ -11061,18 +11148,25 @@ function rcCode(log){const d={v:RC_V,ver:VERSION,seed:log.seed,arena:log.arena,r
 function rcBotOk(b){const D=b.driver,num=(o,k)=>o[k]==null||buNum(o[k]);
   if(b.team!=null&&!buNum(b.team)||!(b.damage==null||buObj(b.damage)&&Object.keys(b.damage).every(k=>num(b.damage,k))))return false;
   return D==null||buObj(D)&&num(D,"skill")&&(D.style==null||typeof D.style==="string");}
-function rcOk(d){if(!buObj(d)||d.v!==RC_V||!buNum(d.seed)||!tblGet(SIM.ARENAS,d.arena)||!buObj(d.rules)||["roundS","koS","capJ"].some(k=>d.rules[k]!=null&&!(buNum(d.rules[k])&&d.rules[k]>0))||!(d.ver==null||typeof d.ver==="string")||!buNum(d.steps)||d.steps<1||d.steps>60*600||!buObj(d.inputs))return false;
+/* the arena a code names: a table id, or an arena with a season's extra hazards, which a career fight gets as an object
+   (crFightRules, app/team.js). Only its id and how many extras it has are read; the numbers come from the game's own tables,
+   so a code can't bring an arena of its own (0.1.82.2). null: not one of ours */
+function rcArena(a){if(typeof a==="string")return tblGet(SIM.ARENAS,a)?a:null;
+  const A=buObj(a)&&tblGet(SIM.ARENAS,a.id);if(!A||!Array.isArray(a.hazards))return null;
+  const add=RULES_BY_SEASON.filter(r=>r.hazard&&r.hazard.arena===A.id).map(r=>r.hazard.h).slice(0,Math.max(0,a.hazards.length-A.hazards.length));
+  return add.length?Object.assign({},A,{hazards:A.hazards.concat(add)}):A.id;}
+function rcOk(d){if(!buObj(d)||d.v!==RC_V||!buNum(d.seed)||!rcArena(d.arena)||!buObj(d.rules)||["roundS","koS","capJ"].some(k=>d.rules[k]!=null&&!(buNum(d.rules[k])&&d.rules[k]>0))||!(d.ver==null||typeof d.ver==="string")||!buNum(d.steps)||d.steps<1||d.steps>60*600||!buObj(d.inputs))return false;
   if(!Array.isArray(d.bots)||d.bots.length<2||d.bots.length>6)return false;
   for(const b of d.bots){if(!buObj(b)||!buObj(b.cfg)||!tblGet(SIM.CLASSES,b.cfg.cls)||SIM.unknownIds(b.cfg).length||(b.name!=null&&typeof b.name!=="string")||!rcBotOk(b))return false;}
   for(const k in d.inputs){const p=d.inputs[k];if(!buObj(p)||!Number.isInteger(p.n)||p.n<0||p.n>d.steps+1||typeof p.d!=="string")return false;}
   return true;}
-function rcRead(text){const s=String(text==null?"":text).replace(/[\s​-‍⁠﻿]+/g,"");if(!s)throw new Error("empty");
-  const m=/SCRRP(\d+):/.exec(s);if(!m)throw new Error(/SCR\d+:/.test(s)?"save":"notcode");
+function rcRead(text){const{s,m,body}=buPick(text,/SCRRP(\d+):/);if(!s)throw new Error("empty");   // buPick: app/savecode.js
+  if(!m)throw new Error(/SCR\d+:/.test(s)?"save":"notcode");
   if(+m[1]!==RC_V)throw new Error(+m[1]>RC_V?"newer":"notcode");
-  const c=s.slice(m.index+m[0].length).replace(/[^A-Za-z0-9_-].*$/,"");if(c.length<7)throw new Error("damaged");
-  const body=c.slice(0,-6);if(buSum(body)!==c.slice(-6))throw new Error("damaged");
+  if(body==null)throw new Error("damaged");
   let d;try{d=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(new Uint8Array(buUnzip(body))));}catch(e){throw new Error("damaged");}
   if(!rcOk(d))throw new Error("bad");
+  d.arena=rcArena(d.arena);
   d.bots=d.bots.map(b=>Object.assign({},b,{cfg:SIM.normCfg(Object.assign({},b.cfg)),name:String(b.name||"Bot").slice(0,40),livery:lvNorm(b.livery)}));   // a bad livery is dropped, not fatal
   return d;}
 function rcShareOpen(){const R=FT.rounds[FT.rv];if(!R||!ftReplayOk(R.F)){toast("This fight can't be shared");return;}let code="";try{code=rcCode(R.log);}catch(e){}
@@ -11248,7 +11342,7 @@ function rlPlay(ids,title){if(FT.on)return;if(FT.bout&&FT.bout.ev&&!FT.bout.over
    app/daily.js) and each livery goes through lvNorm, so only a real colour, shape and emblem reach the page. A copy: the
    save keeps what it had. null if it isn't a fight log. */
 function rlSafeLog(log){if(!buObjS(log)||!rcOk(Object.assign({},log,{v:RC_V})))return null;
-  return Object.assign({},log,{bots:log.bots.map(b=>Object.assign({},b,{livery:lvNorm(b.livery)}))});}
+  return Object.assign({},log,{arena:rcArena(log.arena),bots:log.bots.map(b=>Object.assign({},b,{livery:lvNorm(b.livery)}))});}
 function rlClip(m){try{const log=rlSafeLog(m.log);if(!log)return null;const s0=Math.max(0,Math.round(m.t0*SIM.STEP_HZ)),s1=Math.min(log.steps,Math.max(s0+1,Math.round(m.t1*SIM.STEP_HZ)));
     const G=ftRpFight(log,s1),k=m.key;
     if(!G.log.some(e=>e.k===k.k&&e.v===k.v&&(k.a==null||e.a===k.a)&&Math.abs(e.t-m.tf)<=REEL.match))return null;
@@ -11318,7 +11412,7 @@ function shSlots(){let h="";for(let i=1;i<=SLOTS;i++){const o=buStored(slotKey(i
     h+=`<li><span class="nm"><b>Slot ${i}</b><small>${o?esc(buWhat(o)):"empty"}</small></span><button type="button" class="btn sm" data-shsave="${i}">${SH.ask==="sv:"+i?"Sure?":"Save here"}</button>${o?`<button type="button" class="btn sm ghost" data-shload="${i}">${SH.ask==="ld:"+i?"Sure?":"Load"}</button>`:""}</li>`;}
   return`<div class="card"><h3>On this phone</h3><p>The game saves itself as you play. A slot keeps a copy of it; loading one replaces the game (your settings stay).</p><ul class="shlist">${h}</ul>${ON_ITCH?`<p class="hint">This is the itch.io copy, so its saves are kept apart from the one at scrapline.longlight.games. To move a career across, make a backup code on one and restore it on the other.</p>`:""}</div>`;}
 /* a second tap within the card confirms */
-function shSure(k){if(SH.ask===k){SH.ask=null;return true;}SH.ask=k;shRender();return false;}
+function shSure(k){if(SH.ask===k){if(askSoon())return false;SH.ask=null;return true;}SH.ask=k;askNow();shRender();return false;}   // askSoon: a double tap is not a yes (state.js)
 function shClick(e){if(tmClick(e))return;const x=e.target.closest("[data-shstage],[data-shtool],[data-shsave],[data-shload]");if(!x)return;const c=S.career;
   if(x.dataset.shstage){const w=WORKSHOP_STAGES.find(s=>s.id===x.dataset.shstage);if(!crOn()||!w)return;
     if(c.money<w.price){toast(`Need ${fmt$(w.price-c.money)} more`);return;}if(!shSure("st:"+w.id))return;
@@ -11328,7 +11422,7 @@ function shClick(e){if(tmClick(e))return;const x=e.target.closest("[data-shstage
     crPay(T.price,`Bought: ${T.name.toLowerCase()}`);S.unlocks.tools[t]=true;save();hud();shRender();toast(`${T.name} bought`);buzz([10,30,10]);return;}
   if(x.dataset.shsave){const i=+x.dataset.shsave;if(TUT_ON){toast("Not during the tutorial: this bot is a loaner");return;}if(!shSure("sv:"+i))return;
     try{localStorage.setItem(slotKey(i),JSON.stringify(S));}catch(err){toast("Couldn't save: storage is full");shRender();return;}shRender();toast(`Saved in slot ${i}`);return;}
-  if(x.dataset.shload){const i=+x.dataset.shload,o=buStored(slotKey(i));if(!o)return;if(!shSure("ld:"+i))return;
+  if(x.dataset.shload){const i=+x.dataset.shload,o=buStored(slotKey(i));if(!o)return;if(buFighting()){toast("Let the fight finish first, then load.");return;}if(!shSure("ld:"+i))return;
     loadSlot(o,`Slot ${i} loaded`);}}
 TAB_RENDER.shop=function(){if(!shRender.bound){shRender.bound=true;$("tab-shop").addEventListener("click",shClick);}SH.ask=null;TM.ask=null;shRender();};
 document.addEventListener("click",e=>{const x=e.target.closest("#shBody [data-shsub]");if(!x)return;SH.sub=x.dataset.shsub;SH.ask=null;shRender();$("panel").scrollTop=0;pageIn($("shBody"));});
@@ -11530,7 +11624,7 @@ function crTitleLine(){const c=S.career;if(!c||c.act<3)return"";const T=crTitle(
   return`<p class="worn"><b>The title is someone else's.</b> ${n?`You've won the Open ${n===1?"once":n+" times"} <small>(${yrs})</small>.`:""}</p><p class="hint">Your weight limit and the fields are back to normal. Win the ${esc(crEv(LEGACY.final).name)} to take it back.</p>`;}
 /* the hall of fame: a line for a career as it stands (crHallRow), kept when the career ends (crHallAdd, once a career) */
 function crHallRow(c,end){const T=crTitle(c),ev=buObjS(c.events)?Object.keys(c.events).map(k=>c.events[k]).filter(r=>r&&!r.forfeit&&!r.dev):[];
-  return{team:String(lvMine().name||"").slice(0,40),y0:c.year-c.season,y1:c.year,seasons:Math.min(WORLD.seasons,c.season+(end==="done"?0:1)),events:ev.length,wins:ev.filter(r=>r.place===1).length,titles:T.wins,best:T.best,rep:c.rep|0,act:c.act|0,end};}
+  return{team:String(lvMine().name||"").slice(0,40),y0:c.year-c.season,y1:c.year-(end==="done"?1:0),seasons:Math.min(WORLD.seasons,c.season+(end==="done"?0:1)),events:ev.length,wins:ev.filter(r=>r.place===1).length,titles:T.wins,best:T.best,rep:c.rep|0,act:c.act|0,end};}
 function crHallAdd(end){const c=S.career;if(!c||c.hof)return;const row=crHallRow(c,end);if(!row.events)return;c.hof=true;
   if(!Array.isArray(S.hall))S.hall=[];S.hall.push(row);S.hall.sort((a,b)=>b.titles.length-a.titles.length||b.rep-a.rep);if(S.hall.length>LEGACY.hallMax)S.hall.length=LEGACY.hallMax;}
 function crHallCard(){const c=S.career,rows=(Array.isArray(S.hall)?S.hall:[]).filter(r=>buObjS(r)&&Array.isArray(r.titles)).map(r=>({r,now:false}));
@@ -11599,7 +11693,7 @@ function crCrew(day,i){const e=day.field[i];if(!e.left||!Object.keys(e.left).len
 /* a match is over: put it in the day's table or bracket. res {wt, teams, Fs} */
 function crRecord(day,nx,res,stopped){const k=EVENT_KINDS[day.kind],idx=nx.idx,F=res.Fs[res.Fs.length-1];
   const winIdx=idx[res.teams.indexOf(res.wt)];
-  if(k.format==="league"){const a=idx[0],b=idx[1],draw=!stopped&&res.Fs.length===1&&F.winner==null,w=draw?null:winIdx;
+  if(k.format==="league"){const a=idx[0],b=idx[1],draw=crDrawn(day,res,stopped),w=draw?null:winIdx;
     day.res.push({a,b,w});const sa=SIM.damageShare(F.bots[0].b,F.bots[0].st),sb=SIM.damageShare(F.bots[1].b,F.bots[1].st);
     if(w==null){day.field[a].pts+=1;day.field[b].pts+=1;}else day.field[w].pts+=3;
     day.field[a].diff+=sb-sa;day.field[b].diff+=sa-sb;day.i++;}
@@ -11611,8 +11705,11 @@ function crRecord(day,nx,res,stopped){const k=EVENT_KINDS[day.kind],idx=nx.idx,F
       score:nx.bo>1?`${res.wins[me]||0}–${Object.keys(res.wins).filter(t=>+t!==me).reduce((a,t)=>a+res.wins[t],0)}`:"",how:stopped?"forfeit":F.reason,t:F.endT});
     if(idx.length===2){const o=day.field[idx.find(i=>i!==0)],dr=day.fights[day.fights.length-1].draw;if(o&&o.id)metMeet(F.cls,o.id,F,dr?null:won,stopped?"forfeit":null);}   // the matchup card's record (0.1.61)
     const fx=day.fights[day.fights.length-1],duel=idx.length===2;
-    for(const [kk,i] of idx.entries())if(res.teams[kk]!==me&&day.field[i].rival){const g=crRivalMeet(day.field[i].rival,won,{cls:day.cls,wp:day.field[0].cfg.weapon,how:stopped?"forfeit":F.reason,duel});
+    if(!fx.draw)for(const [kk,i] of idx.entries())if(res.teams[kk]!==me&&day.field[i].rival){   // a draw is nobody's win (0.1.82.2): the rival's record and story wait
+      const g=crRivalMeet(day.field[i].rival,won,{cls:day.cls,wp:day.field[0].cfg.weapon,how:stopped?"forfeit":F.reason,duel});
       if(g.grudge){fx.grudge=1;if(g.rep)fx.rep=g.rep;}}}}
+/* a league fight the judges couldn't split: a point each. A bracket always has a winner */
+const crDrawn=(day,res,stopped)=>EVENT_KINDS[day.kind].format==="league"&&!stopped&&res.Fs.length===1&&res.Fs[0].winner==null;
 const crAnd=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a.join("");
 /* a rumble or tag team's finishing order by team: the winner, then who's still going, then the least damaged */
 function crRank(F,wt,teams,stopped){const T=Array.from(new Set(teams)),sc=t=>{const os=F.bots.filter(o=>o.team===t&&!o.mini);return os.reduce((a,o)=>a+(o.out||o.fx.dead?2:0)+SIM.damageShare(o.b,o.st),0)/os.length;};
@@ -11663,8 +11760,14 @@ function crPlaceTxt(kind,place){const k=tblGet(EVENT_KINDS,kind),f=k?k.format:""
    - a result or a trophy that isn't a record is dropped, and so is a trophy in a class the game doesn't have, and a kit line
      whose class doesn't exist or isn't its design's class;
    - an R&D project that isn't in RND is put down.
-   A real save passes untouched. */
-function crSaveGuard(){const c=S.career;if(!buObjS(c))return;
+   A real save passes untouched, but for one thing (0.1.82.2): a bot that was fitted with a new controller or battery before then
+   may still carry the old one's failure, with nothing on the bill to mend it. A dead controller always has a damaged part
+   behind it, and so does a smoking or dead battery, so a failure on a whole part is dropped. */
+function crSaveGuard(){const c=S.career;
+  const heal=(d,f)=>{if(!buObjS(f))return;d=buObjS(d)?d:{};if(!(d.electronics>0))delete f.esc;if(!(d.battery>0)){delete f.smoke;delete f.cell;}};
+  for(const g of [S.bots,S.parked])for(const k in g)if(buObjS(g[k]))heal(g[k].damage,g[k].flags);
+  if(!buObjS(c))return;
+  if(buObjS(c.day)&&Array.isArray(c.day.field))for(const e of c.day.field)if(buObjS(e))heal(e.dmg,e.flags);
   const isCls=x=>!!tblGet(SIM.CLASSES,x);
   if(Array.isArray(c.results))c.results=c.results.filter(buObjS);
   if(Array.isArray(c.trophies))c.trophies=c.trophies.filter(t=>buObjS(t)&&(t.cls==null||isCls(t.cls)));
@@ -11683,7 +11786,7 @@ function crFinish(day){const c=S.career,e=crEv(day.ev),k=EVENT_KINDS[day.kind],p
   const T0=e.id===LEGACY.final?crTitle(c):null,holder=!!(T0&&T0.held&&c.act>=3),def=holder&&place===1;
   if(def){prize=Math.round(prize*(1+LEGACY.prizeStep*T0.level));rep+=LEGACY.repDefend;}
   if(prize>0)crEarn(prize,`${e.name}: ${def?"title defended":crPlaceTxt(day.kind,place)}`);c.rep+=rep;
-  const b=bBot(day.cls),me=day.field[0];if(bnSig(b.cfg)===bnSig(me.cfg)){b.damage=clone(me.dmg);b.flags=crFlags(me.flags);}
+  const b=bBot(day.cls),me=day.field[0];if(SIM.sameParts(b.cfg,me.cfg)){b.damage=clone(me.dmg);b.flags=crFlags(me.flags);}
   c.events[day.key]={place,prize,rep};
   c.seq=(c.seq||0)+1;c.results.unshift({seq:c.seq,y:c.year,w:c.week,ev:e.id,name:e.name,cls:day.cls,kind:day.kind,place,prize,rep,fights:day.fights});if(c.results.length>40)c.results.length=40;
   if(place===1)tpAward(def?"defend":day.kind==="champ"?"title":"win",def?{id:e.id,name:`${e.name}: defence ${T0.run}`,venue:e.venue}:e,day.cls);   // a trophy card (app/help.js)
@@ -11733,7 +11836,7 @@ function crLiveCheck(){const c=S.career,day=c&&c.day;if(!day||!day.live||(FT.bou
 function crAfterMine(day,nx,res,driven,stopped){const c=S.career,me=res.teams[0];
   if(!stopped){const e=crEv(day.ev),rv={};nx.idx.forEach((i,k)=>{if(day.field[i]&&day.field[i].rival)rv[k]=true;});   // the highlight reel (app/reel.js)
     for(const F of res.Fs)rlConsider(F,{ev:e.name,key:day.key,label:nx.label,y:c.year,wk:c.week,rival:rv,final:nx.label==="final",champ:day.kind==="champ"});}
-  c.driverXp+=(driven?TIME.xp.drive:TIME.xp.sim)+(res.wt===me&&!stopped?TIME.xp.win:0);
+  c.driverXp+=(driven?TIME.xp.drive:TIME.xp.sim)+(res.wt===me&&!stopped&&!crDrawn(day,res)?TIME.xp.win:0);
   crRecord(day,nx,res,stopped);
   for(const i of nx.idx)if(i!==0)crCrew(day,i);
   crAdvance(day);
@@ -11773,9 +11876,10 @@ function crClose(force){const c=S.career;if(!crOn())return;
     if(e&&!c.events[crKey(e)]&&!crCantEnter(e)){openSheet("Skip this week's event?",`<p><b>${esc(e.name)}</b> is this week and you haven't entered. Closing the week skips it.</p><div class="row"><button type="button" class="btn pri" data-cr="close-ok">Skip it and close the week</button></div><p class="hint">To fight it instead, close this and enter it from its card on the Career tab.</p>`);return;}}
   if(!c.day&&!force){const w=SIM.CLASS_IDS.map(cls=>crBill(cls)).filter(b=>b&&b.lines.length),can=w.some(b=>b.lines.some(l=>l.cost<=c.money&&l.hours<=c.hours));   // only ask when something could be fixed now
     if(can){const cost=w.reduce((a,b)=>a+b.cost,0);openSheet("Close the week with repairs waiting?",`<p>There ${w.length>1?"are repairs":"is a repair list"} of <b>${fmt$(cost)}</b> still on the Workshop: repairs card. A bot goes to its next event with whatever isn't fixed.</p><div class="row"><button type="button" class="btn pri" data-cr="close-ok">Close the week anyway</button></div><p class="hint">To fix it first, close this and use Fix everything on the Career tab.</p>`);return;}}
-  if(c.day){const d=c.day;d.out=true;const b=bBot(d.cls);if(bnSig(b.cfg)===bnSig(d.field[0].cfg)){b.damage=clone(d.field[0].dmg);b.flags=crFlags(d.field[0].flags);}
+  if(c.day){const d=c.day;d.out=true;const b=bBot(d.cls);if(SIM.sameParts(b.cfg,d.field[0].cfg)){b.damage=clone(d.field[0].dmg);b.flags=crFlags(d.field[0].flags);}
     c.events[d.key]={place:null,prize:0,rep:0,forfeit:true};c.day=null;c.entered=null;}
-  closeSheet();crCloseWeek();if(c.over)return;save();hud();crRender();
+  closeSheet();crCloseWeek();save();hud();crRender();if(c.over)return;   // saved when the career has just ended too (0.1.82.2)
+ 
   const e=crThisWeek();toast(`Week ${c.week}${e?` · ${e.name} this week`:""}`);shopSfx("charger");}
 /* one week closed: rent and wages out, the next week's hours in. False when the bank stepped in (a sheet is up) */
 function crCloseWeek(){const c=S.career,st=crStage();crPay(st.rent,`Rent: ${st.name.toLowerCase()}`);tmWages();CR.end=null;c.last=null;
@@ -11795,14 +11899,15 @@ function crSkipAsk(){const c=S.career,n=crSkipTarget();if(!n)return;const w=n.we
     <div class="row"><button type="button" class="btn pri" data-cr="skip-ok">Skip ${w} week${w>1?"s":""}</button></div>`);}
 function crSkip(){const c=S.career,n=crSkipTarget();closeSheet();if(!n)return;let guard=0;
   while(c.week<n.week&&!c.over&&guard++<TIME.weeks){if(!crCloseWeek())break;}
-  if(c.over)return;save();hud();crRender();const e=crThisWeek();toast(`Week ${c.week}${e?` · ${e.name} this week`:""}`);shopSfx("charger");}
+  save();hud();crRender();if(c.over)return;const e=crThisWeek();toast(`Week ${c.week}${e?` · ${e.name} this week`:""}`);shopSfx("charger");}
 /* rent you can't pay: the one loan, or the end */
 function crBroke(){const c=S.career;c.broke++;
   if(!c.loan.taken){c.loan={taken:true,owed:Math.round(TIME.loan*(1+TIME.loanRate))};c.money+=TIME.loan;crLedger(TIME.loan,`Loan from ${WORLD.bank}`);save();hud();
     openSheet("Broke",`<p>The rent bounced. ${esc(ftCap(WORLD.bank))} lends you <b>${fmt$(TIME.loan)}</b>, once. You owe ${fmt$(c.loan.owed)}; half of every prize goes to paying it back.</p><p class="hint">They won't do it twice.</p>`);return false;}
   crHallAdd("broke");c.over=true;save();hud();crRender();
   openSheet("The end of the line",`<p>Broke again, and ${esc(WORLD.bank)} doesn't lend twice. The workshop's keys go back to the owner.</p><p>${crSummary()}</p><div class="row"><button type="button" class="btn pri" data-cr="restart">Start a new career</button></div><p class="hint">Your designs stay.</p>`);return true;}
-function crSummary(){const c=S.career,wins=c.results.filter(r=>r.place===1).length;return`${svNum(c.season)+1} season${c.season?"s":""} · ${c.results.length} events · ${wins} won · rep ${svNum(c.rep)}`;}
+/* counted as the hall of fame counts (c.results keeps only the last 40) */
+function crSummary(){const c=S.career,r=crHallRow(c,c.done?"done":"broke");return`${svNum(r.seasons)} season${r.seasons>1?"s":""} · ${r.events} events · ${r.wins} won · rep ${svNum(c.rep)}`;}
 function crSeasonEnd(){const c=S.career,a=Math.min(c.act,2),act=TIME.acts[c.act],ch=SEASON_EVENTS.find(e=>e.act===a&&e.kind==="champ"),r=ch&&c.events[c.year+":"+ch.id];
   const best=c.results.filter(x=>x.y===c.year).sort((x,y)=>x.place-y.place||y.prize-x.prize)[0];
   let up=false;if(c.act<2&&((r&&r.place&&r.place<=2)||c.rep>=act.repTo))up=true;else if(c.act===2&&r&&r.place===1)up=true;
@@ -11819,7 +11924,7 @@ function crSeasonEnd(){const c=S.career,a=Math.min(c.act,2),act=TIME.acts[c.act]
     :T.held?`<p class="ok"><b>You go into ${svNum(c.year)} as the champion</b>${T.run>1?`, ${T.run} Opens in a row`:""}. Legend level ${svNum(T.level)}, ${esc(crLegendName(T.level))}: your ${SIM.CLASSES[LEGACY.cls].name.toLowerCase()} limit is now ${fmtG(crLimitG(LEGACY.cls))}, so check the Build tab before your next event.</p>`
     :T.wins.length?`<p class="hint">You go into ${svNum(c.year)} as the challenger.</p>`:"";
   setTimeout(()=>openSheet(c.done?"Twenty seasons":"A new season",`<p>${c.done?"That's the career: twenty seasons.":`Season ${svNum(c.season)+1}, ${svNum(c.year)}.`} ${best?`Best of last season: ${esc(best.name)}, ${crPlaceTxt(best.kind,best.place)}.`:"Nothing entered last season."}</p>${rlSheetBtn()}
-    ${up?`<p class="ok"><b>Up to the ${esc(TIME.acts[c.act].name)} act.</b> ${esc(TIME.acts[c.act].line)}</p>`:c.act===2?`<p class="hint">To move up: win the ${esc(ch.name)}.</p>`:c.act<3?`<p class="hint">To move up: place top two at the ${esc(ch.name)}, or reach rep ${act.repTo} (you have ${svNum(c.rep)}).</p>`:""}
+    ${c.done?"":up?`<p class="ok"><b>Up to the ${esc(TIME.acts[c.act].name)} act.</b> ${esc(TIME.acts[c.act].line)}</p>`:c.act===2?`<p class="hint">To move up: win the ${esc(ch.name)}.</p>`:c.act<3?`<p class="hint">To move up: place top two at the ${esc(ch.name)}, or reach rep ${act.repTo} (you have ${svNum(c.rep)}).</p>`:""}
     ${c.done?"":tline}${c.done?"":tl.map(l=>`<p>${l}</p>`).join("")}
     ${c.done?`<p>${crSummary()}</p><div class="row"><button type="button" class="btn pri" data-cr="restart">Start a new career</button></div>`:`<p class="hint">Your rivals have been busy over the winter.</p>${winter}`}`),200);}
 /* the new season's step for each rival with a bot in your act's classes: a message, and a line on the sheet (0.1.67) */
@@ -11858,6 +11963,7 @@ function crWeekBar(){const c=S.career;if(c.day)return"";const st=crStage(),e=crT
 document.addEventListener("click",e=>{const x=e.target.closest("#crBody [data-crsub]");if(!x)return;CR.sub=x.dataset.crsub;CR.restartAsk=false;crRender();$("panel").scrollTop=0;pageIn($("crBody"));});
 /* the Career tab while in the Sandbox: where the career stands, and the way back to it */
 function crSandboxCard(){const c=S.career;
+  if(TUT_ON)return`<div class="card"><h3>You're in the tutorial</h3><p>It runs on a loaner. ${tutCareer()?"Your career is waiting, and comes back":"The Career tab starts the real thing"} when the tutorial ends.</p></div>`;
   const where=c&&!c.over?`<p>Your career is waiting: ${esc(crAct().name)} act, season ${svNum(c.season)+1}, week ${svNum(c.week)}, ${fmt$(c.money)} in the bank. Its garage is kept as you left it.</p>`
     :c?`<p>Your last career is over. Switch to Career to start a new one.</p>`:`<p>No career yet. Twenty seasons from ${esc(WORLD.home)} to ${esc(WORLD.open)}, starting with ${fmt$(TIME.startMoney)} and hand tools.</p>`;
   return`<div class="card"><h3>You're in the Sandbox</h3><p>Every part, class, arena and opponent, fitted for free, with no calendar and no bills. A test bench for ideas.</p>${where}
@@ -12009,7 +12115,7 @@ function crClick(e){if(tmClick(e))return;const x=e.target.closest("[data-cr],[da
   else if(a==="watch")crWatch();
   else if(a==="skip")crSkipAsk();
   else if(a==="see"){const d=S.career.day,r=S.career.results[0];ST().buildCls=d?d.cls:r?r.cls:ST().buildCls;FT.sub=ftResSub();showTab("fight");const el=$("ftResCard");if(el)el.scrollIntoView({block:"start"});}
-  else if(a==="restart-ask"){if(CR.restartAsk){CR.restartAsk=false;crRestart();}else{CR.restartAsk=true;crRender();}}}
+  else if(a==="restart-ask"){if(!CR.restartAsk){CR.restartAsk=true;askNow();crRender();}else if(!askSoon()){CR.restartAsk=false;crRestart();}}}
 function crRestart(){crHallAdd("left");S.career=null;closeSheet();crStart();}   // the career you walk away from still goes in the hall of fame
 /* sheet buttons are outside the tab */
 document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("[data-cr]");if(!x||!$("sheet").contains(x))return;const a=x.dataset.cr;
@@ -12091,8 +12197,10 @@ function crLimitG(cls){const base=SIM.CLASSES[cls].limitG;if(!crOn())return base
 /* a career fight's arena (an ARENAS id, or a copy with the season's extra hazards) and its rules for newFight. The arena
    is the venue's (WORLD.venues[v].arena, 0.1.28.0) where it has one, else the class's own */
 const crArenaId=(cls,venue)=>{const v=venue&&WORLD.venues[venue];return v&&v.arena&&SIM.ARENAS[v.arena]?v.arena:SIM.CLASSES[cls].arenaId;};
+/* the season's spinner energy cap for a class, in J (0: none) */
+function crCapJ(cls){const c=crOn()?crRules(tmSeason()).capJ:0;return c?Math.round(c*SIM.classMult(cls).mass*10)/10:0;}
 function crFightRules(cls,venue){const id=crArenaId(cls,venue);if(!crOn())return{arena:id,rules:undefined};const R=crRules(tmSeason()),rules={};
-  if(R.capJ)rules.capJ=Math.round(R.capJ*SIM.classMult(cls).mass*10)/10;if(R.koS)rules.koS=R.koS;
+  if(R.capJ)rules.capJ=crCapJ(cls);if(R.koS)rules.koS=R.koS;
   const extra=R.hazards[id],arena=extra?Object.assign({},SIM.ARENAS[id],{hazards:SIM.ARENAS[id].hazards.concat(extra)}):id;
   return{arena,rules:Object.keys(rules).length?rules:undefined};}
 /* order a shuffled pool: the season's favoured weapons first (a stable sort keeps the shuffle inside each group) */
@@ -12101,15 +12209,17 @@ function crMetaOrder(pool,season){const fav=crMeta(season).favour;return pool.ma
 /* ---- sponsors ---- */
 const tmSp=id=>SPONSORS.find(s=>s.id===id)||null;
 function tmTargetTxt(t){return t.top?`${t.top} podium${t.top>1?"s":""} (top two) this season`:t.win?`${t.win} win${t.win>1?"s":""} this season`:t.champ?`top ${t.champ} at the championship`:t.rep?`${t.rep} rep this season`:"";}
+/* a podium is the top two, but a lost tag match is last of two (0.1.82.2) */
+const tmPodium=(kind,place)=>place===1||place===2&&(tblGet(EVENT_KINDS,kind)||{}).format!=="tag";
 /* how a signed sponsor's target stands: {have, need, met, txt}. Only results since signing count. */
 function tmProgress(s){const sp=tmSp(s.id),c=S.career,t=sp.target,since=r=>r.y===c.year&&(s.seq!=null?(r.seq||0)>s.seq:(s.y<c.year||r.w>s.w));const R=c.results.filter(since);
-  if(t.top){const n=R.filter(r=>r.place&&r.place<=2).length;return{have:n,need:t.top,met:n>=t.top,txt:`${n} of ${t.top}`};}
+  if(t.top){const n=R.filter(r=>tmPodium(r.kind,r.place)).length;return{have:n,need:t.top,met:n>=t.top,txt:`${n} of ${t.top}`};}
   if(t.win){const n=R.filter(r=>r.place===1).length;return{have:n,need:t.win,met:n>=t.win,txt:`${n} of ${t.win}`};}
   if(t.champ){const a=Math.min(c.act,2),ch=SEASON_EVENTS.find(e=>e.act===a&&e.kind==="champ"),r=ch&&R.find(x=>x.ev===ch.id);const p=r&&r.place;return{have:p||0,need:t.champ,met:!!p&&p<=t.champ,txt:p?`placed ${p}`:"not fought yet"};}
   if(t.rep){const base=s.y===c.year&&s.rep!=null?s.rep:(c.repY0!=null?c.repY0:0),n=c.rep-base;return{have:n,need:t.rep,met:n>=t.rep,txt:`${Math.max(0,n)} of ${t.rep}`};}
   return{have:0,need:0,met:true,txt:""};}
 /* after an event day: a podium may bring an offer from a sponsor whose rep bar you've passed and who isn't yours */
-function tmAfterEvent(day,place){const c=tmC();if(!place||place>2)return null;
+function tmAfterEvent(day,place){const c=tmC();if(!tmPodium(day.kind,place))return null;
   const busy=new Set(S.sponsors.map(s=>s.id).concat(c.offers.map(o=>o.id)).concat((c.declined||[]).filter(d=>d.y===c.year).map(d=>d.id)));
   const can=SPONSORS.filter(s=>s.minRep<=c.rep&&!busy.has(s.id));if(!can.length)return null;
   const R=SIM.rng((c.seed^crHash(day.key+"/sponsor"))>>>0),sp=can.sort((a,b)=>b.minRep-a.minRep).slice(0,2)[Math.floor(R()*Math.min(2,can.length))];
@@ -12206,7 +12316,7 @@ function tmKitCard(){if(!tmKitOpen())return"";const c=tmC(),k=c.kit,opts=[];
       <div class="row"><button type="button" class="btn" data-tm="kit">${k?"Replace the kit":"Publish"}</button></div><p class="hint">Testing it takes a moment. One change a season.</p>`:can?"<p class=\"hint\">Fit a bot or save a design first.</p>":"<p class=\"hint\">You can change the kit next season.</p>"}</div>`;}
 
 /* ---- clicks (Shop and Career tabs; data-tm) ---- */
-function tmSure(k){if(TM.ask===k){TM.ask=null;return true;}TM.ask=k;tmRedraw();return false;}
+function tmSure(k){if(TM.ask===k){if(askSoon())return false;TM.ask=null;return true;}TM.ask=k;askNow();tmRedraw();return false;}
 function tmRedraw(){if(curTab==="shop")shRender();else if(curTab==="career")crRender();}
 function tmClick(e){const x=e.target.closest&&e.target.closest("[data-tm]");if(!x||!crOn())return false;const a=x.dataset.tm,id=x.dataset.id;
   if(a==="rnd"){if(!tmSure("rnd:"+id))return true;tmRndStart(id);}
@@ -12777,8 +12887,9 @@ function tutStart(fight){if(TUT_ON||FT.on)return;closeSheet();if(typeof introOn=
 /* end it: the snapshot comes back, with this phone's settings as they are now */
 /* the workshop waiting behind the tutorial is a career */
 const tutCareer=()=>!!(TUT.bak&&TUT.bak.mode==="career"&&TUT.bak.career);
-function tutStop(){if(!TUT_ON)return;clearInterval(TUT.timer);TUT.timer=0;const keep=ST();
-  S=TUT.bak;S.settings=keep;ST().tutDone=true;if(TUT.cls)ST().buildCls=TUT.cls;TUT.bak=null;TUT_ON=false;TUT.i=-1;
+function tutStop(){if(!TUT_ON)return;clearInterval(TUT.timer);TUT.timer=0;const keep=ST(),designs=S.designs;
+  S=TUT.bak;S.settings=keep;if(buObjS(designs))S.designs=designs;   // a design saved during the tutorial stays (0.1.82.2)
+  ST().tutDone=true;if(TUT.cls)ST().buildCls=TUT.cls;TUT.bak=null;TUT_ON=false;TUT.i=-1;
   Object.assign(FT,TUT.ft||{});FT.F=null;FT.rounds=[];FT.bout=null;B.open={stress:true};B.sel=null;B.delKey=null;if(typeof crReset==="function")crReset();
   const el=$("coach");if(el)el.hidden=true;document.documentElement.classList.remove("tut");
   if(sheetOn())closeSheet();save();applyAll();showTab(crOn()?"career":"build");}   // in a career, This week says what is next (0.1.81.4)
@@ -12813,7 +12924,8 @@ function tutPlace(){const st=TUT_STEPS[TUT.i],spot=$("coachSpot"),box=$("coachBo
   const H=window.innerHeight;let r=el?el.getBoundingClientRect():null;
   if(r&&$("panel").contains(el)){const pr=$("panel").getBoundingClientRect(),t=Math.max(r.top,pr.top),b=Math.min(r.bottom,pr.bottom,$("tabs").getBoundingClientRect().top-4);r=b-t>12?{left:r.left,right:r.right,top:t,bottom:b}:null;}
   if(r){spot.style.display="";spot.style.left=(r.left-6)+"px";spot.style.top=(r.top-6)+"px";spot.style.width=(r.right-r.left+12)+"px";spot.style.height=(r.bottom-r.top+12)+"px";
-    const bh=box.offsetHeight||160;if(r.bottom+16+bh<H-8){box.style.top=(r.bottom+16)+"px";box.style.bottom="auto";}else{box.style.top="auto";box.style.bottom=Math.max(8,H-r.top+16)+"px";}}
+    const bh=box.offsetHeight||160,up=H-r.top+16;if(r.bottom+16+bh<H-8){box.style.top=(r.bottom+16)+"px";box.style.bottom="auto";}
+    else{box.style.top="auto";box.style.bottom=Math.max(8,up+bh<=H-8?up:Math.min(up,H-$("panel").getBoundingClientRect().bottom+8,H-bh-8))+"px";}}   // no room above it either (a phone on its side): the foot of the panel, all of it on the screen (0.1.82.2)
   else{spot.style.display="none";box.style.top="auto";box.style.bottom="calc(var(--tabh) + 16px + env(safe-area-inset-bottom,0px))";}}
 /* after the intro, once: the offer */
 function tutOffer(){if(ST().tutDone||TUT_ON)return;

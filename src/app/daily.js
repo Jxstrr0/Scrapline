@@ -71,18 +71,25 @@ function rcCode(log){const d={v:RC_V,ver:VERSION,seed:log.seed,arena:log.arena,r
 function rcBotOk(b){const D=b.driver,num=(o,k)=>o[k]==null||buNum(o[k]);
   if(b.team!=null&&!buNum(b.team)||!(b.damage==null||buObj(b.damage)&&Object.keys(b.damage).every(k=>num(b.damage,k))))return false;
   return D==null||buObj(D)&&num(D,"skill")&&(D.style==null||typeof D.style==="string");}
-function rcOk(d){if(!buObj(d)||d.v!==RC_V||!buNum(d.seed)||!tblGet(SIM.ARENAS,d.arena)||!buObj(d.rules)||["roundS","koS","capJ"].some(k=>d.rules[k]!=null&&!(buNum(d.rules[k])&&d.rules[k]>0))||!(d.ver==null||typeof d.ver==="string")||!buNum(d.steps)||d.steps<1||d.steps>60*600||!buObj(d.inputs))return false;
+/* the arena a code names: a table id, or an arena with a season's extra hazards, which a career fight gets as an object
+   (crFightRules, app/team.js). Only its id and how many extras it has are read; the numbers come from the game's own tables,
+   so a code can't bring an arena of its own (0.1.82.2). null: not one of ours */
+function rcArena(a){if(typeof a==="string")return tblGet(SIM.ARENAS,a)?a:null;
+  const A=buObj(a)&&tblGet(SIM.ARENAS,a.id);if(!A||!Array.isArray(a.hazards))return null;
+  const add=RULES_BY_SEASON.filter(r=>r.hazard&&r.hazard.arena===A.id).map(r=>r.hazard.h).slice(0,Math.max(0,a.hazards.length-A.hazards.length));
+  return add.length?Object.assign({},A,{hazards:A.hazards.concat(add)}):A.id;}
+function rcOk(d){if(!buObj(d)||d.v!==RC_V||!buNum(d.seed)||!rcArena(d.arena)||!buObj(d.rules)||["roundS","koS","capJ"].some(k=>d.rules[k]!=null&&!(buNum(d.rules[k])&&d.rules[k]>0))||!(d.ver==null||typeof d.ver==="string")||!buNum(d.steps)||d.steps<1||d.steps>60*600||!buObj(d.inputs))return false;
   if(!Array.isArray(d.bots)||d.bots.length<2||d.bots.length>6)return false;
   for(const b of d.bots){if(!buObj(b)||!buObj(b.cfg)||!tblGet(SIM.CLASSES,b.cfg.cls)||SIM.unknownIds(b.cfg).length||(b.name!=null&&typeof b.name!=="string")||!rcBotOk(b))return false;}
   for(const k in d.inputs){const p=d.inputs[k];if(!buObj(p)||!Number.isInteger(p.n)||p.n<0||p.n>d.steps+1||typeof p.d!=="string")return false;}
   return true;}
-function rcRead(text){const s=String(text==null?"":text).replace(/[\s​-‍⁠﻿]+/g,"");if(!s)throw new Error("empty");
-  const m=/SCRRP(\d+):/.exec(s);if(!m)throw new Error(/SCR\d+:/.test(s)?"save":"notcode");
+function rcRead(text){const{s,m,body}=buPick(text,/SCRRP(\d+):/);if(!s)throw new Error("empty");   // buPick: app/savecode.js
+  if(!m)throw new Error(/SCR\d+:/.test(s)?"save":"notcode");
   if(+m[1]!==RC_V)throw new Error(+m[1]>RC_V?"newer":"notcode");
-  const c=s.slice(m.index+m[0].length).replace(/[^A-Za-z0-9_-].*$/,"");if(c.length<7)throw new Error("damaged");
-  const body=c.slice(0,-6);if(buSum(body)!==c.slice(-6))throw new Error("damaged");
+  if(body==null)throw new Error("damaged");
   let d;try{d=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(new Uint8Array(buUnzip(body))));}catch(e){throw new Error("damaged");}
   if(!rcOk(d))throw new Error("bad");
+  d.arena=rcArena(d.arena);
   d.bots=d.bots.map(b=>Object.assign({},b,{cfg:SIM.normCfg(Object.assign({},b.cfg)),name:String(b.name||"Bot").slice(0,40),livery:lvNorm(b.livery)}));   // a bad livery is dropped, not fatal
   return d;}
 function rcShareOpen(){const R=FT.rounds[FT.rv];if(!R||!ftReplayOk(R.F)){toast("This fight can't be shared");return;}let code="";try{code=rcCode(R.log);}catch(e){}

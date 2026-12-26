@@ -196,7 +196,7 @@ function crTitleLine(){const c=S.career;if(!c||c.act<3)return"";const T=crTitle(
   return`<p class="worn"><b>The title is someone else's.</b> ${n?`You've won the Open ${n===1?"once":n+" times"} <small>(${yrs})</small>.`:""}</p><p class="hint">Your weight limit and the fields are back to normal. Win the ${esc(crEv(LEGACY.final).name)} to take it back.</p>`;}
 /* the hall of fame: a line for a career as it stands (crHallRow), kept when the career ends (crHallAdd, once a career) */
 function crHallRow(c,end){const T=crTitle(c),ev=buObjS(c.events)?Object.keys(c.events).map(k=>c.events[k]).filter(r=>r&&!r.forfeit&&!r.dev):[];
-  return{team:String(lvMine().name||"").slice(0,40),y0:c.year-c.season,y1:c.year,seasons:Math.min(WORLD.seasons,c.season+(end==="done"?0:1)),events:ev.length,wins:ev.filter(r=>r.place===1).length,titles:T.wins,best:T.best,rep:c.rep|0,act:c.act|0,end};}
+  return{team:String(lvMine().name||"").slice(0,40),y0:c.year-c.season,y1:c.year-(end==="done"?1:0),seasons:Math.min(WORLD.seasons,c.season+(end==="done"?0:1)),events:ev.length,wins:ev.filter(r=>r.place===1).length,titles:T.wins,best:T.best,rep:c.rep|0,act:c.act|0,end};}
 function crHallAdd(end){const c=S.career;if(!c||c.hof)return;const row=crHallRow(c,end);if(!row.events)return;c.hof=true;
   if(!Array.isArray(S.hall))S.hall=[];S.hall.push(row);S.hall.sort((a,b)=>b.titles.length-a.titles.length||b.rep-a.rep);if(S.hall.length>LEGACY.hallMax)S.hall.length=LEGACY.hallMax;}
 function crHallCard(){const c=S.career,rows=(Array.isArray(S.hall)?S.hall:[]).filter(r=>buObjS(r)&&Array.isArray(r.titles)).map(r=>({r,now:false}));
@@ -265,7 +265,7 @@ function crCrew(day,i){const e=day.field[i];if(!e.left||!Object.keys(e.left).len
 /* a match is over: put it in the day's table or bracket. res {wt, teams, Fs} */
 function crRecord(day,nx,res,stopped){const k=EVENT_KINDS[day.kind],idx=nx.idx,F=res.Fs[res.Fs.length-1];
   const winIdx=idx[res.teams.indexOf(res.wt)];
-  if(k.format==="league"){const a=idx[0],b=idx[1],draw=!stopped&&res.Fs.length===1&&F.winner==null,w=draw?null:winIdx;
+  if(k.format==="league"){const a=idx[0],b=idx[1],draw=crDrawn(day,res,stopped),w=draw?null:winIdx;
     day.res.push({a,b,w});const sa=SIM.damageShare(F.bots[0].b,F.bots[0].st),sb=SIM.damageShare(F.bots[1].b,F.bots[1].st);
     if(w==null){day.field[a].pts+=1;day.field[b].pts+=1;}else day.field[w].pts+=3;
     day.field[a].diff+=sb-sa;day.field[b].diff+=sa-sb;day.i++;}
@@ -277,8 +277,11 @@ function crRecord(day,nx,res,stopped){const k=EVENT_KINDS[day.kind],idx=nx.idx,F
       score:nx.bo>1?`${res.wins[me]||0}–${Object.keys(res.wins).filter(t=>+t!==me).reduce((a,t)=>a+res.wins[t],0)}`:"",how:stopped?"forfeit":F.reason,t:F.endT});
     if(idx.length===2){const o=day.field[idx.find(i=>i!==0)],dr=day.fights[day.fights.length-1].draw;if(o&&o.id)metMeet(F.cls,o.id,F,dr?null:won,stopped?"forfeit":null);}   // the matchup card's record (0.1.61)
     const fx=day.fights[day.fights.length-1],duel=idx.length===2;
-    for(const [kk,i] of idx.entries())if(res.teams[kk]!==me&&day.field[i].rival){const g=crRivalMeet(day.field[i].rival,won,{cls:day.cls,wp:day.field[0].cfg.weapon,how:stopped?"forfeit":F.reason,duel});
+    if(!fx.draw)for(const [kk,i] of idx.entries())if(res.teams[kk]!==me&&day.field[i].rival){   // a draw is nobody's win (0.1.82.2): the rival's record and story wait
+      const g=crRivalMeet(day.field[i].rival,won,{cls:day.cls,wp:day.field[0].cfg.weapon,how:stopped?"forfeit":F.reason,duel});
       if(g.grudge){fx.grudge=1;if(g.rep)fx.rep=g.rep;}}}}
+/* a league fight the judges couldn't split: a point each. A bracket always has a winner */
+const crDrawn=(day,res,stopped)=>EVENT_KINDS[day.kind].format==="league"&&!stopped&&res.Fs.length===1&&res.Fs[0].winner==null;
 const crAnd=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a.join("");
 /* a rumble or tag team's finishing order by team: the winner, then who's still going, then the least damaged */
 function crRank(F,wt,teams,stopped){const T=Array.from(new Set(teams)),sc=t=>{const os=F.bots.filter(o=>o.team===t&&!o.mini);return os.reduce((a,o)=>a+(o.out||o.fx.dead?2:0)+SIM.damageShare(o.b,o.st),0)/os.length;};
@@ -329,8 +332,14 @@ function crPlaceTxt(kind,place){const k=tblGet(EVENT_KINDS,kind),f=k?k.format:""
    - a result or a trophy that isn't a record is dropped, and so is a trophy in a class the game doesn't have, and a kit line
      whose class doesn't exist or isn't its design's class;
    - an R&D project that isn't in RND is put down.
-   A real save passes untouched. */
-function crSaveGuard(){const c=S.career;if(!buObjS(c))return;
+   A real save passes untouched, but for one thing (0.1.82.2): a bot that was fitted with a new controller or battery before then
+   may still carry the old one's failure, with nothing on the bill to mend it. A dead controller always has a damaged part
+   behind it, and so does a smoking or dead battery, so a failure on a whole part is dropped. */
+function crSaveGuard(){const c=S.career;
+  const heal=(d,f)=>{if(!buObjS(f))return;d=buObjS(d)?d:{};if(!(d.electronics>0))delete f.esc;if(!(d.battery>0)){delete f.smoke;delete f.cell;}};
+  for(const g of [S.bots,S.parked])for(const k in g)if(buObjS(g[k]))heal(g[k].damage,g[k].flags);
+  if(!buObjS(c))return;
+  if(buObjS(c.day)&&Array.isArray(c.day.field))for(const e of c.day.field)if(buObjS(e))heal(e.dmg,e.flags);
   const isCls=x=>!!tblGet(SIM.CLASSES,x);
   if(Array.isArray(c.results))c.results=c.results.filter(buObjS);
   if(Array.isArray(c.trophies))c.trophies=c.trophies.filter(t=>buObjS(t)&&(t.cls==null||isCls(t.cls)));
@@ -349,7 +358,7 @@ function crFinish(day){const c=S.career,e=crEv(day.ev),k=EVENT_KINDS[day.kind],p
   const T0=e.id===LEGACY.final?crTitle(c):null,holder=!!(T0&&T0.held&&c.act>=3),def=holder&&place===1;
   if(def){prize=Math.round(prize*(1+LEGACY.prizeStep*T0.level));rep+=LEGACY.repDefend;}
   if(prize>0)crEarn(prize,`${e.name}: ${def?"title defended":crPlaceTxt(day.kind,place)}`);c.rep+=rep;
-  const b=bBot(day.cls),me=day.field[0];if(bnSig(b.cfg)===bnSig(me.cfg)){b.damage=clone(me.dmg);b.flags=crFlags(me.flags);}
+  const b=bBot(day.cls),me=day.field[0];if(SIM.sameParts(b.cfg,me.cfg)){b.damage=clone(me.dmg);b.flags=crFlags(me.flags);}
   c.events[day.key]={place,prize,rep};
   c.seq=(c.seq||0)+1;c.results.unshift({seq:c.seq,y:c.year,w:c.week,ev:e.id,name:e.name,cls:day.cls,kind:day.kind,place,prize,rep,fights:day.fights});if(c.results.length>40)c.results.length=40;
   if(place===1)tpAward(def?"defend":day.kind==="champ"?"title":"win",def?{id:e.id,name:`${e.name}: defence ${T0.run}`,venue:e.venue}:e,day.cls);   // a trophy card (app/help.js)
@@ -399,7 +408,7 @@ function crLiveCheck(){const c=S.career,day=c&&c.day;if(!day||!day.live||(FT.bou
 function crAfterMine(day,nx,res,driven,stopped){const c=S.career,me=res.teams[0];
   if(!stopped){const e=crEv(day.ev),rv={};nx.idx.forEach((i,k)=>{if(day.field[i]&&day.field[i].rival)rv[k]=true;});   // the highlight reel (app/reel.js)
     for(const F of res.Fs)rlConsider(F,{ev:e.name,key:day.key,label:nx.label,y:c.year,wk:c.week,rival:rv,final:nx.label==="final",champ:day.kind==="champ"});}
-  c.driverXp+=(driven?TIME.xp.drive:TIME.xp.sim)+(res.wt===me&&!stopped?TIME.xp.win:0);
+  c.driverXp+=(driven?TIME.xp.drive:TIME.xp.sim)+(res.wt===me&&!stopped&&!crDrawn(day,res)?TIME.xp.win:0);
   crRecord(day,nx,res,stopped);
   for(const i of nx.idx)if(i!==0)crCrew(day,i);
   crAdvance(day);
@@ -439,9 +448,10 @@ function crClose(force){const c=S.career;if(!crOn())return;
     if(e&&!c.events[crKey(e)]&&!crCantEnter(e)){openSheet("Skip this week's event?",`<p><b>${esc(e.name)}</b> is this week and you haven't entered. Closing the week skips it.</p><div class="row"><button type="button" class="btn pri" data-cr="close-ok">Skip it and close the week</button></div><p class="hint">To fight it instead, close this and enter it from its card on the Career tab.</p>`);return;}}
   if(!c.day&&!force){const w=SIM.CLASS_IDS.map(cls=>crBill(cls)).filter(b=>b&&b.lines.length),can=w.some(b=>b.lines.some(l=>l.cost<=c.money&&l.hours<=c.hours));   // only ask when something could be fixed now
     if(can){const cost=w.reduce((a,b)=>a+b.cost,0);openSheet("Close the week with repairs waiting?",`<p>There ${w.length>1?"are repairs":"is a repair list"} of <b>${fmt$(cost)}</b> still on the Workshop: repairs card. A bot goes to its next event with whatever isn't fixed.</p><div class="row"><button type="button" class="btn pri" data-cr="close-ok">Close the week anyway</button></div><p class="hint">To fix it first, close this and use Fix everything on the Career tab.</p>`);return;}}
-  if(c.day){const d=c.day;d.out=true;const b=bBot(d.cls);if(bnSig(b.cfg)===bnSig(d.field[0].cfg)){b.damage=clone(d.field[0].dmg);b.flags=crFlags(d.field[0].flags);}
+  if(c.day){const d=c.day;d.out=true;const b=bBot(d.cls);if(SIM.sameParts(b.cfg,d.field[0].cfg)){b.damage=clone(d.field[0].dmg);b.flags=crFlags(d.field[0].flags);}
     c.events[d.key]={place:null,prize:0,rep:0,forfeit:true};c.day=null;c.entered=null;}
-  closeSheet();crCloseWeek();if(c.over)return;save();hud();crRender();
+  closeSheet();crCloseWeek();save();hud();crRender();if(c.over)return;   // saved when the career has just ended too (0.1.82.2)
+ 
   const e=crThisWeek();toast(`Week ${c.week}${e?` · ${e.name} this week`:""}`);shopSfx("charger");}
 /* one week closed: rent and wages out, the next week's hours in. False when the bank stepped in (a sheet is up) */
 function crCloseWeek(){const c=S.career,st=crStage();crPay(st.rent,`Rent: ${st.name.toLowerCase()}`);tmWages();CR.end=null;c.last=null;
@@ -461,14 +471,15 @@ function crSkipAsk(){const c=S.career,n=crSkipTarget();if(!n)return;const w=n.we
     <div class="row"><button type="button" class="btn pri" data-cr="skip-ok">Skip ${w} week${w>1?"s":""}</button></div>`);}
 function crSkip(){const c=S.career,n=crSkipTarget();closeSheet();if(!n)return;let guard=0;
   while(c.week<n.week&&!c.over&&guard++<TIME.weeks){if(!crCloseWeek())break;}
-  if(c.over)return;save();hud();crRender();const e=crThisWeek();toast(`Week ${c.week}${e?` · ${e.name} this week`:""}`);shopSfx("charger");}
+  save();hud();crRender();if(c.over)return;const e=crThisWeek();toast(`Week ${c.week}${e?` · ${e.name} this week`:""}`);shopSfx("charger");}
 /* rent you can't pay: the one loan, or the end */
 function crBroke(){const c=S.career;c.broke++;
   if(!c.loan.taken){c.loan={taken:true,owed:Math.round(TIME.loan*(1+TIME.loanRate))};c.money+=TIME.loan;crLedger(TIME.loan,`Loan from ${WORLD.bank}`);save();hud();
     openSheet("Broke",`<p>The rent bounced. ${esc(ftCap(WORLD.bank))} lends you <b>${fmt$(TIME.loan)}</b>, once. You owe ${fmt$(c.loan.owed)}; half of every prize goes to paying it back.</p><p class="hint">They won't do it twice.</p>`);return false;}
   crHallAdd("broke");c.over=true;save();hud();crRender();
   openSheet("The end of the line",`<p>Broke again, and ${esc(WORLD.bank)} doesn't lend twice. The workshop's keys go back to the owner.</p><p>${crSummary()}</p><div class="row"><button type="button" class="btn pri" data-cr="restart">Start a new career</button></div><p class="hint">Your designs stay.</p>`);return true;}
-function crSummary(){const c=S.career,wins=c.results.filter(r=>r.place===1).length;return`${svNum(c.season)+1} season${c.season?"s":""} · ${c.results.length} events · ${wins} won · rep ${svNum(c.rep)}`;}
+/* counted as the hall of fame counts (c.results keeps only the last 40) */
+function crSummary(){const c=S.career,r=crHallRow(c,c.done?"done":"broke");return`${svNum(r.seasons)} season${r.seasons>1?"s":""} · ${r.events} events · ${r.wins} won · rep ${svNum(c.rep)}`;}
 function crSeasonEnd(){const c=S.career,a=Math.min(c.act,2),act=TIME.acts[c.act],ch=SEASON_EVENTS.find(e=>e.act===a&&e.kind==="champ"),r=ch&&c.events[c.year+":"+ch.id];
   const best=c.results.filter(x=>x.y===c.year).sort((x,y)=>x.place-y.place||y.prize-x.prize)[0];
   let up=false;if(c.act<2&&((r&&r.place&&r.place<=2)||c.rep>=act.repTo))up=true;else if(c.act===2&&r&&r.place===1)up=true;
@@ -485,7 +496,7 @@ function crSeasonEnd(){const c=S.career,a=Math.min(c.act,2),act=TIME.acts[c.act]
     :T.held?`<p class="ok"><b>You go into ${svNum(c.year)} as the champion</b>${T.run>1?`, ${T.run} Opens in a row`:""}. Legend level ${svNum(T.level)}, ${esc(crLegendName(T.level))}: your ${SIM.CLASSES[LEGACY.cls].name.toLowerCase()} limit is now ${fmtG(crLimitG(LEGACY.cls))}, so check the Build tab before your next event.</p>`
     :T.wins.length?`<p class="hint">You go into ${svNum(c.year)} as the challenger.</p>`:"";
   setTimeout(()=>openSheet(c.done?"Twenty seasons":"A new season",`<p>${c.done?"That's the career: twenty seasons.":`Season ${svNum(c.season)+1}, ${svNum(c.year)}.`} ${best?`Best of last season: ${esc(best.name)}, ${crPlaceTxt(best.kind,best.place)}.`:"Nothing entered last season."}</p>${rlSheetBtn()}
-    ${up?`<p class="ok"><b>Up to the ${esc(TIME.acts[c.act].name)} act.</b> ${esc(TIME.acts[c.act].line)}</p>`:c.act===2?`<p class="hint">To move up: win the ${esc(ch.name)}.</p>`:c.act<3?`<p class="hint">To move up: place top two at the ${esc(ch.name)}, or reach rep ${act.repTo} (you have ${svNum(c.rep)}).</p>`:""}
+    ${c.done?"":up?`<p class="ok"><b>Up to the ${esc(TIME.acts[c.act].name)} act.</b> ${esc(TIME.acts[c.act].line)}</p>`:c.act===2?`<p class="hint">To move up: win the ${esc(ch.name)}.</p>`:c.act<3?`<p class="hint">To move up: place top two at the ${esc(ch.name)}, or reach rep ${act.repTo} (you have ${svNum(c.rep)}).</p>`:""}
     ${c.done?"":tline}${c.done?"":tl.map(l=>`<p>${l}</p>`).join("")}
     ${c.done?`<p>${crSummary()}</p><div class="row"><button type="button" class="btn pri" data-cr="restart">Start a new career</button></div>`:`<p class="hint">Your rivals have been busy over the winter.</p>${winter}`}`),200);}
 /* the new season's step for each rival with a bot in your act's classes: a message, and a line on the sheet (0.1.67) */
@@ -524,6 +535,7 @@ function crWeekBar(){const c=S.career;if(c.day)return"";const st=crStage(),e=crT
 document.addEventListener("click",e=>{const x=e.target.closest("#crBody [data-crsub]");if(!x)return;CR.sub=x.dataset.crsub;CR.restartAsk=false;crRender();$("panel").scrollTop=0;pageIn($("crBody"));});
 /* the Career tab while in the Sandbox: where the career stands, and the way back to it */
 function crSandboxCard(){const c=S.career;
+  if(TUT_ON)return`<div class="card"><h3>You're in the tutorial</h3><p>It runs on a loaner. ${tutCareer()?"Your career is waiting, and comes back":"The Career tab starts the real thing"} when the tutorial ends.</p></div>`;
   const where=c&&!c.over?`<p>Your career is waiting: ${esc(crAct().name)} act, season ${svNum(c.season)+1}, week ${svNum(c.week)}, ${fmt$(c.money)} in the bank. Its garage is kept as you left it.</p>`
     :c?`<p>Your last career is over. Switch to Career to start a new one.</p>`:`<p>No career yet. Twenty seasons from ${esc(WORLD.home)} to ${esc(WORLD.open)}, starting with ${fmt$(TIME.startMoney)} and hand tools.</p>`;
   return`<div class="card"><h3>You're in the Sandbox</h3><p>Every part, class, arena and opponent, fitted for free, with no calendar and no bills. A test bench for ideas.</p>${where}
@@ -675,7 +687,7 @@ function crClick(e){if(tmClick(e))return;const x=e.target.closest("[data-cr],[da
   else if(a==="watch")crWatch();
   else if(a==="skip")crSkipAsk();
   else if(a==="see"){const d=S.career.day,r=S.career.results[0];ST().buildCls=d?d.cls:r?r.cls:ST().buildCls;FT.sub=ftResSub();showTab("fight");const el=$("ftResCard");if(el)el.scrollIntoView({block:"start"});}
-  else if(a==="restart-ask"){if(CR.restartAsk){CR.restartAsk=false;crRestart();}else{CR.restartAsk=true;crRender();}}}
+  else if(a==="restart-ask"){if(!CR.restartAsk){CR.restartAsk=true;askNow();crRender();}else if(!askSoon()){CR.restartAsk=false;crRestart();}}}
 function crRestart(){crHallAdd("left");S.career=null;closeSheet();crStart();}   // the career you walk away from still goes in the hall of fame
 /* sheet buttons are outside the tab */
 document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("[data-cr]");if(!x||!$("sheet").contains(x))return;const a=x.dataset.cr;

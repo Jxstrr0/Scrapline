@@ -22,8 +22,9 @@ const FACE_LBL={front:"Front",back:"Rear",left:"Left",right:"Right",top:"Top"};
 const SEV_LBL={bad:["broke","Bad"],warn:["worn","Weak"],info:["info","Note"],good:["ok","Good"]};
 const VERDICT={valid:["ok","Ready"],flaws:["worn","Flaws"],over:["broke","Over"],invalid:["broke","Can't fit"]};
 const clone=o=>JSON.parse(JSON.stringify(o));
-/* evalBuild at the season's weight limit (the career's rule changes, app/team.js crLimitG) */
-const bEv=cfg=>SIM.evalBuild(cfg,{limitG:crLimitG(SIM.normCfg(cfg).cls)});
+/* evalBuild under the season's rules: the weight limit and the spinner energy cap (app/team.js crLimitG, crCapJ) */
+const bRules=cls=>({limitG:crLimitG(cls),capJ:crCapJ(cls)});
+const bEv=cfg=>SIM.evalBuild(cfg,bRules(SIM.normCfg(cfg).cls));
 
 /* ---- the bot and its draft for the class on the Build tab ---- */
 function bCls(){const c=ST().buildCls;return tblGet(SIM.CLASSES,c)?c:"beetle";}   // tblGet: one of the table's own classes (state.js)
@@ -41,7 +42,7 @@ function bBot(cls){cls=cls||bCls();if(!tblGet(SIM.CLASSES,cls))cls=bCls();   // 
 const draft=()=>bBot().draft;
 /* evalBuild results for this draft, kept until it changes */
 let bEvalKey="",bEvalRes=null;
-function bEval(){const k=crLimitG(bCls())+JSON.stringify(draft());if(k!==bEvalKey){bEvalKey=k;bEvalRes=bEv(draft());}return bEvalRes;}
+function bEval(){const k=JSON.stringify(bRules(bCls()))+JSON.stringify(draft());if(k!==bEvalKey){bEvalKey=k;bEvalRes=bEv(draft());}return bEvalRes;}
 const bTry=mut=>{const c=clone(draft());mut(c);return c;};
 
 /* change the draft. Refused (with the grams) if it would put the bot over the limit, or further over than it is: that
@@ -49,6 +50,9 @@ const bTry=mut=>{const c=clone(draft());mut(c);return c;};
 function bSet(mut,why){const before=bEval(),c=bTry(mut),r=bEv(c),over=r.totalG-r.limitG;
   if(over>0&&over>Math.max(0,before.totalG-before.limitG)){
     toast(r.limitG<before.limitG?`That lowers the limit to ${fmtG(r.limitG)}: the bot would be ${fmtG(over)} over. Take something off first.`:`${fmtG(over)} over the ${r.className} limit. Take something off first.`);buzz(30);return false;}
+  {const b=bBot(),free=x=>JSON.stringify([x.layout,x.tune]);   // the fitted bot is in the arena: like fitting, dials and moved parts wait (0.1.82.2)
+    if(crOn()&&S.career.day&&S.career.day.cls===bCls()&&b.cfg&&SIM.sameParts(b.cfg,b.draft)&&SIM.sameParts(b.cfg,c)&&free(c)!==free(b.draft)){
+    toast("You're at an event: turn dials and move parts after it");return false;}}
   bBot().draft=SIM.normCfg(c);bNormed.add(bBot().draft);bLayoutSync();save();bRender();if(why)toast(why);return true;}
 /* moving parts and turning the dials are free: if the draft and the fitted bot have the same parts, the fitted bot takes
    the new layout and dials (0.1.33) */
@@ -59,7 +63,7 @@ const buzz=ms=>{try{if(!reduced()&&navigator.vibrate)navigator.vibrate(ms);}catc
 function bStress(){const r=bEval(),m=typeof benchMeasured==="function"?benchMeasured(bCls(),draft()):null,eng=tmHas("engineer");
   if(!eng)return m?SIM.stressReport(r,m):r.stress;
   /* the engineer works the impact and drop tests out on paper for the draft (kept until the draft changes) */
-  const k=JSON.stringify(draft());if(bStress.k!==k){bStress.k=k;bStress.paper={impact:SIM.runBench(r,"impact"),drop:SIM.runBench(r,"drop")};}
+  const k=bEvalKey;if(bStress.k!==k){bStress.k=k;bStress.paper={impact:SIM.runBench(r,"impact"),drop:SIM.runBench(r,"drop")};}
   const mm=Object.assign({},bStress.paper,m||{}),bench=id=>(SIM.COMBOS.find(c=>c.id===id)||{}).bench;
   return SIM.stressReport(r,mm).map(l=>l.measured&&!(m&&m[bench(l.id)])?Object.assign({},l,{measured:false,paper:tmFirst(eng.name)}):l);}
 
@@ -345,7 +349,7 @@ function bFitBar(r){const b=bBot(),fb=$("fitBar");
   const what=[n?`${n} new part${n===1?"":"s"}`:"",off?`${off} taken off`:""].filter(Boolean).join(", ")||"Parts changed";
   fb.hidden=false;
   const blk=ok?crFitBlock(b.draft):null;
-  fb.innerHTML=`<span class="ft"><b>${b.cfg?what:"Nothing fitted yet"}</b>${!ok?(r.totalG>r.limitG?(crOn()&&bCls()===LEGACY.cls&&crLegend()?`Over the champion's limit: ${fmtG(r.limitG)} at legend level ${crLegend()}, not ${fmtG(SIM.CLASSES[bCls()].limitG)}`:"Over the limit"):"Can't be fitted: "+esc(r.errors[0]||"")):blk?`<span class="worn">${esc(blk)}</span>`:`${fmt$(bill.cost)} · ${b.cfg||!crOn()?crFitHours(bill)+" h in the workshop":"first build, no hours"}`}</span>${b.cfg?'<button type="button" class="btn sm ghost" data-act="undo">Undo</button>':""}<button type="button" class="btn sm pri" data-act="fit"${ok&&!blk?"":" disabled"}>Fit</button>`;}
+  fb.innerHTML=`<span class="ft"><b>${b.cfg?what:"Nothing fitted yet"}</b>${!ok?(r.totalG>r.limitG?(crOn()&&bCls()===LEGACY.cls&&crLegend()?`Over the champion's limit: ${fmtG(r.limitG)} at legend level ${crLegend()}, not ${fmtG(SIM.CLASSES[bCls()].limitG)}`:"Over the limit"):"Can't be fitted: "+esc(r.errors[0]||"")):blk?`<span class="worn">${esc(blk)}</span>`:!crOn()?`Free here · ${fmt$(bill.cost)} in a career`:`${fmt$(bill.cost)} · ${b.cfg?crFitHours(bill)+" h in the workshop":"first build, no hours"}`}</span>${b.cfg?'<button type="button" class="btn sm ghost" data-act="undo">Undo</button>':""}<button type="button" class="btn sm pri" data-act="fit"${ok&&!blk?"":" disabled"}>Fit</button>`;}
 
 /* ---- fit: show the bill, then charge it (once the career exists) ---- */
 function bFitOpen(){const b=bBot(),r=bEval();if(!r.valid)return;const blk=crFitBlock(b.draft);if(blk){toast(blk);return;}
@@ -362,13 +366,23 @@ function bFitDo(){const b=bBot(),bill=SIM.fitBill(b.cfg,b.draft),c=crOn()?S.care
   bClearDamage(b,bill);b.cfg=clone(b.draft);bNormed.add(b.cfg);save();hud();closeSheet();bRender();toast(c?`Fitted · ${fmt$(bill.cost)}`:"Fitted");buzz([10,30,10]);shopSfx("ratchet");if((curTab==="bench"||curTab==="fight"||curTab==="career")&&TAB_RENDER[curTab])TAB_RENDER[curTab]();}
 
 /* new parts come undamaged, and parts taken off take their damage with them; everything else keeps its damage. Damage keys
-   are part keys (sim/build.js parts: drive0, wheel1, battery, weapon, selfright ...) or armour_<face> for a plate. */
-function bClearDamage(b,bill){const d=b.damage,hit=k=>{for(const x in d)if(k(x))delete d[x];};
-  for(const l of bill.lines.concat(bill.removed)){const s=l.slot;
+   are part keys (sim/build.js parts: drive0, wheel1, battery, weapon, selfright ...) or armour_<face> for a plate. A
+   failure goes with its part too (0.1.82.2): a dead controller, a smoking or dead battery, a bent disc. Another metal or
+   disc profile alone buys a new disc, not a new weapon, so the weapon keeps its share of the damage (its hit points
+   follow the metal); a disc that was bent is straight again. Call it before the draft goes on. */
+function bClearDamage(b,bill){const d=b.damage,f=b.flags||(b.flags={}),hit=k=>{for(const x in d)if(k(x))delete d[x];};
+  const lines=bill.lines.concat(bill.removed),has=s=>lines.some(l=>l.slot===s);
+  if(has("electronics"))delete f.esc;
+  if(has("battery")){delete f.smoke;delete f.cell;}
+  if(has("weapon")||has("weaponMaterial"))delete f.bent;
+  if(d.weapon>0&&has("weaponMaterial")&&!has("weapon")){const was=pitHp(SIM.evalBuild(b.cfg),"weapon"),now=pitHp(SIM.evalBuild(b.draft),"weapon");
+    d.weapon=d.weapon>=was-0.01?Math.ceil(now):Math.round(now*d.weapon/was*100)/100;}   // a destroyed one stays destroyed
+  for(const l of lines){const s=l.slot;
     if(s==="armour")hit(x=>x==="armour_"+l.face);
     else if(s==="drive")hit(x=>/^drive\d$/.test(x));
     else if(s==="wheels")hit(x=>/^wheel\d$/.test(x));
-    else if(s==="weapon"||s==="weaponMaterial")hit(x=>x==="weapon");
+    else if(s==="weapon")hit(x=>x==="weapon");
+    else if(s==="weaponMaterial")continue;
     else if(s==="extras")hit(x=>x===l.id);
     else hit(x=>x===s);}}
 
@@ -394,8 +408,9 @@ function bClick(e){const t=e.target;let x;
   if((x=t.closest("[data-load]"))){const k=x.dataset.load,src=k[0]==="t"?SIM.TEST_BUILDS.find(t=>"t:"+t.id===k):bDesigns()[+k.slice(1)];if(!src||!src.cfg||typeof src.cfg!=="object")return;
     const cfg=Object.assign(clone(src.cfg),{cls:bCls()}),r=bEv(cfg);
     B.sel=null;bBot().draft=SIM.normCfg(cfg);bNormed.add(bBot().draft);bLayoutSync();save();bRender();
-    const bill=SIM.fitBill(bBot().cfg,bBot().draft);toast(r.totalG>r.limitG?`${src.name} is over the limit in this class`:`${src.name} loaded into the draft${bill.lines.length?" · fitting it costs "+fmt$(bill.cost):""}`);return;}
-  if((x=t.closest("[data-del]"))){const k=x.dataset.del;if(B.delKey!==k){B.delKey=k;bRender();clearTimeout(bClick.t);bClick.t=setTimeout(()=>{B.delKey=null;if(curTab==="build")bRender();},3000);return;}
+    const bill=SIM.fitBill(bBot().cfg,bBot().draft);toast(r.totalG>r.limitG?`${src.name} is over the limit in this class`:`${src.name} loaded into the draft${bill.lines.length?" · "+(crOn()?"fitting it costs "+fmt$(bill.cost):"free to fit here, "+fmt$(bill.cost)+" in a career"):""}`);return;}
+  if((x=t.closest("[data-del]"))){const k=x.dataset.del;if(B.delKey!==k){B.delKey=k;bRender();askNow();clearTimeout(bClick.t);bClick.t=setTimeout(()=>{B.delKey=null;if(curTab==="build")bRender();},3000);return;}
+    if(askSoon())return;
     const L=bDesigns(),d=L.splice(+k.slice(1),1)[0];B.delKey=null;save();bRender();toast(`Deleted ${d?d.name:"the design"}`);return;}
   if((x=t.closest("[data-act]"))){const a=x.dataset.act;
     if(a==="armour-all"){const id=draft().armour[B.face];bSet(c=>{for(const f of ["front","back","left","right"])c.armour[f]=id;},`${bName("armour",id)} on all four sides`);}

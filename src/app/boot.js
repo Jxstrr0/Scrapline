@@ -39,7 +39,7 @@ function goTo(dest){const[t,s]=String(dest).split("/");
   closeSheet();   // a link inside a sheet (the first event's "Try the Bench first") goes to the page, not behind the sheet
   if(t==="settings"){openSettings();return;}
   showTab(t);$("panel").scrollTop=0;pageIn(document.querySelector("#tab-"+t+">div"));}
-document.addEventListener("click",e=>{const x=e.target.closest("[data-go]");if(x)goTo(x.dataset.go);});
+document.addEventListener("click",e=>{const x=e.target.closest("[data-go]");if(x&&!x.closest("#intro"))goTo(x.dataset.go);});   // the start screen's own Continue and Daily challenge are not tabs (its listener, below)
 /* countTo: a number in the header counts to its new value in half a second, with the change floating under it for a moment */
 function countTo(el,to,fmt,anim){const from=el._v;el._v=to;cancelAnimationFrame(el._raf||0);
   if(!anim||from==null||from===to||reduced()||document.hidden){el.textContent=fmt(to);return;}
@@ -142,13 +142,13 @@ function introPaint(){const seen=!!ST().seen,box=$("intro");
   }else{
     const other=S.mode==="career"?"sandbox":"career";
     $("introMain").innerHTML=btn('data-go="continue" class="hcont"',"Continue",esc(introWhere()));
-    $("introMore").innerHTML=btn(`data-mode="${other}"`,other==="career"?"Career":"Sandbox",other==="career"?"Switch to your career garage":"Switch to the sandbox garage")
+    $("introMore").innerHTML=btn(`data-mode="${other}"`,other==="career"?"Career":"Sandbox",other!=="career"?"Switch to the sandbox garage":S.career?"Switch to your career garage":"Its own garage. Twenty seasons to the Scrapline Open.")
       +btn('data-go="daily"',"Daily challenge","One fight, the same for everyone today");
   }
   $("introHint").hidden=seen;
-  const n=mPlaces(),dot=$("introSaves").querySelector(".hdot"),any=seen;
-  dot.hidden=!any;dot.classList.toggle("ok",n>1);
-  $("introSaves").setAttribute("aria-label",!any?"Saves":n>1?`Saves, safe in ${n} places`:"Saves, only on this phone");}
+  const m=mSafe(),dot=$("introSaves").querySelector(".hdot"),any=seen;
+  dot.hidden=!any;dot.classList.toggle("ok",m.ok);
+  $("introSaves").setAttribute("aria-label",any?"Saves, "+m.txt.charAt(0).toLowerCase()+m.txt.slice(1):"Saves");}
 function introClose(){document.documentElement.classList.remove("home");$("intro").hidden=true;}
 $("intro").addEventListener("click",e=>{
   const h=e.target.closest("[data-h]");
