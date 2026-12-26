@@ -1462,7 +1462,7 @@ const TEST_BUILDS=[
 /* ---- sim/build.js: K (the build-maths constants) and evalBuild(cfg), the one point where grams and millimetres become
    kg, m, s, J and W. Plan section 4d. It returns, for any cfg (parts.js says the shape):
      valid, errors, totalG / limitG / massKg / limitKg / underBudgetPct   the budget (grams kept for the weight bar)
-     com {x,y} m, comOffsetMm, pull (-1..1, + pulls right), moi kg m^2, polygon [[x,y]..] m, widthM, lengthM
+     com {x,y} m, comOffsetMm, moi kg m^2, polygon [[x,y]..] m, widthM, lengthM
      driveSpeed m/s, accel m/s^2, pushN, turnRate rad/s and turnAccel rad/s^2 (a spin on the spot, as the fight turns it),
      scrubShare (the share of the drive's push the tyres' scrub takes in a turn; 1 or more: it can't pivot), trackM, powerScale (0..1: battery or ESC holding power back), grip,
      wheelbase {id, strafe, latMul, scrubMul, crrMul, underMul, caster, wheels, strafeSpeed} (the wheel layout, 0.1.31),
@@ -1652,8 +1652,6 @@ function evalBuild(cfgIn,opts){
   const scrubN=FIGHT.scrub*traction*wbScrub,scrubShare=F0>0?scrubN/F0:1;
   const turnRate=trackM>0&&F0>scrubN?2*v0/trackM*(1-scrubN/F0):0;
   const turnAccel=moi>0?Math.max(0,pushN-scrubN)*trackM/2/moi:0;
-  /* pull: with the COM off to one side, the light side's wheels slip first and the heavy side pushes it round */
-  const pull=clamp(-com.x/(trackM/2||1),-1,1);
 
   /* ---- height profile ---- */
   const rWheel=Math.max(wh.radiusMm*M.len*wSize,bd.twoWheel?H*bd.wheelMul/2:0),proud=rWheel-H/2;   // a two-wheel drum's wheels stand taller than it
@@ -1759,7 +1757,7 @@ function evalBuild(cfgIn,opts){
 
   const b={cfg,cls:c.id,className:c.name,valid:!errors.length,errors,
     totalG,limitG:c.limitG,massKg,limitKg,underBudgetPct,
-    com,comOffsetMm:Math.hypot(com.x,com.y)*1000,pull,moi,polygon,widthM:W/1000,lengthM:L/1000,
+    com,comOffsetMm:Math.hypot(com.x,com.y)*1000,moi,polygon,widthM:W/1000,lengthM:L/1000,
     driveSpeed,accel,pushN,turnRate,turnAccel,scrubShare,trackM,powerScale,peakW,brushMismatch,grip,
     wheelbase:{id:wb.id,strafe:wb.strafe,latMul:wbLat,scrubMul:wbScrub,crrMul:wb.crrMul,underMul:wb.underMul,caster:!!wb.caster,
       wheels:wheelAt.length,strafeSpeed:v0*wb.strafe,legs:!!wb.legs},
@@ -1894,8 +1892,6 @@ const COMBOS=[
   {id:"turn",sev:(b,v)=>v>=1?"bad":"warn",test:b=>b.drive.f0>0&&b.scrubShare>0.8&&b.scrubShare,
     text:(b,v)=>v>=1?"The tyres grip harder than the motors can drag them round: it can't turn on the spot. Fit a stronger drive, or tyres or a wheel layout that scrub less."
       :"Turning is slow ("+n0(b.turnRate*180/Math.PI)+"\u00b0/s): dragging the tyres round takes "+n0(v*100)+"% of the drive's push. A stronger drive or less grippy tyres turn quicker."},
-  {id:"com",sev:"warn",test:b=>Math.abs(b.com.x)>b.widthM*0.02&&b.com.x,
-    text:(b,v)=>"COM "+n0(Math.abs(v)*1000)+" mm off centre: pulls "+(v<0?"right":"left")+"."},
   {id:"nose",sev:"info",test:b=>Math.abs(b.com.y)>b.lengthM*0.15&&b.com.y,
     text:(b,v)=>(v>0?"Nose":"Tail")+"-heavy: the COM sits "+n0(Math.abs(v)*1000)+" mm "+(v>0?"forward":"back")+". "+(v>0?"Good for wedging, worse for turning.":"The front goes light when you push.")},
   {id:"edgeHigh",bench:"gauge",sev:"warn",test:(b,m)=>{const g=WEDGE_GAUGES[b.cls]||[],u=m.gauge?m.gauge.under:g.filter(x=>x<b.height.frontEdgeMm).length;return u>g.length/2&&u;},
@@ -1927,7 +1923,7 @@ function stressReport(b,m){const out=[];m=m||{};
    prediction: the drive test's bot may not reach top speed on the track, a spinner's motor has less torque at low rpm,
    the endurance run has real bursts and real derating. Nothing here is random and nothing is kept: the rig is safe
    (Kelbo, PR 3), so the impact and drop tests report what would break on a fresh bot.
-     benchDrive      a short track: top speed reached, time over it, pull to one side; a spin on the spot
+     benchDrive      a short track: top speed reached, time over it; a spin on the spot
      benchWeapon     spinners: spin-up trace, stored energy, a hit on a fixed anvil, rpm lost, recoil; flippers and
                      lifters: test masses; hammers, crushers, wedges and pushers: strike or ram energy
      benchImpact     a swinging mass hits each face harder and harder (single hits on a fresh bot) until a part behind
@@ -1950,7 +1946,6 @@ const WEDGE_GAUGES={      // the leading-edge heights (mm) of the wedges, lifter
 const BENCH={
   dummy:{S:20,seed:38,style:"aggressive",skill:1,traceS:0.5},   // the test dummy: seconds a dummy, the fight's seed, who drives your bot, the chart's step
   trackM:2.4,        // drive test track, beetle scale (x len)
-  pullYaw:0.12,      // heading drift from an off-centre COM: pull x this x speed / track width (rad/s)
   spinTorque:3,      // a spinner motor's torque runs out below 1/3 of top rpm (full power only above it)
   windage:0.1,       // share of spin-up power lost to air and bearings at top rpm
   kickShare:0.06,    // share of a spinner hit's energy that kicks the attacker back (x the weapon's recoil)
@@ -1997,17 +1992,17 @@ function benchPartName(b,key){const p=b.parts.find(q=>q.key===key);if(!p)return 
   const pp=part(p.slot==="extras"?"extras":p.slot,p.id);return pp?pp.name:key;}
 
 function benchDrive(x){const b=asBuild(x),M=classMult(b.cls),dt=1/STEP_HZ,d=b.drive,m=Math.max(b.massKg,1e-6),track=BENCH.trackM*M.len;
-  const w=Math.max(b.trackM,1e-3),trace=[[0,0,0]];let v=0,s=0,t=0,th=0,lat=0,top=0,n=0;
+  const w=Math.max(b.trackM,1e-3),trace=[[0,0]];let v=0,s=0,t=0,top=0,n=0;
   const moves=d.f0>d.resistN&&d.v0>0;
   while(moves&&s<track&&t<30){const F=Math.min(d.f0*Math.max(0,1-v/d.v0),d.tractionN);v=Math.max(0,v+(F-d.resistN)/m*dt);
-    th+=b.pull*BENCH.pullYaw*v/w*dt;s+=v*Math.cos(th)*dt;lat+=v*Math.sin(th)*dt;t+=dt;if(v>top)top=v;if(++n%3===0)trace.push([t,v,lat]);}
-  if(moves)trace.push([t,v,lat]);
+    s+=v*dt;t+=dt;if(v>top)top=v;if(++n%3===0)trace.push([t,v]);}
+  if(moves)trace.push([t,v]);
   /* the spin on the spot, stepped as the fight steps it (0.1.55.1; sim/fight.js stepDrive at full lock): both sides push
      against the tyres' scrub until they are level */
   const half=w/2,I=Math.max(b.moi,1e-6),scrub=FIGHT.scrub*d.tractionN*b.wheelbase.scrubMul*half/I*dt;
   let om=0,ang=0,ts=0;if(b.turnRate>0)while(ang<2*Math.PI&&ts<20){const Fs=Math.min(d.f0/2*Math.max(0,1-om*half/d.v0),d.tractionN/2);
     om+=2*Fs*half/I*dt;om=om<=scrub?0:om-scrub;ang+=om*dt;ts+=dt;}
-  return{id:"drive",moves,trackM:track,timeS:moves&&s>=track?t:null,topSpeed:top,predicted:b.driveSpeed,driftMm:lat*1000,
+  return{id:"drive",moves,trackM:track,timeS:moves&&s>=track?t:null,topSpeed:top,predicted:b.driveSpeed,
     spinS:ang>=2*Math.PI?ts:null,turnDegS:b.turnRate*180/Math.PI,pushN:b.pushN,trace};}
 
 function benchWeapon(x){const b=asBuild(x),w=b.weapon,dt=1/STEP_HZ,m=Math.max(b.massKg,1e-6),g=K.g,wp=part("weapon",b.cfg.weapon);
@@ -9328,7 +9323,7 @@ const BN={anim:{},open:null,pick:[]};
 /* why a test is worth running, for the tests the sheet has no row for */
 const BN_WHY={drop:"a big flipper throw, landing both ways up",dummy:"three boxes that don't fight back, with a replay"};
 const BN_DESC={
-  drive:"A short straight and a spin on the spot: top speed, time over the track, pull to one side.",
+  drive:"A short straight and a spin on the spot: top speed, time over the track, turning.",
   weapon:"Spin-up, stored energy and a hit on a fixed anvil; flippers and lifters against test masses; hammers, crushers, spears and rams by their energy; a flame by its reach and the heat it puts into a motor.",
   impact:"A swinging mass hits each face harder and harder until something behind it breaks: when the plate gives and which part dies first.",
   gauge:"Feeler gauges at the edge heights common in this class, slid under your front edge.",
@@ -9367,10 +9362,9 @@ const bn1=v=>(Math.round(v*10)/10).toLocaleString("en-GB"),bn0=v=>Math.round(v).
 const rd=s=>`<b class="readout">${s}</b>`;
 function bnPartList(l){return l.map(p=>esc(p.name)).join(", ");}
 const BN_TEXT={
-  drive:(r,b)=>{const M=SIM.classMult(b.cls),straight=Math.abs(r.driftMm)<4*M.len;
+  drive:(r,b)=>{
     return[`Top speed ${rd(bn1(r.topSpeed)+" m/s")} <small>(predicted ${bn1(r.predicted)})</small>`,
       r.timeS!=null?`${bn1(r.trackM)} m in ${rd(bn1(r.timeS)+" s")}`:`<span class="broke">Doesn't move</span>`,
-      straight?"Runs straight":`Pulls ${r.driftMm<0?"left":"right"} ${rd(bn0(Math.abs(r.driftMm))+" mm")} over the track`,
       r.spinS!=null?`Spins on the spot in ${rd(bn1(r.spinS)+" s")} (${bn0(r.turnDegS)}°/s)`:"Can't spin on the spot",
       `Push ${rd(bn0(r.pushN)+" N")}`];},
   weapon:(r,b)=>{if(r.kind==="spin")return[r.spinUpS!=null?`Full speed ${rd(bn0(r.rpm)+" rpm")} in ${rd(bn1(r.spinUpS)+" s")} <small>(predicted ${isFinite(r.predicted)?bn1(r.predicted):"–"})</small>, 90% in ${bn1(r.t90)} s`:`<span class="broke">Doesn't reach ${bn0(r.rpm)} rpm in a minute</span>${r.t90!=null?`, 90% in ${bn1(r.t90)} s`:""}`,

@@ -188,6 +188,12 @@ check("from season 2 Build shows the disc as the season's energy cap lets it tur
   assert(Math.abs(r("F.bots[0].b.weapon.rpm") - w.rpm) < 1e-6, "Build and the fight disagree");
 });
 
+check("an off-centre bot gets no pulls warning or drift reading, since no fight drifts (1.21)", () => {
+  const r = career(); r("var OC=SIM.evalBuild(clone(S.bots.beetle.cfg));OC.com={x:OC.widthM*0.2,y:OC.com.y};");
+  assert(!/pull/i.test(r("JSON.stringify(SIM.stressReport(OC))"))); assert.strictEqual(r("SIM.runBench(OC,'drive').driftMm"), undefined);
+  assert(!/pull|straight/i.test(r("BN_TEXT.drive(SIM.runBench(OC,'drive'),OC).join(' ')")));
+});
+
 /* ---- run them ---- */
 (async () => {
   let bad = 0;

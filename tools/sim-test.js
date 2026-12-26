@@ -89,7 +89,7 @@ for (const cls of SIM.CLASS_IDS) {
 {
   const base = SIM.evalBuild(SIM.DEFAULT_CFG), moved = SIM.evalBuild(Object.assign({}, SIM.DEFAULT_CFG, { layout: { battery: [0, 3], electronics: [0, 2] } }));
   if (!(moved.com.x < base.com.x - 0.002)) fail(`moving the battery left didn't move the COM left (${base.com.x} -> ${moved.com.x})`);
-  if (!moved.stress.some((s) => s.id === "com")) fail("a battery hung off one side should get the COM warning");
+  if (moved.stress.some((s) => /pulls/i.test(s.text))) fail("an off-centre bot should get no pulls warning: a fight never drifts (Kelbo, 26 December 2026)");
   const bad = SIM.evalBuild(Object.assign({}, SIM.DEFAULT_CFG, { layout: { weapon: [1, 4], battery: [9, 9] } }));
   if (!bad.valid || bad.layout.place.weapon[1] !== 0) fail("an illegal weapon place should be moved back to the front row");
   const over = SIM.evalBuild(Object.assign({}, SIM.DEFAULT_CFG, { armour: { front: "ar500", back: "ar500", left: "ar500", right: "ar500", top: "ar500" }, chassis: "steel" }));

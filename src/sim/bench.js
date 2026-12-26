@@ -3,7 +3,7 @@
    prediction: the drive test's bot may not reach top speed on the track, a spinner's motor has less torque at low rpm,
    the endurance run has real bursts and real derating. Nothing here is random and nothing is kept: the rig is safe
    (Kelbo, PR 3), so the impact and drop tests report what would break on a fresh bot.
-     benchDrive      a short track: top speed reached, time over it, pull to one side; a spin on the spot
+     benchDrive      a short track: top speed reached, time over it; a spin on the spot
      benchWeapon     spinners: spin-up trace, stored energy, a hit on a fixed anvil, rpm lost, recoil; flippers and
                      lifters: test masses; hammers, crushers, wedges and pushers: strike or ram energy
      benchImpact     a swinging mass hits each face harder and harder (single hits on a fresh bot) until a part behind
@@ -26,7 +26,6 @@ const WEDGE_GAUGES={      // the leading-edge heights (mm) of the wedges, lifter
 const BENCH={
   dummy:{S:20,seed:38,style:"aggressive",skill:1,traceS:0.5},   // the test dummy: seconds a dummy, the fight's seed, who drives your bot, the chart's step
   trackM:2.4,        // drive test track, beetle scale (x len)
-  pullYaw:0.12,      // heading drift from an off-centre COM: pull x this x speed / track width (rad/s)
   spinTorque:3,      // a spinner motor's torque runs out below 1/3 of top rpm (full power only above it)
   windage:0.1,       // share of spin-up power lost to air and bearings at top rpm
   kickShare:0.06,    // share of a spinner hit's energy that kicks the attacker back (x the weapon's recoil)
@@ -73,17 +72,17 @@ function benchPartName(b,key){const p=b.parts.find(q=>q.key===key);if(!p)return 
   const pp=part(p.slot==="extras"?"extras":p.slot,p.id);return pp?pp.name:key;}
 
 function benchDrive(x){const b=asBuild(x),M=classMult(b.cls),dt=1/STEP_HZ,d=b.drive,m=Math.max(b.massKg,1e-6),track=BENCH.trackM*M.len;
-  const w=Math.max(b.trackM,1e-3),trace=[[0,0,0]];let v=0,s=0,t=0,th=0,lat=0,top=0,n=0;
+  const w=Math.max(b.trackM,1e-3),trace=[[0,0]];let v=0,s=0,t=0,top=0,n=0;
   const moves=d.f0>d.resistN&&d.v0>0;
   while(moves&&s<track&&t<30){const F=Math.min(d.f0*Math.max(0,1-v/d.v0),d.tractionN);v=Math.max(0,v+(F-d.resistN)/m*dt);
-    th+=b.pull*BENCH.pullYaw*v/w*dt;s+=v*Math.cos(th)*dt;lat+=v*Math.sin(th)*dt;t+=dt;if(v>top)top=v;if(++n%3===0)trace.push([t,v,lat]);}
-  if(moves)trace.push([t,v,lat]);
+    s+=v*dt;t+=dt;if(v>top)top=v;if(++n%3===0)trace.push([t,v]);}
+  if(moves)trace.push([t,v]);
   /* the spin on the spot, stepped as the fight steps it (0.1.55.1; sim/fight.js stepDrive at full lock): both sides push
      against the tyres' scrub until they are level */
   const half=w/2,I=Math.max(b.moi,1e-6),scrub=FIGHT.scrub*d.tractionN*b.wheelbase.scrubMul*half/I*dt;
   let om=0,ang=0,ts=0;if(b.turnRate>0)while(ang<2*Math.PI&&ts<20){const Fs=Math.min(d.f0/2*Math.max(0,1-om*half/d.v0),d.tractionN/2);
     om+=2*Fs*half/I*dt;om=om<=scrub?0:om-scrub;ang+=om*dt;ts+=dt;}
-  return{id:"drive",moves,trackM:track,timeS:moves&&s>=track?t:null,topSpeed:top,predicted:b.driveSpeed,driftMm:lat*1000,
+  return{id:"drive",moves,trackM:track,timeS:moves&&s>=track?t:null,topSpeed:top,predicted:b.driveSpeed,
     spinS:ang>=2*Math.PI?ts:null,turnDegS:b.turnRate*180/Math.PI,pushN:b.pushN,trace};}
 
 function benchWeapon(x){const b=asBuild(x),w=b.weapon,dt=1/STEP_HZ,m=Math.max(b.massKg,1e-6),g=K.g,wp=part("weapon",b.cfg.weapon);
