@@ -1,5 +1,5 @@
 /* ===================== app/team.js: R&D, team, sponsors, meta, rule changes, kit line =====================
-   Plan section 12, in the career only (sparring stays free practice with everything open).
+   Plan section 12, in the career only (sparring stays free practice with everything open, but for the season's spinner energy cap: ftSparRules, app/fight.js).
    R&D (RND): one project at a time. Starting one pays its price; then you put workshop hours into it from the Shop tab
      until it has its hours. A finished project goes into S.unlocks.rnd and unlocks the parts marked "rnd:<id>" (and your
      own disc profile, "disc", on the Build tab). Custom work (RND fab) also needs a fabricator on the team to fit.

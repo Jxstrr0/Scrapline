@@ -197,6 +197,31 @@ check("a test-dummy replay makes a code that can be watched, capped or not (1.20
   }
 });
 
+check("a career spar is fought under the season's disc cap, both sides and every round; the Sandbox is not (0.1.82.3)", () => {
+  const r = career(); r("ftGo=F=>{FT.F=F;};var hot=c=>{c=clone(c);c.weapon='vsp';c.tune=Object.assign({},c.tune,{volt:2});return c;};var C=S.bots.beetle.cfg=hot(S.bots.beetle.cfg);bNormed.add(C);var opp0=ftOpp;ftOpp=(c,i)=>{const o=opp0(c,i);o.cfg=hot(o.cfg);return o;};");
+  const disc = () => r.json("FT.F.bots.filter(o=>!o.mini).map(o=>o.b.weapon.storedJ)"), all = (list, ok) => list.length >= 2 && list.every(ok);
+  const code = () => { r("for(let i=0;i<90;i++)SIM.stepFight(FT.F);var L=SIM.fightResult(FT.F).log,D=rcRead(rcCode(L));"); return r.json("D.rules"); };
+  for (const mode of ["duel", "bo3"]) {
+    r(`FT.mode='${mode}';S.mode='career';S.career.season=0;ftStart();`); assert(all(disc(), j => j > 150), "a cap in season 1"); assert.deepStrictEqual(code(), {});
+    r("S.career.season=1;ftStart();"); assert(all(disc(), j => j === 150), mode + ": " + disc());
+    assert.deepStrictEqual(code(), { capJ: 150 });
+    if (mode === "bo3") { r("FT.bout.n=1;FT.bout.pits.push({mine:[],lost:null,theirs:[]});ftNextRound();"); assert(all(disc(), j => j === 150), "round 2: " + disc()); }
+    r("S.mode='sandbox';S.bots.beetle={cfg:C,draft:clone(C)};ftStart();"); assert(all(disc(), j => j > 150), "a cap in the Sandbox"); assert.deepStrictEqual(code(), {});
+  }
+});
+
+check("a spar's replay and code play out the same: a new one with its cap, an old one without (0.1.82.3)", () => {
+  const r = career(); r("ftGo=F=>{FT.F=F;};var C=S.bots.beetle.cfg;C.weapon='vsp';C.tune=Object.assign({},C.tune,{volt:2});FT.style='auto';S.career.season=1;ftStart();");
+  r("var run=F=>{while(!F.over)SIM.stepFight(F);return F;},sum=F=>JSON.stringify([F.n,F.reason,F.winner,F.bots.map(o=>[o.x,o.y,o.stats,SIM.damageTaken(o.b,o.st)])]);");
+  r("var N=run(FT.F),NL=SIM.fightResult(N).log,O=run(SIM.newFight({seed:NL.seed,arena:NL.arena,bots:NL.bots})),OL=SIM.fightResult(O).log;");   // O: the same spar as it was fought before 0.1.82.3
+  assert.notStrictEqual(r("sum(N)"), r("sum(O)"), "the cap made no difference, so this proves nothing");
+  for (const [F, L] of [["N", "NL"], ["O", "OL"]]) {
+    assert.strictEqual(r(`sum(ftRpFight(${L},${L}.steps))`), r(`sum(${F})`), F + ": the replay differs");
+    assert.strictEqual(r(`sum(ftRpFight(rcRead(rcCode(${L})),${L}.steps))`), r(`sum(${F})`), F + ": the code differs");
+    assert.strictEqual(r(`sum(ftRpFight(rlSafeLog(rlLog(${F},${F}.endT)),${L}.steps))`), r(`sum(${F})`), F + ": the highlight differs");
+  }
+});
+
 check("an off-centre bot gets no pulls warning or drift reading, since no fight drifts (1.21)", () => {
   const r = career(); r("var OC=SIM.evalBuild(clone(S.bots.beetle.cfg));OC.com={x:OC.widthM*0.2,y:OC.com.y};");
   assert(!/pull/i.test(r("JSON.stringify(SIM.stressReport(OC))"))); assert.strictEqual(r("SIM.runBench(OC,'drive').driftMm"), undefined);
