@@ -142,7 +142,7 @@ function introPaint(){const seen=!!ST().seen,box=$("intro");
   }else{
     const other=S.mode==="career"?"sandbox":"career";
     $("introMain").innerHTML=btn('data-go="continue" class="hcont"',"Continue",esc(introWhere()));
-    $("introMore").innerHTML=btn(`data-mode="${other}"`,other==="career"?"Career":"Sandbox",other==="career"?"Switch to your career garage":"Switch to the sandbox garage")
+    $("introMore").innerHTML=btn(`data-mode="${other}"`,other==="career"?"Career":"Sandbox",other!=="career"?"Switch to the sandbox garage":S.career?"Switch to your career garage":"Its own garage. Twenty seasons to the Scrapline Open.")
       +btn('data-go="daily"',"Daily challenge","One fight, the same for everyone today");
   }
   $("introHint").hidden=seen;

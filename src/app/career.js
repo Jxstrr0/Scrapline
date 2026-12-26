@@ -535,6 +535,7 @@ function crWeekBar(){const c=S.career;if(c.day)return"";const st=crStage(),e=crT
 document.addEventListener("click",e=>{const x=e.target.closest("#crBody [data-crsub]");if(!x)return;CR.sub=x.dataset.crsub;CR.restartAsk=false;crRender();$("panel").scrollTop=0;pageIn($("crBody"));});
 /* the Career tab while in the Sandbox: where the career stands, and the way back to it */
 function crSandboxCard(){const c=S.career;
+  if(TUT_ON)return`<div class="card"><h3>You're in the tutorial</h3><p>It runs on a loaner. ${tutCareer()?"Your career is waiting, and comes back":"The Career tab starts the real thing"} when the tutorial ends.</p></div>`;
   const where=c&&!c.over?`<p>Your career is waiting: ${esc(crAct().name)} act, season ${svNum(c.season)+1}, week ${svNum(c.week)}, ${fmt$(c.money)} in the bank. Its garage is kept as you left it.</p>`
     :c?`<p>Your last career is over. Switch to Career to start a new one.</p>`:`<p>No career yet. Twenty seasons from ${esc(WORLD.home)} to ${esc(WORLD.open)}, starting with ${fmt$(TIME.startMoney)} and hand tools.</p>`;
   return`<div class="card"><h3>You're in the Sandbox</h3><p>Every part, class, arena and opponent, fitted for free, with no calendar and no bills. A test bench for ideas.</p>${where}

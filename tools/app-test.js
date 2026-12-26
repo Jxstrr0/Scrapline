@@ -206,6 +206,13 @@ check("the end of the twentieth season is saved and counted right (1.23)", () =>
   assert(/^20 seasons · 50 events · 30 won/.test(r("crSummary()")), r("crSummary()"));
 });
 
+check("the Sandbox says a fit is free there, and no card claims a career that isn't as it says (1.28, 1.29)", () => {
+  const r = career(); r("setMode('sandbox');var SB=bBot('beetle');SB.cfg=null;bFitBar(bEval());");
+  assert(/Free here · €\d+ in a career/.test(r("$('fitBar').innerHTML")), r("$('fitBar').innerHTML"));
+  r("TUT.bak={mode:'career',career:{}};TUT_ON=true;S.career=null;"); assert(!/No career yet/.test(r("crSandboxCard()"))); assert(/comes back/.test(r("crSandboxCard()")));
+  r("TUT_ON=false;introPaint();"); assert(!/your career garage/.test(r("$('introMore').innerHTML")));
+});
+
 /* ---- run them ---- */
 (async () => {
   let bad = 0;
