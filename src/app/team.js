@@ -84,15 +84,17 @@ function crMetaOrder(pool,season){const fav=crMeta(season).favour;return pool.ma
 /* ---- sponsors ---- */
 const tmSp=id=>SPONSORS.find(s=>s.id===id)||null;
 function tmTargetTxt(t){return t.top?`${t.top} podium${t.top>1?"s":""} (top two) this season`:t.win?`${t.win} win${t.win>1?"s":""} this season`:t.champ?`top ${t.champ} at the championship`:t.rep?`${t.rep} rep this season`:"";}
+/* a podium is the top two, but a lost tag match is last of two (0.1.82.2) */
+const tmPodium=(kind,place)=>place===1||place===2&&(tblGet(EVENT_KINDS,kind)||{}).format!=="tag";
 /* how a signed sponsor's target stands: {have, need, met, txt}. Only results since signing count. */
 function tmProgress(s){const sp=tmSp(s.id),c=S.career,t=sp.target,since=r=>r.y===c.year&&(s.seq!=null?(r.seq||0)>s.seq:(s.y<c.year||r.w>s.w));const R=c.results.filter(since);
-  if(t.top){const n=R.filter(r=>r.place&&r.place<=2).length;return{have:n,need:t.top,met:n>=t.top,txt:`${n} of ${t.top}`};}
+  if(t.top){const n=R.filter(r=>tmPodium(r.kind,r.place)).length;return{have:n,need:t.top,met:n>=t.top,txt:`${n} of ${t.top}`};}
   if(t.win){const n=R.filter(r=>r.place===1).length;return{have:n,need:t.win,met:n>=t.win,txt:`${n} of ${t.win}`};}
   if(t.champ){const a=Math.min(c.act,2),ch=SEASON_EVENTS.find(e=>e.act===a&&e.kind==="champ"),r=ch&&R.find(x=>x.ev===ch.id);const p=r&&r.place;return{have:p||0,need:t.champ,met:!!p&&p<=t.champ,txt:p?`placed ${p}`:"not fought yet"};}
   if(t.rep){const base=s.y===c.year&&s.rep!=null?s.rep:(c.repY0!=null?c.repY0:0),n=c.rep-base;return{have:n,need:t.rep,met:n>=t.rep,txt:`${Math.max(0,n)} of ${t.rep}`};}
   return{have:0,need:0,met:true,txt:""};}
 /* after an event day: a podium may bring an offer from a sponsor whose rep bar you've passed and who isn't yours */
-function tmAfterEvent(day,place){const c=tmC();if(!place||place>2)return null;
+function tmAfterEvent(day,place){const c=tmC();if(!tmPodium(day.kind,place))return null;
   const busy=new Set(S.sponsors.map(s=>s.id).concat(c.offers.map(o=>o.id)).concat((c.declined||[]).filter(d=>d.y===c.year).map(d=>d.id)));
   const can=SPONSORS.filter(s=>s.minRep<=c.rep&&!busy.has(s.id));if(!can.length)return null;
   const R=SIM.rng((c.seed^crHash(day.key+"/sponsor"))>>>0),sp=can.sort((a,b)=>b.minRep-a.minRep).slice(0,2)[Math.floor(R()*Math.min(2,can.length))];
@@ -189,7 +191,7 @@ function tmKitCard(){if(!tmKitOpen())return"";const c=tmC(),k=c.kit,opts=[];
       <div class="row"><button type="button" class="btn" data-tm="kit">${k?"Replace the kit":"Publish"}</button></div><p class="hint">Testing it takes a moment. One change a season.</p>`:can?"<p class=\"hint\">Fit a bot or save a design first.</p>":"<p class=\"hint\">You can change the kit next season.</p>"}</div>`;}
 
 /* ---- clicks (Shop and Career tabs; data-tm) ---- */
-function tmSure(k){if(TM.ask===k){TM.ask=null;return true;}TM.ask=k;tmRedraw();return false;}
+function tmSure(k){if(TM.ask===k){if(askSoon())return false;TM.ask=null;return true;}TM.ask=k;askNow();tmRedraw();return false;}
 function tmRedraw(){if(curTab==="shop")shRender();else if(curTab==="career")crRender();}
 function tmClick(e){const x=e.target.closest&&e.target.closest("[data-tm]");if(!x||!crOn())return false;const a=x.dataset.tm,id=x.dataset.id;
   if(a==="rnd"){if(!tmSure("rnd:"+id))return true;tmRndStart(id);}

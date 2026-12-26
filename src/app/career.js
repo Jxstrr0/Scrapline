@@ -265,7 +265,7 @@ function crCrew(day,i){const e=day.field[i];if(!e.left||!Object.keys(e.left).len
 /* a match is over: put it in the day's table or bracket. res {wt, teams, Fs} */
 function crRecord(day,nx,res,stopped){const k=EVENT_KINDS[day.kind],idx=nx.idx,F=res.Fs[res.Fs.length-1];
   const winIdx=idx[res.teams.indexOf(res.wt)];
-  if(k.format==="league"){const a=idx[0],b=idx[1],draw=!stopped&&res.Fs.length===1&&F.winner==null,w=draw?null:winIdx;
+  if(k.format==="league"){const a=idx[0],b=idx[1],draw=crDrawn(day,res,stopped),w=draw?null:winIdx;
     day.res.push({a,b,w});const sa=SIM.damageShare(F.bots[0].b,F.bots[0].st),sb=SIM.damageShare(F.bots[1].b,F.bots[1].st);
     if(w==null){day.field[a].pts+=1;day.field[b].pts+=1;}else day.field[w].pts+=3;
     day.field[a].diff+=sb-sa;day.field[b].diff+=sa-sb;day.i++;}
@@ -277,8 +277,11 @@ function crRecord(day,nx,res,stopped){const k=EVENT_KINDS[day.kind],idx=nx.idx,F
       score:nx.bo>1?`${res.wins[me]||0}–${Object.keys(res.wins).filter(t=>+t!==me).reduce((a,t)=>a+res.wins[t],0)}`:"",how:stopped?"forfeit":F.reason,t:F.endT});
     if(idx.length===2){const o=day.field[idx.find(i=>i!==0)],dr=day.fights[day.fights.length-1].draw;if(o&&o.id)metMeet(F.cls,o.id,F,dr?null:won,stopped?"forfeit":null);}   // the matchup card's record (0.1.61)
     const fx=day.fights[day.fights.length-1],duel=idx.length===2;
-    for(const [kk,i] of idx.entries())if(res.teams[kk]!==me&&day.field[i].rival){const g=crRivalMeet(day.field[i].rival,won,{cls:day.cls,wp:day.field[0].cfg.weapon,how:stopped?"forfeit":F.reason,duel});
+    if(!fx.draw)for(const [kk,i] of idx.entries())if(res.teams[kk]!==me&&day.field[i].rival){   // a draw is nobody's win (0.1.82.2): the rival's record and story wait
+      const g=crRivalMeet(day.field[i].rival,won,{cls:day.cls,wp:day.field[0].cfg.weapon,how:stopped?"forfeit":F.reason,duel});
       if(g.grudge){fx.grudge=1;if(g.rep)fx.rep=g.rep;}}}}
+/* a league fight the judges couldn't split: a point each. A bracket always has a winner */
+const crDrawn=(day,res,stopped)=>EVENT_KINDS[day.kind].format==="league"&&!stopped&&res.Fs.length===1&&res.Fs[0].winner==null;
 const crAnd=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a.join("");
 /* a rumble or tag team's finishing order by team: the winner, then who's still going, then the least damaged */
 function crRank(F,wt,teams,stopped){const T=Array.from(new Set(teams)),sc=t=>{const os=F.bots.filter(o=>o.team===t&&!o.mini);return os.reduce((a,o)=>a+(o.out||o.fx.dead?2:0)+SIM.damageShare(o.b,o.st),0)/os.length;};
@@ -405,7 +408,7 @@ function crLiveCheck(){const c=S.career,day=c&&c.day;if(!day||!day.live||(FT.bou
 function crAfterMine(day,nx,res,driven,stopped){const c=S.career,me=res.teams[0];
   if(!stopped){const e=crEv(day.ev),rv={};nx.idx.forEach((i,k)=>{if(day.field[i]&&day.field[i].rival)rv[k]=true;});   // the highlight reel (app/reel.js)
     for(const F of res.Fs)rlConsider(F,{ev:e.name,key:day.key,label:nx.label,y:c.year,wk:c.week,rival:rv,final:nx.label==="final",champ:day.kind==="champ"});}
-  c.driverXp+=(driven?TIME.xp.drive:TIME.xp.sim)+(res.wt===me&&!stopped?TIME.xp.win:0);
+  c.driverXp+=(driven?TIME.xp.drive:TIME.xp.sim)+(res.wt===me&&!stopped&&!crDrawn(day,res)?TIME.xp.win:0);
   crRecord(day,nx,res,stopped);
   for(const i of nx.idx)if(i!==0)crCrew(day,i);
   crAdvance(day);
@@ -681,7 +684,7 @@ function crClick(e){if(tmClick(e))return;const x=e.target.closest("[data-cr],[da
   else if(a==="watch")crWatch();
   else if(a==="skip")crSkipAsk();
   else if(a==="see"){const d=S.career.day,r=S.career.results[0];ST().buildCls=d?d.cls:r?r.cls:ST().buildCls;FT.sub=ftResSub();showTab("fight");const el=$("ftResCard");if(el)el.scrollIntoView({block:"start"});}
-  else if(a==="restart-ask"){if(CR.restartAsk){CR.restartAsk=false;crRestart();}else{CR.restartAsk=true;crRender();}}}
+  else if(a==="restart-ask"){if(!CR.restartAsk){CR.restartAsk=true;askNow();crRender();}else if(!askSoon()){CR.restartAsk=false;crRestart();}}}
 function crRestart(){crHallAdd("left");S.career=null;closeSheet();crStart();}   // the career you walk away from still goes in the hall of fame
 /* sheet buttons are outside the tab */
 document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("[data-cr]");if(!x||!$("sheet").contains(x))return;const a=x.dataset.cr;
