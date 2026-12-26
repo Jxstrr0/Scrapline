@@ -174,6 +174,7 @@ function buRestore(text,err){
   {const o=r.data.save,bk=S&&buNum(S.lastBackup)?S.lastBackup:0;if(bk>(buNum(o.lastBackup)?o.lastBackup:0))o.lastBackup=bk;}   // this device's last-backup time survives a restore
   if(!confirm(buAsk(r.data)))return;
   if(!buWrite(r.data)){say("store");return;}
+  if(typeof savMark==="function")savMark();   // the save just written is this page's own (app/state.js)
   closeSheet();applyLoaded(r.data.save,"Backup restored");buPersist();return true;}   // true: restored (the cloud restore, app/cloud.js, needs to know)
 
 /* ===================== SAVE SAFETY: backup files, keep-my-storage, the backup reminder (after PEW 1.76.66) =====================
@@ -237,7 +238,7 @@ async function buFileRead(inp){const f=inp.files&&inp.files[0];inp.value="";if(!
    the intro; it tries again later if busy. */
 function buRemindDue(){if(typeof clFresh==="function"&&clFresh(BU_REMIND_DAYS))return false;   // cloud backup on and recent (app/cloud.js)
   return !TUT_ON&&buProgress()&&(!buNum(S.lastBackup)||!S.lastBackup||Date.now()-S.lastBackup>=BU_REMIND_DAYS*864e5);}
-function buBusy(){return buFighting()||sheetOn()||!$("intro").hidden||!!document.querySelector("#pwaBar.on");}
+function buBusy(){return buFighting()||sheetOn()||!$("intro").hidden||!!document.querySelector("#pwaBar.on,#svBar.on");}
 function buRemind(tries){if(buReminded||!buRemindDue())return;
   if(buBusy()){if((tries|0)<20)setTimeout(()=>buRemind((tries|0)+1),30000);return;}
   buReminded=true;

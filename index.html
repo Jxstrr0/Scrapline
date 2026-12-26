@@ -32,7 +32,7 @@ setTimeout(function(){if(!fin&&!bad)m.textContent="Still loading… slow connect
    2. Layout, phone first: the 3D view on top (#view), the scrolling tab panel (#panel), the tab bar pinned at the bottom.
       The 3D view and the intro keep the dark colours in both themes: the workshop is lit, not painted.
    3. Shared pieces: cards, buttons, segmented pickers, fields, key-value lists, readouts, the bottom sheet, toast, intro,
-      the update bar (#pwaBar, app/pwa.js) and the backup reminder (#bkBar, app/savecode.js).
+      the update bar (#pwaBar, app/pwa.js), the backup reminder (#bkBar, app/savecode.js) and the "not saving" bar (#svBar, app/state.js).
    4. prefers-reduced-motion (and html.reduce from Settings) and prefers-reduced-transparency, at the bottom.
    Fonts: Titillium Web for the UI, JetBrains Mono (--mono, tabular figures) for readouts. */
 
@@ -310,12 +310,14 @@ html.home #intro .box{margin:auto 0 0}
 /* Settings, Saves and Help open over the start screen */
 html.home #scrim{z-index:85}html.home #sheet{z-index:90}html.home #toast{z-index:95}
 
-#pwaBar,#bkBar{position:absolute;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:60;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:#1D2226;color:#ECEFF1;border:1px solid var(--acc);box-shadow:var(--lift);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .25s,transform .25s}
-#pwaBar.on,#bkBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#pwaBar,#bkBar,#svBar{position:absolute;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:60;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:#1D2226;color:#ECEFF1;border:1px solid var(--acc);box-shadow:var(--lift);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .25s,transform .25s}
+#pwaBar.on,#bkBar.on,#svBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 /* the backup reminder sits under the header, not over the pinned bars and their totals (playtest, 0.1.54.1) */
-#bkBar{bottom:auto;top:calc(58px + env(safe-area-inset-top,0px));transform:translate(-50%,-16px)}
-html.infight #pwaBar,html.infight #bkBar{display:none}   /* never over a fight: they come back after it */
-#pwaBar .btn,#bkBar .btn{flex:0 0 auto}
+#bkBar,#svBar{bottom:auto;top:calc(58px + env(safe-area-inset-top,0px));transform:translate(-50%,-16px)}
+html.infight #pwaBar,html.infight #bkBar,html.infight #svBar{display:none}   /* never over a fight: they come back after it */
+#pwaBar .btn,#bkBar .btn,#svBar .btn{flex:0 0 auto}
+/* the "not saving" bar (0.1.82.2, app/state.js savBar): under a sheet, over the start screen */
+#svBar{z-index:39}html.home #svBar{z-index:82;top:calc(12px + env(safe-area-inset-top,0px))}
 .pwalater{min-width:44px;min-height:44px;padding:0 10px;border-radius:8px;color:#A2AAB1;font-weight:500}
 
 @media (min-width:700px){#app{border-inline:1px solid var(--rule)}#view{flex-basis:42%}}
@@ -7862,7 +7864,34 @@ const MIGRATE={
 function migrate(o){let v=typeof o.v==="number"?o.v:1;while(v<SAVE_V){if(!MIGRATE[v])return null;o=MIGRATE[v](o);v++;o.v=v;}return o;}
 /* the tutorial (app/help.js) runs on a loaner: nothing it does is written to storage */
 let TUT_ON=false;
-function save(){if(TUT_ON)return;try{localStorage.setItem("scr-save",JSON.stringify(S));}catch(e){return;}buSaved();if(typeof ppSync==="function")ppSync();if(typeof clSoon==="function")clSoon();}   // buSaved: app/savecode.js (asks the browser to keep our storage); ppSync: app/passport.js keeps the Longlight Passport stamp
+/* a save never goes over one this page hasn't seen (0.1.82.2, after PEW's app/savesafe.js). savSeen is the text of scr-save
+   as this page last read or wrote it; savSt says why nothing is being saved ("" when all is well):
+     other    another tab has saved since, so this tab stops here and asks for a reload
+     unread   the stored save couldn't be read (damaged, or from a newer version). It stays where it is until the player
+              restores a backup, loads a slot or starts over
+     fail     the browser refused the write (storage full or blocked); each save tries again
+   The bar (#svBar) says so on every screen but a fight, and the Saves card says "Not saving" (app/menu.js). */
+let savSeen=null,savSt="",savHush=false;
+const SAV_BAR={other:["This game was saved in another tab. Reload to carry on from there.",[["reload","Reload"]]],
+  unread:["Your saved game couldn't be read, so nothing is being saved over it.",[["reload","Reload"],["fresh","Start over"]]],
+  fail:["This phone isn't saving the game. Make a backup code so you don't lose it.",[["code","Back up"],["hush","Later"]]]};
+function savSet(st){if(st===savSt)return;savSt=st;savBar();}
+function savBar(){let b=$("svBar");const m=savHush&&savSt==="fail"?null:SAV_BAR[savSt];
+  if(!b){if(!m)return;b=document.createElement("div");b.id="svBar";b.setAttribute("role","status");($("app")||document.body).appendChild(b);
+    b.addEventListener("click",e=>{const x=e.target.closest("[data-sv]");if(!x)return;const a=x.dataset.sv;
+      if(a==="reload")location.reload();
+      else if(a==="hush"){savHush=true;savBar();}
+      else if(a==="code")buBackupOpen();
+      else if(confirm("Start over? The saved game that couldn't be read is replaced by the one on the screen.")){savMark();save();}});}
+  b.innerHTML=m?`<span>${m[0]}</span>${m[1].map(([k,l],i)=>`<button type="button" class="btn sm${i?"":" pri"}" data-sv="${k}">${l}</button>`).join("")}`:"";
+  b.classList.toggle("on",!!m);}
+/* what is stored now is known to this page, so the next save may replace it (after a restore, a slot or Start over) */
+function savMark(){try{savSeen=localStorage.getItem("scr-save");}catch(e){}savSet("");}
+window.addEventListener("storage",e=>{if(e.key==="scr-save"&&e.newValue!=null&&e.newValue!==savSeen&&savSt!=="unread")savSet("other");});
+function save(){if(TUT_ON||savSt==="other"||savSt==="unread")return;
+  try{const was=localStorage.getItem("scr-save"),now=JSON.stringify(S);if(was!=null&&was!==savSeen){savSet("other");return;}
+    localStorage.setItem("scr-save",now);savSeen=now;}catch(e){savSet("fail");return;}
+  savSet("");buSaved();if(typeof ppSync==="function")ppSync();if(typeof clSoon==="function")clSoon();}   // buSaved: app/savecode.js (asks the browser to keep our storage); ppSync: app/passport.js keeps the Longlight Passport stamp
 function snapshot(){return JSON.parse(JSON.stringify(S));}
 /* saveTrim(o): a save keeps only the top-level fields the game has (the ones freshState() lists). Anything else at the top of
    a save, a save slot or a backup code is left behind (0.1.68.5): the game never read such a field, but it used to carry it
@@ -7889,12 +7918,12 @@ function hydrate(o){if(!buObjS(o)||typeof o.v!=="number"||o.v>SAVE_V||!buObjS(o.
   if(buObjS(n.career)&&"year" in n.career&&!(Number.isInteger(n.career.year)&&n.career.year>=WORLD.startYear&&n.career.year<=WORLD.startYear+9999))n.career.year=WORLD.startYear;
   S=n;if(typeof crSaveGuard==="function")crSaveGuard();   // drops what the game can't run: an unknown event day, R&D project, trophy class (app/career.js)
   return true;}
-function loadSaved(){try{const j=localStorage.getItem("scr-save");if(j&&hydrate(JSON.parse(j)))return true;}catch(e){}S=freshState();return false;}
+function loadSaved(){let j=null;try{j=savSeen=localStorage.getItem("scr-save");if(j&&hydrate(JSON.parse(j)))return true;}catch(e){}S=freshState();if(j)savSet("unread");return false;}
 const SLOTS=3,slotKey=i=>"scr-slot"+i;
 /* a restored game: take it, store it, redraw everything */
 function applyLoaded(o,msg){if(TUT_ON)tutStop();if(!hydrate(o)){toast("That save didn't read right.");return;}if(typeof crReset==="function")crReset();save();applyAll();showTab(ST().tab||"build");toast(msg);}
 /* loading a save slot keeps this phone's settings (plan section 15) */
-function loadSlot(o,msg){if(TUT_ON)tutStop();const keep=ST();if(!hydrate(o)){toast("That save didn't read right.");return;}if(typeof crReset==="function")crReset();S.settings=keep;save();applyAll();showTab(keep.tab||"build");toast(msg);}
+function loadSlot(o,msg){if(savSt==="other"){toast("Reload first: this game was saved in another tab.");return;}if(TUT_ON)tutStop();const keep=ST();if(!hydrate(o)){toast("That save didn't read right.");return;}if(savSt==="unread")savMark();if(typeof crReset==="function")crReset();S.settings=keep;save();applyAll();showTab(keep.tab||"build");toast(msg);}
 
 /* ---- settings that change the page ---- */
 const mqLight=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
@@ -8153,6 +8182,7 @@ function buRestore(text,err){
   {const o=r.data.save,bk=S&&buNum(S.lastBackup)?S.lastBackup:0;if(bk>(buNum(o.lastBackup)?o.lastBackup:0))o.lastBackup=bk;}   // this device's last-backup time survives a restore
   if(!confirm(buAsk(r.data)))return;
   if(!buWrite(r.data)){say("store");return;}
+  if(typeof savMark==="function")savMark();   // the save just written is this page's own (app/state.js)
   closeSheet();applyLoaded(r.data.save,"Backup restored");buPersist();return true;}   // true: restored (the cloud restore, app/cloud.js, needs to know)
 
 /* ===================== SAVE SAFETY: backup files, keep-my-storage, the backup reminder (after PEW 1.76.66) =====================
@@ -8216,7 +8246,7 @@ async function buFileRead(inp){const f=inp.files&&inp.files[0];inp.value="";if(!
    the intro; it tries again later if busy. */
 function buRemindDue(){if(typeof clFresh==="function"&&clFresh(BU_REMIND_DAYS))return false;   // cloud backup on and recent (app/cloud.js)
   return !TUT_ON&&buProgress()&&(!buNum(S.lastBackup)||!S.lastBackup||Date.now()-S.lastBackup>=BU_REMIND_DAYS*864e5);}
-function buBusy(){return buFighting()||sheetOn()||!$("intro").hidden||!!document.querySelector("#pwaBar.on");}
+function buBusy(){return buFighting()||sheetOn()||!$("intro").hidden||!!document.querySelector("#pwaBar.on,#svBar.on");}
 function buRemind(tries){if(buReminded||!buRemindDue())return;
   if(buBusy()){if((tries|0)<20)setTimeout(()=>buRemind((tries|0)+1),30000);return;}
   buReminded=true;
@@ -8534,12 +8564,14 @@ const PWA=(()=>{
    parts as Shop › Saves, in that order. Its Back button returns to Settings. */
 const MENU={view:null,open:null};
 const SUPPORT_URL="https://longlight.games/support.html";
-function mPlaces(){let n=1;const c=clState();if(c.on&&c.code&&!clErr)n++;
+function mPlaces(){let n=savSt?0:1;const c=clState();if(c.on&&c.code&&c.last>0&&!clErr)n++;
   if(S&&buNum(S.lastBackup)&&S.lastBackup>0&&Date.now()-S.lastBackup<30*864e5)n++;return n;}
-function mBadge(){const n=mPlaces();return n>1?`<span class="mbadge ok">Safe in ${n} places</span>`:`<span class="mbadge worn">Only on this phone</span>`;}
+/* the badge's words; ok when a copy is kept somewhere besides this phone. Not saving: savSt, app/state.js */
+function mSafe(){const n=mPlaces();return savSt?{ok:false,txt:"Not saving"}:n>1?{ok:true,txt:`Safe in ${n} places`}:{ok:false,txt:"Only on this phone"};}
+function mBadge(){const m=mSafe();return`<span class="mbadge ${m.ok?"ok":"worn"}">${m.txt}</span>`;}
 function mCodeNote(){const t=S&&buNum(S.lastBackup)&&S.lastBackup>0?S.lastBackup:0;if(!t)return"Not made yet";
   const d=Math.floor((Date.now()-t)/864e5);return d<1?"Made today":d<2?"Made yesterday":`Made ${d} days ago`;}
-function mPhoneNote(){return"Saved as you play"+(S&&S.mode==="career"&&S.career?" · "+buWhat(S).replace(/, €.*$/,""):"");}
+function mPhoneNote(){if(savSt)return{other:"Saved in another tab since. Reload to carry on.",unread:"The saved game couldn't be read",fail:"This phone isn't saving right now"}[savSt];return"Saved as you play"+(S&&S.mode==="career"&&S.career?" · "+buWhat(S).replace(/, €.*$/,""):"");}
 const mChev='<svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 function mSavesCard(){const c=clState();
   return`<div class="card msaves"><div class="mhd"><h3>Saves</h3>${mBadge()}</div>
@@ -8582,7 +8614,7 @@ function mPauseHtml(){const s=ST();
 <div class="fpnav"><button type="button" class="mrow" data-fv="psaves"><span><b>Saves</b><small data-fpsv></small></span>${mChev}</button><button type="button" class="mrow" data-fv="pset"><span><b>Settings</b></span>${mChev}</button><button type="button" class="mrow" data-fv="phelp"><span><b>Help</b></span>${mChev}</button></div>
 ${typeof whyLink==="function"?whyLink("menu","fsup","Support Longlight"):FT_SUPPORT}</div>`;}
 function mPauseFill(){const p=$("fPctx"),c=$("fClock");if(p)p.textContent=c?c.textContent+" left on the clock":"";
-  const n=mPlaces(),s=document.querySelector("[data-fpsv]");if(s){s.textContent=n>1?`Safe in ${n} places`:"Only on this phone";s.className=n>1?"ok":"worn";}}
+  const m=mSafe(),s=document.querySelector("[data-fpsv]");if(s){s.textContent=m.txt;s.className=m.ok?"ok":"worn";}}
 function mPauseClick(a){if(a==="psaves")mSaves("phone");else if(a==="pset"){MENU.open=null;openSettings();}else if(a==="phelp"){MENU.open="help";openSettings();}}
 document.addEventListener("click",e=>{
   const q=e.target.closest&&e.target.closest("[data-mq]");
@@ -8745,9 +8777,9 @@ function introPaint(){const seen=!!ST().seen,box=$("intro");
       +btn('data-go="daily"',"Daily challenge","One fight, the same for everyone today");
   }
   $("introHint").hidden=seen;
-  const n=mPlaces(),dot=$("introSaves").querySelector(".hdot"),any=seen;
-  dot.hidden=!any;dot.classList.toggle("ok",n>1);
-  $("introSaves").setAttribute("aria-label",!any?"Saves":n>1?`Saves, safe in ${n} places`:"Saves, only on this phone");}
+  const m=mSafe(),dot=$("introSaves").querySelector(".hdot"),any=seen;
+  dot.hidden=!any;dot.classList.toggle("ok",m.ok);
+  $("introSaves").setAttribute("aria-label",any?"Saves, "+m.txt.charAt(0).toLowerCase()+m.txt.slice(1):"Saves");}
 function introClose(){document.documentElement.classList.remove("home");$("intro").hidden=true;}
 $("intro").addEventListener("click",e=>{
   const h=e.target.closest("[data-h]");

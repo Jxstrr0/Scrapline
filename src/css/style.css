@@ -13,7 +13,7 @@
    2. Layout, phone first: the 3D view on top (#view), the scrolling tab panel (#panel), the tab bar pinned at the bottom.
       The 3D view and the intro keep the dark colours in both themes: the workshop is lit, not painted.
    3. Shared pieces: cards, buttons, segmented pickers, fields, key-value lists, readouts, the bottom sheet, toast, intro,
-      the update bar (#pwaBar, app/pwa.js) and the backup reminder (#bkBar, app/savecode.js).
+      the update bar (#pwaBar, app/pwa.js), the backup reminder (#bkBar, app/savecode.js) and the "not saving" bar (#svBar, app/state.js).
    4. prefers-reduced-motion (and html.reduce from Settings) and prefers-reduced-transparency, at the bottom.
    Fonts: Titillium Web for the UI, JetBrains Mono (--mono, tabular figures) for readouts. */
 
@@ -291,12 +291,14 @@ html.home #intro .box{margin:auto 0 0}
 /* Settings, Saves and Help open over the start screen */
 html.home #scrim{z-index:85}html.home #sheet{z-index:90}html.home #toast{z-index:95}
 
-#pwaBar,#bkBar{position:absolute;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:60;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:#1D2226;color:#ECEFF1;border:1px solid var(--acc);box-shadow:var(--lift);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .25s,transform .25s}
-#pwaBar.on,#bkBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#pwaBar,#bkBar,#svBar{position:absolute;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:60;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:12px;background:#1D2226;color:#ECEFF1;border:1px solid var(--acc);box-shadow:var(--lift);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .25s,transform .25s}
+#pwaBar.on,#bkBar.on,#svBar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 /* the backup reminder sits under the header, not over the pinned bars and their totals (playtest, 0.1.54.1) */
-#bkBar{bottom:auto;top:calc(58px + env(safe-area-inset-top,0px));transform:translate(-50%,-16px)}
-html.infight #pwaBar,html.infight #bkBar{display:none}   /* never over a fight: they come back after it */
-#pwaBar .btn,#bkBar .btn{flex:0 0 auto}
+#bkBar,#svBar{bottom:auto;top:calc(58px + env(safe-area-inset-top,0px));transform:translate(-50%,-16px)}
+html.infight #pwaBar,html.infight #bkBar,html.infight #svBar{display:none}   /* never over a fight: they come back after it */
+#pwaBar .btn,#bkBar .btn,#svBar .btn{flex:0 0 auto}
+/* the "not saving" bar (0.1.82.2, app/state.js savBar): under a sheet, over the start screen */
+#svBar{z-index:39}html.home #svBar{z-index:82;top:calc(12px + env(safe-area-inset-top,0px))}
 .pwalater{min-width:44px;min-height:44px;padding:0 10px;border-radius:8px;color:#A2AAB1;font-weight:500}
 
 @media (min-width:700px){#app{border-inline:1px solid var(--rule)}#view{flex-basis:42%}}

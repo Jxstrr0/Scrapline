@@ -383,7 +383,34 @@ const MIGRATE={
 function migrate(o){let v=typeof o.v==="number"?o.v:1;while(v<SAVE_V){if(!MIGRATE[v])return null;o=MIGRATE[v](o);v++;o.v=v;}return o;}
 /* the tutorial (app/help.js) runs on a loaner: nothing it does is written to storage */
 let TUT_ON=false;
-function save(){if(TUT_ON)return;try{localStorage.setItem("scr-save",JSON.stringify(S));}catch(e){return;}buSaved();if(typeof ppSync==="function")ppSync();if(typeof clSoon==="function")clSoon();}   // buSaved: app/savecode.js (asks the browser to keep our storage); ppSync: app/passport.js keeps the Longlight Passport stamp
+/* a save never goes over one this page hasn't seen (0.1.82.2, after PEW's app/savesafe.js). savSeen is the text of scr-save
+   as this page last read or wrote it; savSt says why nothing is being saved ("" when all is well):
+     other    another tab has saved since, so this tab stops here and asks for a reload
+     unread   the stored save couldn't be read (damaged, or from a newer version). It stays where it is until the player
+              restores a backup, loads a slot or starts over
+     fail     the browser refused the write (storage full or blocked); each save tries again
+   The bar (#svBar) says so on every screen but a fight, and the Saves card says "Not saving" (app/menu.js). */
+let savSeen=null,savSt="",savHush=false;
+const SAV_BAR={other:["This game was saved in another tab. Reload to carry on from there.",[["reload","Reload"]]],
+  unread:["Your saved game couldn't be read, so nothing is being saved over it.",[["reload","Reload"],["fresh","Start over"]]],
+  fail:["This phone isn't saving the game. Make a backup code so you don't lose it.",[["code","Back up"],["hush","Later"]]]};
+function savSet(st){if(st===savSt)return;savSt=st;savBar();}
+function savBar(){let b=$("svBar");const m=savHush&&savSt==="fail"?null:SAV_BAR[savSt];
+  if(!b){if(!m)return;b=document.createElement("div");b.id="svBar";b.setAttribute("role","status");($("app")||document.body).appendChild(b);
+    b.addEventListener("click",e=>{const x=e.target.closest("[data-sv]");if(!x)return;const a=x.dataset.sv;
+      if(a==="reload")location.reload();
+      else if(a==="hush"){savHush=true;savBar();}
+      else if(a==="code")buBackupOpen();
+      else if(confirm("Start over? The saved game that couldn't be read is replaced by the one on the screen.")){savMark();save();}});}
+  b.innerHTML=m?`<span>${m[0]}</span>${m[1].map(([k,l],i)=>`<button type="button" class="btn sm${i?"":" pri"}" data-sv="${k}">${l}</button>`).join("")}`:"";
+  b.classList.toggle("on",!!m);}
+/* what is stored now is known to this page, so the next save may replace it (after a restore, a slot or Start over) */
+function savMark(){try{savSeen=localStorage.getItem("scr-save");}catch(e){}savSet("");}
+window.addEventListener("storage",e=>{if(e.key==="scr-save"&&e.newValue!=null&&e.newValue!==savSeen&&savSt!=="unread")savSet("other");});
+function save(){if(TUT_ON||savSt==="other"||savSt==="unread")return;
+  try{const was=localStorage.getItem("scr-save"),now=JSON.stringify(S);if(was!=null&&was!==savSeen){savSet("other");return;}
+    localStorage.setItem("scr-save",now);savSeen=now;}catch(e){savSet("fail");return;}
+  savSet("");buSaved();if(typeof ppSync==="function")ppSync();if(typeof clSoon==="function")clSoon();}   // buSaved: app/savecode.js (asks the browser to keep our storage); ppSync: app/passport.js keeps the Longlight Passport stamp
 function snapshot(){return JSON.parse(JSON.stringify(S));}
 /* saveTrim(o): a save keeps only the top-level fields the game has (the ones freshState() lists). Anything else at the top of
    a save, a save slot or a backup code is left behind (0.1.68.5): the game never read such a field, but it used to carry it
@@ -410,12 +437,12 @@ function hydrate(o){if(!buObjS(o)||typeof o.v!=="number"||o.v>SAVE_V||!buObjS(o.
   if(buObjS(n.career)&&"year" in n.career&&!(Number.isInteger(n.career.year)&&n.career.year>=WORLD.startYear&&n.career.year<=WORLD.startYear+9999))n.career.year=WORLD.startYear;
   S=n;if(typeof crSaveGuard==="function")crSaveGuard();   // drops what the game can't run: an unknown event day, R&D project, trophy class (app/career.js)
   return true;}
-function loadSaved(){try{const j=localStorage.getItem("scr-save");if(j&&hydrate(JSON.parse(j)))return true;}catch(e){}S=freshState();return false;}
+function loadSaved(){let j=null;try{j=savSeen=localStorage.getItem("scr-save");if(j&&hydrate(JSON.parse(j)))return true;}catch(e){}S=freshState();if(j)savSet("unread");return false;}
 const SLOTS=3,slotKey=i=>"scr-slot"+i;
 /* a restored game: take it, store it, redraw everything */
 function applyLoaded(o,msg){if(TUT_ON)tutStop();if(!hydrate(o)){toast("That save didn't read right.");return;}if(typeof crReset==="function")crReset();save();applyAll();showTab(ST().tab||"build");toast(msg);}
 /* loading a save slot keeps this phone's settings (plan section 15) */
-function loadSlot(o,msg){if(TUT_ON)tutStop();const keep=ST();if(!hydrate(o)){toast("That save didn't read right.");return;}if(typeof crReset==="function")crReset();S.settings=keep;save();applyAll();showTab(keep.tab||"build");toast(msg);}
+function loadSlot(o,msg){if(savSt==="other"){toast("Reload first: this game was saved in another tab.");return;}if(TUT_ON)tutStop();const keep=ST();if(!hydrate(o)){toast("That save didn't read right.");return;}if(savSt==="unread")savMark();if(typeof crReset==="function")crReset();S.settings=keep;save();applyAll();showTab(keep.tab||"build");toast(msg);}
 
 /* ---- settings that change the page ---- */
 const mqLight=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;

@@ -11,12 +11,14 @@
    parts as Shop › Saves, in that order. Its Back button returns to Settings. */
 const MENU={view:null,open:null};
 const SUPPORT_URL="https://longlight.games/support.html";
-function mPlaces(){let n=1;const c=clState();if(c.on&&c.code&&!clErr)n++;
+function mPlaces(){let n=savSt?0:1;const c=clState();if(c.on&&c.code&&c.last>0&&!clErr)n++;
   if(S&&buNum(S.lastBackup)&&S.lastBackup>0&&Date.now()-S.lastBackup<30*864e5)n++;return n;}
-function mBadge(){const n=mPlaces();return n>1?`<span class="mbadge ok">Safe in ${n} places</span>`:`<span class="mbadge worn">Only on this phone</span>`;}
+/* the badge's words; ok when a copy is kept somewhere besides this phone. Not saving: savSt, app/state.js */
+function mSafe(){const n=mPlaces();return savSt?{ok:false,txt:"Not saving"}:n>1?{ok:true,txt:`Safe in ${n} places`}:{ok:false,txt:"Only on this phone"};}
+function mBadge(){const m=mSafe();return`<span class="mbadge ${m.ok?"ok":"worn"}">${m.txt}</span>`;}
 function mCodeNote(){const t=S&&buNum(S.lastBackup)&&S.lastBackup>0?S.lastBackup:0;if(!t)return"Not made yet";
   const d=Math.floor((Date.now()-t)/864e5);return d<1?"Made today":d<2?"Made yesterday":`Made ${d} days ago`;}
-function mPhoneNote(){return"Saved as you play"+(S&&S.mode==="career"&&S.career?" · "+buWhat(S).replace(/, €.*$/,""):"");}
+function mPhoneNote(){if(savSt)return{other:"Saved in another tab since. Reload to carry on.",unread:"The saved game couldn't be read",fail:"This phone isn't saving right now"}[savSt];return"Saved as you play"+(S&&S.mode==="career"&&S.career?" · "+buWhat(S).replace(/, €.*$/,""):"");}
 const mChev='<svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 function mSavesCard(){const c=clState();
   return`<div class="card msaves"><div class="mhd"><h3>Saves</h3>${mBadge()}</div>
@@ -59,7 +61,7 @@ function mPauseHtml(){const s=ST();
 <div class="fpnav"><button type="button" class="mrow" data-fv="psaves"><span><b>Saves</b><small data-fpsv></small></span>${mChev}</button><button type="button" class="mrow" data-fv="pset"><span><b>Settings</b></span>${mChev}</button><button type="button" class="mrow" data-fv="phelp"><span><b>Help</b></span>${mChev}</button></div>
 ${typeof whyLink==="function"?whyLink("menu","fsup","Support Longlight"):FT_SUPPORT}</div>`;}
 function mPauseFill(){const p=$("fPctx"),c=$("fClock");if(p)p.textContent=c?c.textContent+" left on the clock":"";
-  const n=mPlaces(),s=document.querySelector("[data-fpsv]");if(s){s.textContent=n>1?`Safe in ${n} places`:"Only on this phone";s.className=n>1?"ok":"worn";}}
+  const m=mSafe(),s=document.querySelector("[data-fpsv]");if(s){s.textContent=m.txt;s.className=m.ok?"ok":"worn";}}
 function mPauseClick(a){if(a==="psaves")mSaves("phone");else if(a==="pset"){MENU.open=null;openSettings();}else if(a==="phelp"){MENU.open="help";openSettings();}}
 document.addEventListener("click",e=>{
   const q=e.target.closest&&e.target.closest("[data-mq]");

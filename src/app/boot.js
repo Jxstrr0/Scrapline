@@ -146,9 +146,9 @@ function introPaint(){const seen=!!ST().seen,box=$("intro");
       +btn('data-go="daily"',"Daily challenge","One fight, the same for everyone today");
   }
   $("introHint").hidden=seen;
-  const n=mPlaces(),dot=$("introSaves").querySelector(".hdot"),any=seen;
-  dot.hidden=!any;dot.classList.toggle("ok",n>1);
-  $("introSaves").setAttribute("aria-label",!any?"Saves":n>1?`Saves, safe in ${n} places`:"Saves, only on this phone");}
+  const m=mSafe(),dot=$("introSaves").querySelector(".hdot"),any=seen;
+  dot.hidden=!any;dot.classList.toggle("ok",m.ok);
+  $("introSaves").setAttribute("aria-label",any?"Saves, "+m.txt.charAt(0).toLowerCase()+m.txt.slice(1):"Saves");}
 function introClose(){document.documentElement.classList.remove("home");$("intro").hidden=true;}
 $("intro").addEventListener("click",e=>{
   const h=e.target.closest("[data-h]");
