@@ -49,7 +49,8 @@ function sampPlay(kind,v,e,t){if(!SAMP.on)return false;const ids=(SAMP.sets[kind
   s.playbackRate.value=(0.92+Math.random()*0.16)*(1.08-0.16*e);g.gain.value=Math.min(1,v*1.25);s.connect(g);g.connect(master);s.start(t);return true;}
 /* the ElevenLabs pack (sounds/sfx/): id -> variants (1: "<id>.mp3", n: "<id>1.mp3" .. "<id>n.mp3"); ALL plays on every
    tier, FULL only with samples(on); BEDS are the looped crowds. buf holds decoded files, got the ones asked for. */
-const FX={buf:{},got:{},last:{},until:0,resting:false,want:false,   // want: prep() was asked for before the first tap
+const FX={buf:{},got:{},last:{},until:0,resting:true,want:false,   // resting: asleep until a sound plays (awake)
+     // want: prep() was asked for before the first tap
 
   ALL:{cheer:2,ooh:2,groan:2,clap:2,bell:1,pitopen:1,ratchet:1,drill:1,clamp:1,charger:1,dial:2,flame:2},   // dial: a tuning dial clicks a step (0.1.33); flame: a flame grate lights (0.1.37)
   FULL:{spin_h:1,spin_v:1,spin_drum:1,spin_saw:1,spin_under:1,flip:2,fliphp:1,hammer:2,lifter:1,crush:1,ply:2,hdpe:1,ti:1,ar:1,tyre:2,
@@ -81,13 +82,14 @@ function crowd(id){if(!ctx)return;if(id&&!FX.BEDS[id])id=null;if(id===BED.id&&(B
   s.connect(g);g.connect(master);s.start(t,Math.random()*s.buffer.duration);BED.src=s;BED.g=g;}
 /* after stop() the context is suspended (no idle oscillators burning battery); the next hit or whine wakes it */
 function awake(){if(!ctx)return false;FX.resting=false;if(sleepT){clearTimeout(sleepT);sleepT=0;}if(ctx.state==="suspended"){ctx.resume().catch(()=>{});return false;}return ctx.state==="running";}
-function unlock(){if(ctx){if(ctx.state==="suspended")ctx.resume().catch(()=>{});return;}
+/* every tap comes through here. One that makes no sound (no fight on) puts the engine back to sleep (0.1.82.2) */
+function unlock(){if(ctx){if(ctx.state==="suspended")ctx.resume().catch(()=>{});fxDoze();return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   try{ctx=new AC();}catch(e){ctx=null;return;}
   master=ctx.createGain();master.gain.value=0.55;
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;master.connect(comp);comp.connect(ctx.destination);
   const n=ctx.sampleRate*0.6|0,buf=ctx.createBuffer(1,n,ctx.sampleRate),d=buf.getChannelData(0);let s=22222;
-  for(let i=0;i<n;i++){s=(s*16807)%2147483647;d[i]=s/1073741823.5-1;}noise=buf;sampLoad();FX.WORK.forEach(fxGet);if(FX.want)prep();}
+  for(let i=0;i<n;i++){s=(s*16807)%2147483647;d[i]=s/1073741823.5-1;}noise=buf;sampLoad();FX.WORK.forEach(fxGet);if(FX.want)prep();fxDoze();}
 function hit(e,kind){if(kind==="part"&&!SAMP.on)return;if(!awake())return;const t=ctx.currentTime;
   if(t-lastHit<0.07){if(++hits>3)return;}else hits=0;lastHit=t;
   e=Math.max(0.03,Math.min(1,e||0));const dull=kind==="wall"||kind==="land",vol=0.12+0.6*e;
