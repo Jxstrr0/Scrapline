@@ -440,9 +440,9 @@ function hydrate(o){if(!buObjS(o)||typeof o.v!=="number"||o.v>SAVE_V||!buObjS(o.
 function loadSaved(){let j=null;try{j=savSeen=localStorage.getItem("scr-save");if(j&&hydrate(JSON.parse(j)))return true;}catch(e){}S=freshState();if(j)savSet("unread");return false;}
 const SLOTS=3,slotKey=i=>"scr-slot"+i;
 /* a restored game: take it, store it, redraw everything */
-function applyLoaded(o,msg){if(TUT_ON)tutStop();if(!hydrate(o)){toast("That save didn't read right.");return;}if(typeof crReset==="function")crReset();save();applyAll();showTab(ST().tab||"build");toast(msg);}
+function applyLoaded(o,msg){if(TUT_ON)tutStop();if(!hydrate(o)){toast("That save didn't read right.");return;}if(typeof crReset==="function")crReset();save();applyAll();showTab(ST().tab||"build");if(introOn())introPaint();toast(msg);}   // introPaint: a restore from the start screen shows there (0.1.82.2)
 /* loading a save slot keeps this phone's settings (plan section 15) */
-function loadSlot(o,msg){if(savSt==="other"){toast("Reload first: this game was saved in another tab.");return;}if(TUT_ON)tutStop();const keep=ST();if(!hydrate(o)){toast("That save didn't read right.");return;}if(savSt==="unread")savMark();if(typeof crReset==="function")crReset();S.settings=keep;save();applyAll();showTab(keep.tab||"build");toast(msg);}
+function loadSlot(o,msg){if(savSt==="other"){toast("Reload first: this game was saved in another tab.");return;}if(TUT_ON)tutStop();const keep=ST();if(!hydrate(o)){toast("That save didn't read right.");return;}if(savSt==="unread")savMark();if(typeof crReset==="function")crReset();S.settings=keep;save();applyAll();showTab(keep.tab||"build");if(introOn())introPaint();toast(msg);}
 
 /* ---- settings that change the page ---- */
 const mqLight=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
@@ -488,6 +488,9 @@ function toast(msg){if(toast.hold){(toast.q=toast.q||[]).push(msg);return;}const
 
 /* ---- the bottom sheet (Settings, Back up, Restore …) ---- */
 let sheetBack=null;
+/* a button that asks "Sure?" is answered by tapping it again. A second tap within half a second is the end of a double tap,
+   not an answer (0.1.82.2: it ended careers). askNow() when the question goes up, askSoon() before taking the yes */
+let askT=0;const askNow=()=>{askT=performance.now();},askSoon=()=>performance.now()-askT<500;
 function openSheet(title,html){if(!sheetOn()||!sheetBack)sheetBack=document.activeElement;if(typeof MENU!=="undefined"){MENU.view=null;mBack(false);}if(typeof buRemindHide==="function")buRemindHide();/* the backup reminder never sits over a sheet */$("sheetTitle").textContent=title;$("sheetBody").innerHTML=html;
   $("sheet").classList.add("on");$("scrim").classList.add("on");$("sheetBody").scrollTop=0;$("sheetClose").focus({preventScroll:true});}
 function closeSheet(){if(typeof MENU!=="undefined")MENU.view=null;$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(typeof introOn==="function"&&introOn())introPaint();   /* back on the start screen: a restore or a mode switch shows */if(sheetBack&&sheetBack.focus)sheetBack.focus({preventScroll:true});sheetBack=null;}
