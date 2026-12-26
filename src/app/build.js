@@ -409,7 +409,8 @@ function bClick(e){const t=e.target;let x;
     const cfg=Object.assign(clone(src.cfg),{cls:bCls()}),r=bEv(cfg);
     B.sel=null;bBot().draft=SIM.normCfg(cfg);bNormed.add(bBot().draft);bLayoutSync();save();bRender();
     const bill=SIM.fitBill(bBot().cfg,bBot().draft);toast(r.totalG>r.limitG?`${src.name} is over the limit in this class`:`${src.name} loaded into the draft${bill.lines.length?" · "+(crOn()?"fitting it costs "+fmt$(bill.cost):"free to fit here, "+fmt$(bill.cost)+" in a career"):""}`);return;}
-  if((x=t.closest("[data-del]"))){const k=x.dataset.del;if(B.delKey!==k){B.delKey=k;bRender();clearTimeout(bClick.t);bClick.t=setTimeout(()=>{B.delKey=null;if(curTab==="build")bRender();},3000);return;}
+  if((x=t.closest("[data-del]"))){const k=x.dataset.del;if(B.delKey!==k){B.delKey=k;bRender();askNow();clearTimeout(bClick.t);bClick.t=setTimeout(()=>{B.delKey=null;if(curTab==="build")bRender();},3000);return;}
+    if(askSoon())return;
     const L=bDesigns(),d=L.splice(+k.slice(1),1)[0];B.delKey=null;save();bRender();toast(`Deleted ${d?d.name:"the design"}`);return;}
   if((x=t.closest("[data-act]"))){const a=x.dataset.act;
     if(a==="armour-all"){const id=draft().armour[B.face];bSet(c=>{for(const f of ["front","back","left","right"])c.armour[f]=id;},`${bName("armour",id)} on all four sides`);}

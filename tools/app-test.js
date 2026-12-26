@@ -152,6 +152,7 @@ check("a double tap never answers its own Sure? (1.3)", () => {
   assert.strictEqual(r("shSure('ld:1')"), false); r("clock+=130"); assert.strictEqual(r("shSure('ld:1')"), false); r("clock+=600"); assert.strictEqual(r("shSure('ld:1')"), true);
   assert.strictEqual(r("tmSure('fire:x')"), false); r("clock+=130"); assert.strictEqual(r("tmSure('fire:x')"), false); r("clock+=600"); assert.strictEqual(r("tmSure('fire:x')"), true);
   r("tapOn('restart-ask');clock+=130;tapOn('restart-ask')"); assert.strictEqual(r("S.career.week"), 16); r("clock+=600;tapOn('restart-ask')"); assert.strictEqual(r("S.career.week"), 1);
+  r("bDesigns().push({name:'Keeper',cfg:clone(draft())});var del=()=>bClick({target:{closest:s=>s==='[data-del]'?{dataset:{del:'d0'}}:null}});del();clock+=130;del()"); assert.strictEqual(r("bDesigns().length"), 1); r("clock+=600;del()"); assert.strictEqual(r("bDesigns().length"), 0);
 });
 check("a slot can't be loaded over a fight (1.18)", () => {
   const r = career(); r("S.career.week=7;localStorage.setItem(slotKey(1),JSON.stringify(S));S.career.week=2;document.documentElement.classList.add('infight');SH.ask='ld:1';shClick({target:{closest:s=>/shload/.test(s)?{dataset:{shload:'1'}}:null}});");
