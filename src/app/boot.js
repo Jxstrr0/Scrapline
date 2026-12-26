@@ -39,7 +39,7 @@ function goTo(dest){const[t,s]=String(dest).split("/");
   closeSheet();   // a link inside a sheet (the first event's "Try the Bench first") goes to the page, not behind the sheet
   if(t==="settings"){openSettings();return;}
   showTab(t);$("panel").scrollTop=0;pageIn(document.querySelector("#tab-"+t+">div"));}
-document.addEventListener("click",e=>{const x=e.target.closest("[data-go]");if(x)goTo(x.dataset.go);});
+document.addEventListener("click",e=>{const x=e.target.closest("[data-go]");if(x&&!x.closest("#intro"))goTo(x.dataset.go);});   // the start screen's own Continue and Daily challenge are not tabs (its listener, below)
 /* countTo: a number in the header counts to its new value in half a second, with the change floating under it for a moment */
 function countTo(el,to,fmt,anim){const from=el._v;el._v=to;cancelAnimationFrame(el._raf||0);
   if(!anim||from==null||from===to||reduced()||document.hidden){el.textContent=fmt(to);return;}
