@@ -150,8 +150,9 @@ function tutStart(fight){if(TUT_ON||FT.on)return;closeSheet();if(typeof introOn=
 /* end it: the snapshot comes back, with this phone's settings as they are now */
 /* the workshop waiting behind the tutorial is a career */
 const tutCareer=()=>!!(TUT.bak&&TUT.bak.mode==="career"&&TUT.bak.career);
-function tutStop(){if(!TUT_ON)return;clearInterval(TUT.timer);TUT.timer=0;const keep=ST();
-  S=TUT.bak;S.settings=keep;ST().tutDone=true;if(TUT.cls)ST().buildCls=TUT.cls;TUT.bak=null;TUT_ON=false;TUT.i=-1;
+function tutStop(){if(!TUT_ON)return;clearInterval(TUT.timer);TUT.timer=0;const keep=ST(),designs=S.designs;
+  S=TUT.bak;S.settings=keep;if(buObjS(designs))S.designs=designs;   // a design saved during the tutorial stays (0.1.82.2)
+  ST().tutDone=true;if(TUT.cls)ST().buildCls=TUT.cls;TUT.bak=null;TUT_ON=false;TUT.i=-1;
   Object.assign(FT,TUT.ft||{});FT.F=null;FT.rounds=[];FT.bout=null;B.open={stress:true};B.sel=null;B.delKey=null;if(typeof crReset==="function")crReset();
   const el=$("coach");if(el)el.hidden=true;document.documentElement.classList.remove("tut");
   if(sheetOn())closeSheet();save();applyAll();showTab(crOn()?"career":"build");}   // in a career, This week says what is next (0.1.81.4)

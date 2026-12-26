@@ -14,13 +14,13 @@ const ROOT = process.argv[2] || path.join(__dirname, "..");
 const BLOCKS = [...fs.readFileSync(path.join(ROOT, "index.html"), "utf8").matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(s => !/^\s*[{[]/.test(s));
 
 /* a stand-in element: keeps what is written to it, answers anything else with nothing */
-function element() {
+function element(named) {
   const cls = new Set(), kept = { dataset: {}, hidden: false, innerHTML: "", textContent: "", value: "", children: [], childNodes: [], width: 0, height: 0, clientWidth: 390, clientHeight: 300, scrollTop: 0, parentNode: null, firstChild: null,
     classList: { add: (...c) => c.forEach(x => cls.add(x)), remove: (...c) => c.forEach(x => cls.delete(x)), contains: c => cls.has(c), toggle: (c, on) => { on = on === undefined ? !cls.has(c) : !!on; if (on) cls.add(c); else cls.delete(c); return on; } },
     style: new Proxy({ setProperty() {}, removeProperty() {} }, { get: (o, k) => k in o ? o[k] : "", set: (o, k, v) => { o[k] = v; return true; } }),
     querySelector: () => element(), querySelectorAll: () => [], getElementsByTagName: () => [], closest: () => null, contains: () => false, getAttribute: () => null, hasAttribute: () => false,
     getBoundingClientRect: () => ({ top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }) };
-  return new Proxy(function () {}, { has: () => true, apply: () => element(), set: (o, k, v) => { kept[k] = v; return true; },
+  return new Proxy(function () {}, { has: () => true, apply: () => element(), set: (o, k, v, self) => { kept[k] = v; if (k === "id" && named) named(v, self); return true; },
     get: (o, k) => k in kept ? kept[k] : k === Symbol.toPrimitive ? () => "" : k === Symbol.iterator ? function* () {} : k === "length" ? 0 : k === "then" ? undefined : (kept[k] = element()) });
 }
 /* load(stored, opts): the game, opened on that storage. Returns run(code), which runs code among the game's own names */
@@ -28,7 +28,7 @@ function load(stored, opts) {
   opts = opts || {}; const ls = Object.assign({}, stored), els = {}, T = { toasts: [], timers: [], said: [] };
   const localStorage = { getItem: k => k in ls ? ls[k] : null, setItem(k, v) { if (opts.full) throw new Error("QuotaExceededError"); ls[k] = String(v); }, removeItem: k => { delete ls[k]; }, key: i => Object.keys(ls)[i], get length() { return Object.keys(ls).length; } };
   const none = new Set(["coach", "fov", "bkBar", "svBar"]);   // drawn only when needed, so not on the page yet
-  const document = { getElementById: id => els[id] || (none.has(id) ? null : els[id] = element()), createElement: () => element(), querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {}, execCommand: () => true,
+  const document = { getElementById: id => els[id] || (none.has(id) ? null : els[id] = element()), createElement: () => element((id, e) => { els[id] = e; }), querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {}, execCommand: () => true,
     documentElement: element(), body: element(), head: element(), hidden: false, readyState: "loading", activeElement: null, fonts: { load: async () => [], ready: Promise.resolve() } };
   const g = { console, T, localStorage, document, navigator: { userAgent: "node", onLine: true }, location: { href: "http://127.0.0.1/", hostname: "127.0.0.1", search: "", hash: "", protocol: "http:", origin: "http://127.0.0.1", reload() { T.reloaded = true; } },
     performance: { now: () => Date.now() }, setTimeout: f => { T.timers.push(f); return T.timers.length; }, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {},
@@ -128,6 +128,54 @@ check("the day's damage comes home whatever is done with the dials, and dials wa
     if (turn === "old") r("S.bots.beetle.cfg.tune=Object.assign({},S.bots.beetle.cfg.tune,{bias:-1})");   // a save from before, already turned
     r("for(let k=0;S.career.day&&k<9;k++)crQuick();"); return r("crBill('beetle').cost"); };
   const home = day(); assert(home > 0); assert.strictEqual(day("tap"), home); assert(day("old") > 0);
+});
+
+check("a drawn league fight changes neither side's record with a rival (1.24)", () => {
+  const r = career(); r("S.career.week=3;S.career.money=2000;CR.kit='none';crEnter();var DAY=S.career.day;DAY.field[1].rival=RIVALS[0].id;S.rivals={};");
+  r("var nx={idx:[0,1],teams:null,bo:1,label:'first fight'},res=crSimMatch(DAY,nx.idx,null,1,true);res.Fs[0].winner=null;res.Fs[0].reason='judges';res.wt=res.teams[0];var XP=S.career.driverXp;crAfterMine(DAY,nx,res,false,false);");
+  assert.strictEqual(r("DAY.fights[0].draw"), true); assert.deepStrictEqual(r.json("S.rivals"), {}); assert.strictEqual(r("S.career.driverXp-XP"), r("TIME.xp.sim"));
+});
+check("losing the tag team is no podium for a sponsor (1.19)", () => {
+  const r = career(); r("S.career.results=[{y:S.career.year,w:20,seq:5,kind:'tag',place:2},{y:S.career.year,w:21,seq:6,kind:'club',place:2}];S.career.rep=999;");
+  assert.strictEqual(r("tmProgress({id:SPONSORS.find(s=>s.target.top).id,y:S.career.year,seq:0}).have"), 1);
+  assert.strictEqual(r("tmAfterEvent({kind:'tag',key:'x'},2)"), null); assert(r("tmAfterEvent({kind:'tag',key:'x'},1)"));
+});
+check("the pit checks fronts and dials against this season's limit (1.14)", () => {
+  const r = career(); r("S.career.season=3;var C=clone(S.bots.beetle.cfg);C.armour={front:'alu',back:'alu',left:'alu',right:'alu',top:'alu'};");
+  const g = r("bEv(C).totalG"); assert(g > 1500 && g < 1600, "the test bot should weigh between the two limits: " + g);
+  assert(r("pitTunes(C).find(t=>t.k==='bias').steps.some(s=>s.ok)")); r("S.career.season=0"); assert(!r("pitTunes(C).find(t=>t.k==='bias').steps.some(s=>s.ok)"));
+});
+
+/* ---- buttons (Shop, start screen, tutorial) ---- */
+check("a double tap never answers its own Sure? (1.3)", () => {
+  const r = career(); r("var clock=1000;performance.now=()=>clock;S.career.week=16;save();var tapOn=k=>crClick({target:{closest:s=>s.startsWith('[data-cr]')?{dataset:{cr:k},disabled:false}:null}});");
+  assert.strictEqual(r("shSure('ld:1')"), false); r("clock+=130"); assert.strictEqual(r("shSure('ld:1')"), false); r("clock+=600"); assert.strictEqual(r("shSure('ld:1')"), true);
+  assert.strictEqual(r("tmSure('fire:x')"), false); r("clock+=130"); assert.strictEqual(r("tmSure('fire:x')"), false); r("clock+=600"); assert.strictEqual(r("tmSure('fire:x')"), true);
+  r("tapOn('restart-ask');clock+=130;tapOn('restart-ask')"); assert.strictEqual(r("S.career.week"), 16); r("clock+=600;tapOn('restart-ask')"); assert.strictEqual(r("S.career.week"), 1);
+});
+check("a slot can't be loaded over a fight (1.18)", () => {
+  const r = career(); r("S.career.week=7;localStorage.setItem(slotKey(1),JSON.stringify(S));S.career.week=2;document.documentElement.classList.add('infight');SH.ask='ld:1';shClick({target:{closest:s=>/shload/.test(s)?{dataset:{shload:'1'}}:null}});");
+  assert.strictEqual(r("S.career.week"), 2); assert(/fight finish/.test(r("T.toasts.join()")));
+});
+check("a design saved during the tutorial is still there after it (1.15)", () => {
+  const r = career(); r("tutStart();bDesigns().push({name:'Mine',cfg:clone(draft())});tutStop();");
+  assert.deepStrictEqual(r.json("S.designs.beetle.map(d=>d.name)"), ["Mine"]); assert.strictEqual(r("S.career.week"), 1);
+});
+check("a restore or a loaded slot redraws the start screen under it (1.17)", () => {
+  const code = career(); code("S.career.week=9;save()"); const c = code("buCode()"), r = load().start(); assert(/Twenty seasons/.test(r.els.introMain.innerHTML));
+  r(`buRestore(${JSON.stringify(c)},{textContent:"",scrollIntoView(){}})`); assert(/week 9/.test(r.els.introMain.innerHTML));
+});
+check("without the 3D library a fight still opens (1.13)", () => {
+  const r = career(); r("window.SCRAP_VIS=undefined;"); assert.strictEqual(r("ftGL()"), false); r("showTab('fight');ftStart();"); assert(r("FT.on&&FT.view2d"));
+});
+
+/* ---- codes (app/daily.js, app/reel.js) ---- */
+check("a club-box fight from season 3 on can be shared and kept as a highlight; an arena made up by a code can't (1.8)", () => {
+  const r = career(); r("S.career.season=2;var R=crFightRules('beetle','gemeinde'),c=S.bots.beetle.cfg,F=SIM.newFight({seed:5,arena:R.arena,rules:R.rules,bots:[{cfg:c,driver:{style:'auto',skill:0.9}},{cfg:c,driver:{style:'auto',skill:0.9}}]});for(let i=0;i<600;i++)SIM.stepFight(F);var L=SIM.fightResult(F).log;");
+  assert.strictEqual(r("typeof R.arena"), "object"); assert.strictEqual(r("rcRead(rcCode(L)).arena.hazards.length"), 2); assert.strictEqual(r("rlSafeLog(L).arena.hazards.length"), 2);
+  r("L.arena=Object.assign({},L.arena,{sizeM:50,hazards:L.arena.hazards.concat(Array(500).fill({type:'spinner',at:[0,0],J:1e9}))})"); assert.deepStrictEqual(r.json("rcRead(rcCode(L)).arena"), r.json("R.arena"));
+  assert.throws(() => r("rcRead(rcCode(Object.assign({},L,{arena:{id:'__proto__',hazards:[]}})))"), /bad/);
+  assert.strictEqual(r("rcRead(rcCode(L)+'\\n\\nSent from my phone').steps"), r("L.steps"));   // 1.16: the same reader
 });
 
 /* ---- run them ---- */
