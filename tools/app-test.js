@@ -25,14 +25,14 @@ function element(named) {
 }
 /* load(stored, opts): the game, opened on that storage. Returns run(code), which runs code among the game's own names */
 function load(stored, opts) {
-  opts = opts || {}; const ls = Object.assign({}, stored), els = {}, T = { toasts: [], timers: [], said: [] };
+  opts = opts || {}; const ls = Object.assign({}, stored), els = {}, T = { toasts: [], timers: [], said: [], on: {} };
   const localStorage = { getItem: k => k in ls ? ls[k] : null, setItem(k, v) { if (opts.full) throw new Error("QuotaExceededError"); ls[k] = String(v); }, removeItem: k => { delete ls[k]; }, key: i => Object.keys(ls)[i], get length() { return Object.keys(ls).length; } };
   const none = new Set(["coach", "fov", "bkBar", "svBar"]);   // drawn only when needed, so not on the page yet
   const document = { getElementById: id => els[id] || (none.has(id) ? null : els[id] = element()), createElement: () => element((id, e) => { els[id] = e; }), querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {}, execCommand: () => true,
     documentElement: element(), body: element(), head: element(), hidden: false, readyState: "loading", activeElement: null, fonts: { load: async () => [], ready: Promise.resolve() } };
   const g = { console, T, localStorage, document, navigator: { userAgent: "node", onLine: true }, location: { href: "http://127.0.0.1/", hostname: "127.0.0.1", search: "", hash: "", protocol: "http:", origin: "http://127.0.0.1", reload() { T.reloaded = true; } },
     performance: { now: () => Date.now() }, setTimeout: f => { T.timers.push(f); return T.timers.length; }, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0, cancelAnimationFrame() {},
-    matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {}, removeEventListener() {}, getComputedStyle: () => ({ getPropertyValue: () => "", display: "block" }), confirm: m => { T.said.push(m); return opts.no !== true; },
+    matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener(k, f) { (T.on[k] = T.on[k] || []).push(f); }, removeEventListener() {}, getComputedStyle: () => ({ getPropertyValue: () => "", display: "block" }), confirm: m => { T.said.push(m); return opts.no !== true; },
     fetch: opts.fetch || (() => Promise.reject(new Error("no network here"))), TextEncoder, TextDecoder, atob, btoa, URL, URLSearchParams, Blob, crypto: require("crypto").webcrypto, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, devicePixelRatio: 2,
     Audio: function () { return element(); }, Image: function () { return element(); }, MutationObserver: class { observe() {} }, ResizeObserver: class { observe() {} disconnect() {} }, __ld() {}, __ldFail() {}, __ldDone() {}, __ldGo(f) { g.__start = f; } };
   g.window = g; g.self = g; g.globalThis = g; vm.createContext(g);
@@ -76,8 +76,20 @@ check("when the browser won't save, the game says so until a save works (1.11)",
   o.full = false; r("save()"); assert.strictEqual(r("savSt"), ""); assert(/Saved as you play/.test(r("mPhoneNote()")));
 });
 
-/* ---- cloud backup (app/cloud.js): the Worker is a variable here ---- */
-const worker = () => { const w = { copy: null, puts: 0 }; w.fetch = async (u, o) => { if (!o || !o.method) return { ok: !!w.copy, status: w.copy ? 200 : 404, json: async () => w.copy }; w.copy = JSON.parse(o.body); w.puts++; return { ok: true, status: 200, json: async () => ({}) }; }; return w; };
+/* ---- cloud backup (app/cloud.js): the Worker is a stand-in here, with the real one's rule for `over` (Kelbo.Website
+   .github/worker/saves.js). lose: the next copy lands but its answer doesn't come back; before: runs as the next copy
+   arrives, just ahead of it; old: answers carry no receivedAt; off: no network ---- */
+const worker = () => { const w = { copy: null, puts: 0, looks: 0, sent: [], at: 1e12 };
+  const say = (status, o) => ({ ok: status < 400, status, json: async () => { const a = Object.assign({}, o); if (w.old) delete a.receivedAt; return a; } });
+  w.fetch = async (u, o) => {
+    if (w.off || !u.startsWith("https://saves.longlight.games/v1/scrapline/")) throw new Error("offline");
+    if (!o || !o.method) { w.looks++; return w.copy ? say(200, w.copy) : say(404, {}); }
+    const b = JSON.parse(o.body), first = w.before; w.sent.push(b); w.before = null; if (first) await first();
+    if (b.over !== undefined && b.over !== (w.copy ? w.copy.receivedAt : 0)) return say(409, { error: "another copy is there", receivedAt: w.copy ? w.copy.receivedAt : 0 });
+    w.puts++; w.copy = { savedAt: b.savedAt, code: b.code, receivedAt: ++w.at };
+    if (w.lose) { w.lose = false; throw new Error("the answer got lost"); }
+    return say(200, { ok: true, receivedAt: w.copy.receivedAt }); };
+  return w; };
 const online = (r, w) => r.json(`buRead(${JSON.stringify(w.copy.code)}).data.save.career.week`);
 check("two phones on one cloud code: the older one never writes over the newer game, and asks which to keep (1.2)", async () => {
   const w = worker(), a = career(null, w); a("S.career.week=3;save();clState().on=true;clDirty=true;clSend(false)"); await wait();
@@ -99,6 +111,65 @@ check("a save the game couldn't read never sends an empty game to the cloud (1.1
   const w = worker(), a = career(null, w); a("S.career.week=5;save();clState().on=true;clDirty=true;clSend(false)"); await wait();
   const r = load(Object.assign({}, a.ls, { "scr-save": a.ls["scr-save"].slice(0, -40) }), w).start(); r("showTab('shop');clForce=clDirty=true;clSend(false)"); await wait();
   assert.strictEqual(online(a, w), 5);
+});
+/* two phones on one code, both up to date: a at week 3, b restored from it */
+const pair = async w => { const a = career(null, w); a("S.career.week=3;save();clState().on=true;clDirty=true;clSend(false)"); await wait();
+  const b = career(null, w); b(`clFind(${JSON.stringify(a("clState().code"))},document.getElementById("clErr"))`); await wait(); return [a, b]; };
+const play = (r, week, leaving) => r(`S.career.week=${week};save();clSend(${!!leaving})`);
+const quiet = (r, why) => { assert.strictEqual(r("clErr"), "", why); assert.strictEqual(r("clThere"), null, why); assert(!/Another phone/.test(r("T.toasts.join()")), why); };
+check("two phones saving in the same second: the second copy is refused and that phone is asked (0.1.82.4)", async () => {
+  const w = worker(), [a, b] = await pair(w); assert.strictEqual(w.sent[0].over, 0, "the first copy says there was none");
+  w.before = async () => { play(b, 8); await wait(); }; play(a, 4); await wait(); await wait();
+  assert.strictEqual(online(a, w), 8, "phone A wrote over phone B"); assert.strictEqual(a("clStatus()"), "Paused"); assert(/week 8/.test(a("clInfo()"))); quiet(b);
+  /* keep this one replaces only the copy that was shown */
+  play(b, 9); await wait(); a("clKeep()"); await wait(); assert.strictEqual(online(a, w), 9); assert(/week 9/.test(a("clInfo()")));
+  w.before = async () => { play(b, 10); await wait(); }; a("clKeep()"); await wait(); await wait(); assert.strictEqual(online(a, w), 10); assert(/week 10/.test(a("clInfo()")));
+  a("clKeep()"); await wait(); assert.strictEqual(online(a, w), 4); assert.strictEqual(a("clStatus()"), "Backed up just now");
+});
+check("two phones making the first copy under one code at once: neither is lost (0.1.82.4)", async () => {
+  const w = worker(), [a, b] = await pair(w); w.copy = null; w.before = async () => { play(b, 8); await wait(); }; play(a, 4); await wait(); await wait();
+  assert.strictEqual(online(a, w), 8); assert.strictEqual(a("clStatus()"), "Paused");
+});
+check("a copy that landed without its answer is this phone's own: no alarm, then or after a reload (0.1.82.4)", async () => {
+  const w = worker(), [a] = await pair(w); w.lose = true; play(a, 4); await wait(); assert.strictEqual(online(a, w), 4); assert.strictEqual(a("clErr"), "failed");
+  a("clSend(false)"); await wait(); quiet(a); play(a, 5); await wait(); quiet(a); assert.strictEqual(online(a, w), 5);
+  /* lost again, then the page closes on a newer game: that one is refused, and the next visit sorts it out */
+  w.lose = true; play(a, 6); await wait(); play(a, 7, true); await wait(); assert.strictEqual(online(a, w), 6);
+  const a2 = load(a.ls, w).start(); a2("showTab('shop');S.career.money+=1"); play(a2, 7); await wait(); quiet(a2, "its own copy looked like another phone's"); assert.strictEqual(online(a2, w), 7);
+});
+check("a copy sent as the page closes says what it replaces, and the next visit is quiet (0.1.82.4)", async () => {
+  const w = worker(), [a, b] = await pair(w); const at = w.copy.receivedAt; w.lose = true; play(a, 4, true); await wait();
+  assert.strictEqual(w.sent[w.sent.length - 1].over, at); assert.strictEqual(online(a, w), 4);
+  const a2 = load(a.ls, w).start(); a2("showTab('shop')"); play(a2, 5); await wait(); quiet(a2); assert.strictEqual(online(a2, w), 5);
+  play(b, 8, true); await wait(); assert.strictEqual(online(a2, w), 5, "a closing page wrote over the other phone"); 
+  b("clSend(false)"); await wait(); assert.strictEqual(b("clStatus()"), "Paused");   // still open after all: it looks and asks
+});
+check("a copy still on its way when the game is opened again is no other phone's (0.1.82.4)", async () => {
+  const w = worker(), [a] = await pair(w); let a2; const hold = w.fetch; let land;
+  w.fetch = (u, o) => o && o.method ? new Promise(r => { land = () => r(hold(u, o)); }) : hold(u, o);
+  const c = load(a.ls, w).start(); c("showTab('shop');clOkAt=Date.now();clOver=" + w.copy.receivedAt); play(c, 4, true); await wait(); w.fetch = hold;
+  a2 = load(c.ls, w).start(); a2("showTab('shop')"); w.before = async () => { land(); await wait(); }; play(a2, 5); await wait(); await wait();
+  quiet(a2); assert.strictEqual(online(a2, w), 5);
+});
+check("a refused copy looks once more, never in a loop, and normal play makes no extra requests (0.1.82.4)", async () => {
+  const w = worker(), [a] = await pair(w); let l = w.looks, n = w.sent.length; play(a, 4); await wait(); assert.deepStrictEqual([w.looks - l, w.sent.length - n], [1, 1]);
+  const real = w.fetch; l = w.looks; n = w.sent.length; w.fetch = async (u, o) => o && o.method ? (w.sent.push(1), { ok: false, status: 409, json: async () => ({ receivedAt: 5 }) }) : real(u, o);
+  const b = load(a.ls, w).start(); b("showTab('shop')"); play(b, 5); await wait(); assert.deepStrictEqual([w.looks - l, w.sent.length - n], [2, 2]); assert.strictEqual(b("clErr"), "failed");
+});
+check("a cloud answer with no receivedAt: copies go up as they always did (0.1.82.4)", async () => {
+  const w = worker(); w.old = true; const [a, b] = await pair(w); play(a, 4); await wait(); assert.strictEqual(online(a, w), 4); assert(!("over" in w.sent[w.sent.length - 1])); quiet(a);
+  play(b, 8); await wait(); assert.strictEqual(b("clStatus()"), "Paused");
+});
+check("a second tab's copy is this phone's own (0.1.82.4)", async () => {
+  const w = worker(), [a] = await pair(w), b = load(a.ls, w).start(); b("showTab('shop')");
+  w.lose = true; play(a, 4); await wait(); Object.assign(b.ls, a.ls); b.T.on.storage.forEach(f => f({ key: "scr-cloud", newValue: a.ls["scr-cloud"] }));
+  b("clForce=clDirty=true;clSend(false)"); await wait(); quiet(b);
+});
+check("switched off or offline, nothing is lost and nothing is sent (0.1.82.4)", async () => {
+  const w = worker(), [a] = await pair(w); w.off = true; play(a, 4); await wait(); assert.strictEqual(online(a, w), 3); w.off = false; a("clSend(false)"); await wait(); quiet(a); assert.strictEqual(online(a, w), 4);
+  const n = w.puts; a("S.career.week=5;save();clSend(false);clState().on=false"); await wait(); assert.strictEqual(w.puts, n, "it went up after backup was switched off"); play(a, 6); play(a, 7, true); await wait(); assert.strictEqual(w.puts, n);
+  /* the key of an older version, with one unanswered copy, still loads */
+  assert.deepStrictEqual(load({ "scr-cloud": '{"code":"K7QF2MXP9WCDHT4R","on":true,"last":5,"fp":"ab","tryFp":"cd"}' }).json("clState().tryFp"), ["cd"]);
 });
 check("cloud backup counts as a safe place only once a copy has gone up (1.12)", () => {
   const r = career(); r("clState().on=true;clState().code=clNew();"); assert.strictEqual(r("mPlaces()"), 1); r("clState().last=Date.now();"); assert.strictEqual(r("mPlaces()"), 2);
