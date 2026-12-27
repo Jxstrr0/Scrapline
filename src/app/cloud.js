@@ -15,6 +15,10 @@
    isn't the one this phone sent last, another phone has played on, so nothing is sent: backup pauses, the block says what
    is in the cloud and what is here, and the player picks with Get that game or Keep this one. As the page closes there is
    no time to look, so a copy only goes then if the last look was under CL_LOOKED ago.
+   Two phones in the same second (0.1.82.4): every copy also says which one it means to replace (over: the receivedAt the
+   last look or answer gave, clOver; 0 for none). If another landed in between, the Worker writes nothing and answers 409:
+   clSend looks once more, and the rule above decides. An answer can get lost, so the prints of copies sent but never
+   answered are kept in scr-cloud (tryFp): one of those up there is this phone's own.
    Restoring: the code typed on another phone fetches the copy, which then goes through the Restore sheet like a pasted
    code: every check (buRead, saveTrim, cleanText, crSaveGuard) and the same confirm. Only then does this phone take on
    the cloud code and back up to it.
@@ -29,20 +33,22 @@ const CL_ABC="23456789ABCDEFGHJKMNPQRSTUVWXYZ";   // no 0, 1, I, L or O to misre
 const CL_WAIT=15000,CL_RETRY=60000,CL_KEEPALIVE=60000;   // a keepalive request may carry about 64 KB at most
 const CL_LOOKED=3e5;   // how long one look at the cloud is trusted when the page closes
 const CL_ITCH=typeof ON_ITCH!=="undefined"&&ON_ITCH;   // app/state.js; not defined in the node checks
-let CL=null,clTimer=0,clBusy=false,clErr="",clDirty=false,clForce=false,clOkAt=0,clThere=null;   // clThere: the other phone's backup, while the player decides
+let CL=null,clTimer=0,clBusy=false,clErr="",clDirty=false,clForce=false,clOkAt=0,clOver,clThere=null;   // clThere: the other phone's backup, while the player decides
 const clHex=v=>typeof v==="string"?v.replace(/[^0-9a-f]/g,"").slice(0,32):"";
 const clNum=v=>typeof v==="number"&&isFinite(v)&&v>=0&&v<=8.64e15;
+const clAt=a=>a&&clNum(a.receivedAt)&&a.receivedAt>0&&a.receivedAt%1===0?a.receivedAt:undefined;   // the Worker's own time on a copy; undefined on a very old one, and then nothing is said about over
 function clClean(t){const c=String(t==null?"":t).toUpperCase().replace(/[^0-9A-Z]/g,"");
   return c.length===16&&[...c].every(ch=>CL_ABC.includes(ch))?c:null;}
 const clShow=c=>c.replace(/(.{4})(?=.)/g,"$1-");   // K7QF2MXP9WCDHT4R -> K7QF-2MXP-9WCD-HT4R
 function clNew(){let out="";while(out.length<16){const b=crypto.getRandomValues(new Uint8Array(24));
   for(const x of b)if(x<248&&out.length<16)out+=CL_ABC[x%31];}return out;}   // 248 = 8 x 31: every letter equally likely
 /* this phone's cloud settings, read once; anything odd in the key reads as "off, no code" */
-function clState(){if(CL)return CL;let o=null;if(!CL_ITCH)try{o=JSON.parse(localStorage.getItem(CL_KEY)||"null");}catch(e){}   // the itch copy never reads the key: off, no code
+function clState(){return CL||(CL=clRead());}
+function clRead(){let o=null;if(!CL_ITCH)try{o=JSON.parse(localStorage.getItem(CL_KEY)||"null");}catch(e){}   // the itch copy never reads the key: off, no code
   if(!o||typeof o!=="object"||Array.isArray(o))o={};
-  CL={code:clClean(o.code),on:o.on===true,last:clNum(o.last)?o.last:0,fp:clHex(o.fp)};
-  if(o.tryFp)CL.tryFp=clHex(o.tryFp);   // a copy that was sent but never answered: it may be up there
-  return CL;}
+  const c={code:clClean(o.code),on:o.on===true,last:clNum(o.last)?o.last:0,fp:clHex(o.fp)};
+  const t=[].concat(o.tryFp).map(clHex).filter(Boolean).slice(-8);if(t.length)c.tryFp=t;   // copies sent but never answered: one of them may be up there (one print, not a list, before 0.1.82.4)
+  return c;}
 function clStore(){if(CL_ITCH)return;try{localStorage.setItem(CL_KEY,JSON.stringify(clState()));}catch(e){}}
 /* cyrb128 of the backup without its time: spots a change, nothing more (the server checks every copy on its own) */
 function clFp(str){let h1=1779033703,h2=3144134277,h3=1013904242,h4=2773480762;
@@ -53,11 +59,15 @@ function clFp(str){let h1=1779033703,h2=3144134277,h3=1013904242,h4=2773480762;
 const clFpOf=d=>clFp(JSON.stringify(Object.assign(cleanText(JSON.parse(JSON.stringify(d))),{at:0})));
 /* is the copy up there the one this phone sent last? True too when there is none, or it can't be read (nothing to lose). A
    phone that restored before 0.1.82.2 kept no fingerprint, only when that copy was made */
-async function clLook(c){const r=await fetch(CL_URL+c.code,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
-  if(r.status!==404){if(!r.ok)throw new Error("cloud "+r.status);
-    const a=await r.json();let d=null;try{d=buRead(a&&a.code).data;}catch(e){}
-    if(d){const f=clFpOf(d);if(f!==c.fp&&f!==c.tryFp&&!(!c.fp&&clNum(a.savedAt)&&a.savedAt<=c.last)){clThere=d;return false;}}}
-  clOkAt=Date.now();return true;}
+async function clLook(c){const to=c.code,r=await fetch(CL_URL+to,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+  if(r.status!==404&&!r.ok)throw new Error("cloud "+r.status);
+  const a=r.status===404?null:await r.json();
+  if(!c.on||c.code!==to)return true;   // switched off, or another code restored, while it looked: clSend stops there
+  let d=null;if(a)try{d=buRead(a.code).data;}catch(e){}
+  if(d){const f=clFpOf(d),tried=!!c.tryFp&&c.tryFp.includes(f);
+    if(f!==c.fp&&!tried&&!(!c.fp&&clNum(a.savedAt)&&a.savedAt<=c.last)){clThere=d;return false;}
+    if(tried){c.fp=f;delete c.tryFp;}}   // it did arrive, so it is the last one sent
+  clOver=r.status===404?0:clAt(a);clOkAt=Date.now();return true;}
 const clBusyNow=()=>(typeof TUT_ON!=="undefined"&&TUT_ON)||(typeof buFighting==="function"&&buFighting());
 /* true when cloud backup is on and its last copy is newer than `days` (the backup reminder stays quiet then) */
 function clFresh(days){const c=clState();return c.on&&!!c.code&&c.last>0&&Date.now()-c.last<days*864e5;}
@@ -74,13 +84,18 @@ async function clSend(leaving){clearTimeout(clTimer);clTimer=0;const c=clState()
   if(fp===c.fp&&!clForce){clDirty=false;return;}
   if(leaving&&(code.length>CL_KEEPALIVE||clBusy||Date.now()-clOkAt>CL_LOOKED))return;   // too big to go as the page closes, or not sure whose copy is up there: it goes next time
   if(!c.code){c.code=clNew();clStore();}
-  clDirty=false;clBusy=true;const was=clForce;clForce=false;
-  try{if(!leaving&&!await clLook(c)){clErr="newer";toast("Another phone has a different game in your cloud backup. See Saves.");return;}
-    c.tryFp=fp;clStore();
-    const r=await fetch(CL_URL+c.code,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({savedAt:Date.now(),code}),keepalive:leaving,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
-    if(r.status===413){clErr="big";}
-    else if(!r.ok)throw new Error("cloud "+r.status);
-    else{c.last=Date.now();c.fp=fp;delete c.tryFp;clOkAt=Date.now();clErr="";clStore();}}
+  clDirty=false;clBusy=true;const was=clForce,to=c.code;clForce=false;
+  try{for(let again=false;;again=true){
+    if(!leaving&&!await clLook(c)){clErr="newer";toast("Another phone has a different game in your cloud backup. See Saves.");return;}
+    if(!c.on||c.code!==to)return;
+    c.tryFp=[...(c.tryFp||[]).filter(f=>f!==fp),fp].slice(-8);clStore();
+    const r=await fetch(CL_URL+to,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({savedAt:Date.now(),code,over:clOver}),keepalive:leaving,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
+    if(r.status===409&&!leaving&&!again)continue;   // another copy landed since the look: look once more
+    if(r.status===409&&leaving){clOkAt=0;clDirty=true;clForce=was;if(!clTimer)clTimer=setTimeout(()=>clSend(false),CL_WAIT);return;}   // the page is still here after all: it looks in a moment
+    if(r.status===413){clErr="big";return;}
+    if(!r.ok)throw new Error("cloud "+r.status);
+    const a=await r.json().catch(()=>null);if(c.code!==to)return;
+    c.last=Date.now();c.fp=fp;delete c.tryFp;clOver=clAt(a);clOkAt=a?Date.now():0;clErr="";clStore();return;}}
   catch(e){clDirty=true;clForce=was;clErr=navigator.onLine===false?"offline":"failed";if(!leaving)clTimer=setTimeout(()=>clSend(false),CL_RETRY);}
   finally{clBusy=false;clRender();}}
 
@@ -141,7 +156,7 @@ async function clFind(text,err){const code=clClean(text);
   /* the copy is someone else's data until it passes every check: the Restore sheet reads it like a pasted code */
   buRestoreOpen();$("codeIn").value=backup;
   if(buRestore(backup||"\u0000",$("codeErr"))===true&&!CL_ITCH){const c=clState();   // the itch copy forgets the code: nothing to keep in shared storage
-    c.code=code;c.on=true;c.last=clNum(data.savedAt)?Math.min(data.savedAt,Date.now()):Date.now();c.fp=clFpOf(buRead(backup).data);delete c.tryFp;clThere=null;clErr="";clStore();clRender();}}
+    c.code=code;c.on=true;c.last=clNum(data.savedAt)?Math.min(data.savedAt,Date.now()):Date.now();c.fp=clFpOf(buRead(backup).data);delete c.tryFp;clOver=clAt(data);clOkAt=Date.now();clThere=null;clErr="";clStore();clRender();}}
 if(typeof document!=="undefined"){   // (check-savecode.js loads this file in node, with no page)
   document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-cl],[data-cl-now],[data-cl-copy],[data-cl-restore],[data-cl-get],[data-cl-keep]");if(!t)return;const c=clState();
     if(CL_ITCH&&!t.hasAttribute("data-cl-restore"))return;
@@ -152,6 +167,8 @@ if(typeof document!=="undefined"){   // (check-savecode.js loads this file in no
     else if(t.hasAttribute("data-cl-get")){if(!clThere)return;clRestoreOpen();$("clIn").value=clShow(c.code);clFind(c.code,$("clErr"));}
     else if(t.hasAttribute("data-cl-keep"))clKeep();
     else if(t.hasAttribute("data-cl-restore"))clRestoreOpen();});
+  /* another tab of this game sent a copy or used the switch: take on what it wrote, so its copy isn't taken for another phone's */
+  addEventListener("storage",e=>{if(e.key!==CL_KEY||!e.newValue||!CL||CL_ITCH)return;delete CL.tryFp;Object.assign(CL,clRead());clRender();});
   addEventListener("pagehide",()=>{if(clDirty)clSend(true);});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&clDirty)clSend(true);});
   addEventListener("online",()=>{if(clDirty)clSend(false);});}

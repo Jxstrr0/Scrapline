@@ -558,3 +558,12 @@ For players: from season 2 a spar in your career is fought under the season's sp
 - The cap is written into the fight's log, so the replay, the post-mortem and a shared code play the same fight again. Replays, codes and highlights from before carry no cap and play as they were recorded. The fight sim is unchanged, there is no new save field and `SAVE_V` is still 21.
 - No named opponent or club regular stores more than the cap, so only a bot with a tuned disc or a heavy rim fights differently.
 
+## 0.1.82.4: two phones can't replace each other's cloud copy (Kelbo, 26 December 2026)
+
+For players: if two phones on one cloud code save at the same moment, the second one now stops and asks which game to keep, instead of replacing the first.
+
+- The game already looked at the cloud before sending (0.1.82.2), but two phones seconds apart could both look, then both send. Longlight's saves service can now refuse that. Every copy says which one it means to replace: `over`, the service's own time (`receivedAt`) from the last look or answer, or 0 for none (`clOver`, `clAt`, `src/app/cloud.js`). If another landed first, nothing is written and `clSend` looks once more. Another phone's game then shows the same Paused note and choices as before. One second try, then the usual wait of a minute.
+- A copy sent as the page closes carries `over` too, from the last look (under five minutes old, as before). It can't read the answer, so the next visit's first look sorts it out.
+- No false alarms: `scr-cloud` keeps the prints of copies that were sent and never answered (`tryFp`, now a list of up to eight; the older single one still loads), so any of them up there is known as this phone's own. A second tab takes on what the first wrote to that key.
+- Backup switched off, or another code restored, while it looks: the copy isn't sent.
+- An answer with no `receivedAt` (a very old copy) is replaced as before. No extra requests in normal play, no new storage key, no change to a save, a code or the itch.io copy, and `SAVE_V` is still 21. New checks in `tools/app-test.js`.
