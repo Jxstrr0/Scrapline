@@ -18,7 +18,9 @@
  *                                 one-off helper that sliced index.html into src/ (cuts.txt: "<first line> <src path>" per row)
  *
  * The build is plain byte concatenation: no wrappers, no reformatting, line endings and the (missing) final newline pass
- * through as they are. Files are slices of one page, so a .js file may open or close mid-IIFE and the first/last file of
+ * through as they are. Every check runs on that plain build; then, as the last step (0.1.83, as PEW does), tools/shrink.js takes
+ * the comments out of what is written to index.html, keeping every newline: line N of index.html is line N of the plain build.
+ * Files are slices of one page, so a .js file may open or close mid-IIFE and the first/last file of
  * each <script> block carries the <script>/</script> line. File map and workflow: src/README.md.
  *
  * Merge conflict in index.html: resolve the conflict in src/ (never hand-merge index.html), then rebuild. Once src/ has no
@@ -29,6 +31,7 @@
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
 const ROOT = __dirname, SRC = path.join(ROOT, "src"), OUT = path.join(ROOT, "index.html"), MAN = path.join(SRC, "manifest.txt");
 const NL = 10;
+const { shrinkPage } = require("./tools/shrink.js");
 
 function die(msg, code) { console.error("build.js: " + msg); process.exit(code || 1); }
 
@@ -72,10 +75,10 @@ function build(ps) { ps = ps || parts(); return Buffer.concat(ps.map(x => x.b));
 
 /* ---- lint the built page: every inline <script> must compile (vm.Script parses, runs nothing), and no block may declare the same
    column-0 function twice (the files are slices of one scope, so a second declaration silently replaces the first) ---- */
+const vm = require("vm"), BLOCKS = /<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g;
 function lint(ps, out) {
-  const vm = require("vm"), txt = out.toString("latin1"), re = /<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g;
-  let m, n = 0;
-  while ((m = re.exec(txt))) {
+  let n = 0;
+  for (const m of out.toString("latin1").matchAll(BLOCKS)) {
     const src = m[1], at = m.index + m[0].indexOf(src); n++;
     try { new vm.Script(src, { filename: "block" + n }); }
     catch (e) {
@@ -91,11 +94,11 @@ function lint(ps, out) {
   }
   return n;
 }
-function sizes(ps, out) {
+function sizes(ps, plain, out) {
   const zlib = require("zlib"), by = {};
   for (const x of ps) { const k = x.p.split("/")[0]; (by[k] = by[k] || []).push(x.b); }
   const row = (k, b) => k.padEnd(6) + String(b.length).padStart(9) + String(zlib.gzipSync(b, { level: 9 }).length).padStart(9);
-  return ["       " + "raw".padStart(8) + "gzip".padStart(9)].concat(Object.keys(by).map(k => row(k, Buffer.concat(by[k])))).concat([row("total", out)]).join("\n");
+  return ["       " + "raw".padStart(8) + "gzip".padStart(9)].concat(Object.keys(by).map(k => row(k, Buffer.concat(by[k])))).concat([row("plain", plain), row("ships", out)]).join("\n");
 }
 
 /* ---- sw.js: the service worker, generated so its cache name carries the version and a hash of everything it precaches ----
@@ -255,6 +258,7 @@ self.addEventListener("fetch", e => {
 `;
 function writeSw(page) { const s = swSource(page); try { new (require("vm").Script)(s, { filename: "sw.js" }); } catch (e) { die("sw.js template does not compile: " + e.message); } if (!fs.existsSync(SW_OUT) || fs.readFileSync(SW_OUT, "utf8") !== s) fs.writeFileSync(SW_OUT, s); return s; }
 
+function lineStart(buf, line) { let n = 1, i = 0; while (n < line && i < buf.length) if (buf[i++] === NL) n++; return i; }
 function lineAt(buf, off) { let n = 1; for (let i = 0; i < off && i < buf.length; i++) if (buf[i] === NL) n++; return n; }
 /* split a buffer into lines that keep their "\n" (the last one may not have it) */
 function lines(buf) {
@@ -262,6 +266,20 @@ function lines(buf) {
   for (let i = 0; i < buf.length; i++) if (buf[i] === NL) { out.push(buf.subarray(s, i + 1)); s = i + 1; }
   if (s < buf.length) out.push(buf.subarray(s));
   return out;
+}
+
+/* the page as a browser gets it: checked plain first (lint), then without its comments (tools/shrink.js, 0.1.83) */
+function ship(out) {
+  let sh;
+  try { sh = Buffer.from(shrinkPage(out.toString("latin1")), "latin1"); }
+  catch (e) { die(e.message + "\n  tools/shrink.js could not read that line safely: rewrite it in src/ (usually a regular expression right after a ) or a })."); }
+  let n = 0;
+  for (const m of sh.toString("latin1").matchAll(BLOCKS)) {
+    n++;
+    try { new vm.Script(m[1]); }
+    catch (e) { die("script block " + n + " no longer compiles once its comments are out (" + e.message + "): tools/shrink.js misread a line in it"); }
+  }
+  return sh;
 }
 
 function firstDiff(a, b) { const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) if (a[i] !== b[i]) return i; return a.length === b.length ? -1 : n; }
@@ -273,26 +291,28 @@ function where(ps, off) {
 }
 
 function cmdBuild() {
-  const ps = parts(), out = build(ps);
-  lint(ps, out);
+  const ps = parts(), plain = build(ps);
+  lint(ps, plain);
+  const out = ship(plain);
   const old = fs.existsSync(OUT) ? fs.readFileSync(OUT) : null;
   const sw0 = fs.existsSync(SW_OUT) ? fs.readFileSync(SW_OUT, "utf8") : null;
   if (!(old && old.equals(out))) { fs.writeFileSync(OUT, out); console.log(`index.html written (${out.length} bytes, ${ps.length} files)`); }
   else console.log(`index.html unchanged (${out.length} bytes, ${ps.length} files)`);
   const sw = writeSw(out); console.log(sw === sw0 ? "sw.js unchanged" : "sw.js written (" + (sw.match(/scr-shell-[^"]+/) || [""])[0] + ")");
-  console.log(sizes(ps, out));
+  console.log(sizes(ps, plain, out));
 }
 
 function cmdCheck() {
-  const ps = parts(), out = build(ps);
-  lint(ps, out);
+  const ps = parts(), plain = build(ps);
+  lint(ps, plain);
+  const out = ship(plain);
   if (!fs.existsSync(OUT)) die("index.html is missing; run node build.js");
   const cur = fs.readFileSync(OUT), d = firstDiff(out, cur);
   if (d < 0) {
     if (!fs.existsSync(SW_OUT) || fs.readFileSync(SW_OUT, "utf8") !== swSource(out)) { console.error("build.js --check: sw.js is missing or stale (it is generated from index.html, manifest.webmanifest and icons/); run node build.js"); process.exit(1); }
     console.log(`ok: index.html and sw.js match src/ (${out.length} bytes, ${ps.length} files)`); return;
   }
-  const w = where(ps, d);
+  const w = where(ps, lineStart(plain, lineAt(out, d)));   /* the shipped page keeps every line, so the line number finds the src file */
   console.error(`build.js --check: index.html differs from the src/ build (built ${out.length} bytes, index.html ${cur.length}).`);
   console.error(`  first difference: src/${w.p} line ${w.line}${w.end ? " (past the end of the build)" : ""} = index.html line ${lineAt(cur, d)}`);
   console.error("  If src/ is right: node build.js. If index.html was hand-edited: move the edit into src/ (or use --absorb), then rebuild.");
@@ -382,10 +402,10 @@ function cmdAbsorb(editedPath, basePath) {
   const out = Buffer.concat(next.map(x => x.b));
   if (!out.equals(target)) die("internal: the absorbed src/ does not rebuild the target page byte for byte; nothing written");
   for (const x of next) if (x.changed) fs.writeFileSync(path.join(SRC, x.p), x.b);
-  fs.writeFileSync(OUT, out); writeSw(out);
+  const sh = ship(out); fs.writeFileSync(OUT, sh); writeSw(sh);
   for (const n of notes) console.log("note: " + n);
   console.log(`absorbed ${hunks.length} hunk(s) into: ${next.filter(x => x.changed).map(x => "src/" + x.p).join(", ")}`);
-  console.log(`index.html rebuilt (${out.length} bytes) and equals the ${target === edited ? "edited page" : "merged page"} byte for byte`);
+  console.log(`index.html rebuilt (${sh.length} bytes); the plain build equals the ${target === edited ? "edited page" : "merged page"} byte for byte`);
 }
 
 /* ---- --split: slice index.html into src/ by a cut table (used once to create src/) ---- */

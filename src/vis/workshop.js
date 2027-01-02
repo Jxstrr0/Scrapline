@@ -105,6 +105,16 @@ function shotBot(w,h){if(!V.r||!V.bot)return null;const ss=2,W=w*ss,H=h*ss,mx=V.
   finally{V.r.setRenderTarget(null);rt.dispose();V.scene.fog.near=fn;V.scene.fog.far=ff;
     [V.shop,V.lights,V.bot,V.blob].forEach((o,i)=>{if(o)o.visible=vis[i];});if(AR.g){AR.g.visible=ag;AR.lights.visible=al;}}
   return out;}
+const REST_AT=20000;   // ms without a touch, a scroll or a key until the idle spin has run down; the next one starts it again
+for(const k of["pointerdown","keydown","scroll"])addEventListener(k,()=>{V.touchAt=performance.now();},{capture:true,passive:true});
+/* nothing on the bench has moved for half a second (0.1.83): keep the picture that is there instead of drawing it again, on every
+   tier. Nothing moves when no weapon turns (a bot without a spinner, Motion Reduced, a sheet over the view (V.run.covered), or REST_AT
+   without a touch), and the camera, the bot, the size and the view are as they were. It still draws twice a second, so a model or a picture that
+   lands late always shows. */
+function benchStill(u,spin,now){const o=V.orbit,key=[o.yaw,o.pitch,o.dist,o.tx,o.ty,o.tz,V.w,V.h,V.view,V.tier].join();
+  if(key!==V.stillKey||V.bot!==V.stillBot||(u&&(u.disc||u.spin)&&spin)){V.stillKey=key;V.stillBot=V.bot;V.stillAt=now;}
+  if(now-V.stillAt<500||now-(V.drawnAt||0)>=500){V.drawnAt=now;return false;}
+  return true;}
 /* Lite renders at most 30 frames a second (plan section 16); Full and Ultra follow the display */
 function frame(now){
   requestAnimationFrame(frame);
@@ -115,7 +125,8 @@ function frame(now){
   const dt=Math.min(.1,(now-(V.last||now))/1000);V.last=now;
   resize(false);
   if(V.view==="arena"&&AR.g){arenaTick(dt,now);fxTick(dt);}
-  else{const u=V.bot&&V.bot.userData;V.ang+=dt*TAU*1.6*(V.run.spin||0);   // a slow idle spin on the bench
+  else{const u=V.bot&&V.bot.userData,spin=V.run.reduce||V.run.covered?0:(V.run.spin||0)*Math.min(1,Math.max(0,(REST_AT-(now-(V.touchAt||(V.touchAt=now))))/1500));V.ang+=dt*TAU*1.6*spin;   // a slow idle spin on the bench (none with Motion Reduced or a sheet over it, and it coasts to a stop at REST_AT)
+    if(benchStill(u,spin,now)){V.wasPaused=true;return;}
     if(u&&u.disc)u.disc.rotation.y=V.ang;else if(u&&u.spin)u.spin.rotation[u.spin.userData.axis]=V.ang*(u.spin.userData.turn||1);
     placeCam();}
   if(V.comp)V.comp.render();else V.r.render(V.scene,V.cam);

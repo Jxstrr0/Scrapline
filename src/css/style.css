@@ -58,20 +58,21 @@ input,textarea,select,pre,[contenteditable]{-webkit-user-select:text;user-select
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
+small{font-size:max(12px,.833em)}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
 #app{position:fixed;inset:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--base);padding-top:env(safe-area-inset-top,0px)}
 #view{position:relative;flex:0 0 38%;min-height:200px;overflow:hidden;background:var(--view-bg)}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#hud{position:absolute;inset:0 0 auto 0;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;pointer-events:none;background:linear-gradient(#090B0Db3,#090B0D00)}
+#hud{position:absolute;inset:0 0 auto 0;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;pointer-events:none;background:linear-gradient(#090B0De6,#090B0Dbf 65%,#090B0D00)}
 #hud>*{pointer-events:auto}
 #hud .brand{flex:1;min-width:0;font-size:17px;font-weight:900;letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}
-#hud .brand small{display:block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--read)}
+#hud .brand small{display:block;font:500 12px var(--mono);letter-spacing:.02em;text-transform:uppercase;color:var(--read)}
 #hud .money{text-align:right;font:14px/1.25 var(--mono);color:var(--ink)}
-#hud .money span{display:block;font-size:11px;color:var(--muted)}
+#hud .money span{display:block;font-size:12px;color:var(--muted)}
 .hudbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#121518a0;border:1px solid #ffffff14;color:var(--ink)}
 .hudbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#tag{position:absolute;left:12px;bottom:10px;font:12px var(--mono);color:var(--muted);pointer-events:none}
+#tag{position:absolute;left:8px;bottom:8px;padding:3px 7px;border-radius:7px;background:#121518bf;font:12px var(--mono);color:var(--muted);pointer-events:none}#tag:empty{display:none}
 #fpsHud{position:absolute;right:10px;bottom:10px;font:11px var(--mono);color:var(--dim);pointer-events:none}
 
 /* Shop and Career don't need the bot: the view drops to a strip there and the panel gets the room (0.1.43, portrait only) */
@@ -102,7 +103,7 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .card h3{font-size:16px;margin:0 0 6px}
 .card p{margin:0 0 8px;font-size:15px;color:var(--muted)}
 .card p:last-child{margin-bottom:0}
-.soon{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid currentColor;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--acc-t);vertical-align:2px}
+.soon{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid currentColor;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--acc-t);vertical-align:2px}
 .btn{min-height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-size:15px;font-weight:600;background:var(--card2);border:1px solid var(--rule);color:var(--ink)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .btn.ghost{background:transparent}
@@ -128,7 +129,7 @@ h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
 .stress{list-style:none;margin:0;padding:0;font-size:14px}
 .stress li{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--rule)}
 .stress li:first-child{border-top:0}
-.stress .sev{flex:0 0 3.6em;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding-top:2px}
+.stress .sev{flex:0 0 3.6em;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding-top:2px}
 .stress .sev.info{color:var(--dim)}
 details.raw{margin-top:12px}
 
@@ -147,7 +148,7 @@ details.raw{margin-top:12px}
 .bst b{font-size:15px;line-height:1.25;color:var(--ink);font-weight:600;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bst b i{font-style:normal;font-weight:400;font-size:12px;color:var(--muted)}
 .bcap .chip{align-self:center}
-.chip{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
 .acc{margin:0 0 8px;border:1px solid var(--rule);border-radius:12px;background:var(--card);overflow:hidden}
 .acch{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;min-height:50px;padding:10px 14px;text-align:left}
 .acch .t{font-size:15px;font-weight:600;white-space:nowrap}
@@ -163,10 +164,10 @@ details.raw{margin-top:12px}
 .opt .pr{font:13px var(--mono);color:var(--muted)}
 .opt .d{grid-column:1/-1;font:12px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opt .d i{font-style:normal;margin-right:10px} .opt .d .up{color:var(--good)} .opt .d .dn{color:var(--crit-t)}
-.opt .tag{margin-left:6px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--acc-t)}
+.opt .tag{margin-left:6px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--acc-t)}
 .opt.on{border-color:var(--acc-line);box-shadow:inset 0 0 0 1px var(--acc-line)}
 .opt.over{border-style:dashed;background:transparent}
-.seg.faces button small{font-size:11px}
+.seg.faces button small{font-size:12px}
 /* the tuning dials (0.1.33): five short steps a row, and what the chosen one changes against stock */
 .seg.tune button{font-size:13px;padding:4px 2px} .seg.tune button.over{box-shadow:inset 0 0 0 1px var(--rule);color:var(--dim)}
 .tuned{margin:6px 2px 4px;font:12px var(--mono);color:var(--dim)} .tuned i{font-style:normal;margin-right:10px} .tuned .up{color:var(--good)} .tuned .dn{color:var(--crit-t)} .tuned span{font-family:var(--font)}
@@ -174,7 +175,7 @@ details.raw{margin-top:12px}
 .armap .fc{cursor:pointer}
 .armap .sel{stroke:var(--acc)}
 .lwrap{display:flex;flex-direction:column;align-items:center;margin-top:10px}
-.lfront{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.lfront{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
 .lgrid{position:relative;display:grid;width:min(200px,56vw);border:2px solid var(--muted);border-radius:4px;touch-action:none;user-select:none;-webkit-user-select:none}
 .lgrid .cell{aspect-ratio:1;border:1px solid var(--rule)}
 .lgrid .cell.off{background:transparent!important;border-color:transparent}
@@ -200,7 +201,7 @@ details.raw{margin-top:12px}
 .fitbar{position:sticky;bottom:-14px;z-index:5;display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 10px 10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--acc);box-shadow:var(--lift)}
 .fitbar .ft{flex:1;min-width:0;font-size:13px;color:var(--muted)}
 .fitbar .ft b{display:block;font-size:15px;color:var(--ink)}
-.fitbar .btn{flex:0 0 auto}
+.fitbar .btn{flex:0 0 auto;min-width:56px}
 .gobar{margin-bottom:12px}
 .gobar .ft{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gobar .ft b{overflow:hidden;text-overflow:ellipsis}
@@ -235,6 +236,7 @@ textarea.code{width:100%;min-height:120px;resize:vertical;padding:10px;border-ra
 #sheet .body{overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 18px}
 #toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 18px + env(safe-area-inset-bottom,0px));z-index:70;width:max-content;max-width:calc(100% - 32px);padding:10px 14px;border-radius:10px;background:#ECEFF1;color:#121518;font-size:14px;font-weight:600;box-shadow:var(--lift);opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .2s,transform .2s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+html:has(.tabpage.on .fitbar:not([hidden])) #toast{bottom:calc(var(--tabh) + 92px + env(safe-area-inset-bottom,0px))}   /* clear of the pinned bar's button (0.1.83) */
 :root[data-theme=light] #toast{background:#181C20;color:#ECEFF1}
 
 #intro{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 80% at 50% 20%,#22282d 0%,#0C0F11 75%);color:var(--ink)}
@@ -305,7 +307,7 @@ html.infight #pwaBar,html.infight #bkBar,html.infight #svBar{display:none}   /* 
 /* a phone on its side (PR 9): the 3D view on the left, the tab and the tab bar on the right, so neither is a sliver */
 @media (max-height:560px) and (orientation:landscape){html.home #intro{align-items:flex-start;justify-content:flex-end;background:linear-gradient(90deg,#0C0F1100 0%,#0C0F1100 30%,#0C0F11d9 42%,#0C0F11 48%)}html.home #intro .box{width:min(400px,52%);margin:auto 0}html.home #intro .box>p:not(.sub):not(.hint){display:none}
   #app{max-width:none;flex-direction:row;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-  #view{flex:0 0 44%;min-height:0;height:100%}#panel{height:100%}#tabs{left:calc(env(safe-area-inset-left,0px) + (100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))*.44);right:env(safe-area-inset-right,0px)}#tabs button{font-size:11px}}
+  #view{flex:0 0 44%;min-height:0;height:100%}#panel{height:100%}#tabs{left:calc(env(safe-area-inset-left,0px) + (100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))*.44);right:env(safe-area-inset-right,0px)}#tabs button{font-size:12px}}
 
 /* ---- the Bench tab (app/bench.js) ---- */
 .bncls{margin:0 0 12px}
@@ -323,11 +325,11 @@ canvas.plot{display:block;width:100%;height:120px;margin:8px 0 6px}
 .bnk b{color:var(--ink);font-weight:600}
 .bnk b.readout{color:var(--read)}
 .bnk b.broke{color:var(--crit-t)}
-.bntag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;border:1px solid currentColor;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--read);vertical-align:1px}
-.lnk{color:var(--acc-t);text-decoration:underline;font:inherit;padding:0;min-height:0}
+.bntag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;border:1px solid currentColor;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--read);vertical-align:1px}
+.lnk{color:var(--acc-t);text-decoration:underline;font:inherit;padding:0;min-height:0}.hint>.lnk:only-child{min-height:44px}
 /* ---- Fight tab (app/fight.js, app/debugview.js): the debug view is dark in both themes, like the 3D view ---- */
 .ftopp{display:flex;flex-wrap:wrap;gap:6px}
-.ftopp button{min-height:40px;padding:4px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--card2);font-size:14px;color:var(--muted)}
+.ftopp button{min-height:44px;padding:4px 12px;border-radius:999px;border:1px solid var(--rule);background:var(--card2);font-size:14px;color:var(--muted)}
 .ftopp button.on{color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc-line);background:var(--card)}
 .ftres{margin:0 0 8px;min-height:1.4em;font-weight:700;font-size:16px}
 /* the driving school's medals (0.1.47): a dot in the medal's colour beside its name in the ordinary text colour, so the
@@ -405,7 +407,7 @@ canvas.plot{display:block;width:100%;height:120px;margin:8px 0 6px}
 .crrep li>span:first-child{flex:1;min-width:0}.crrep .readout{color:var(--read);font-family:var(--mono);font-size:13px;white-space:nowrap}
 .shlist li.on .nm b{color:var(--acc-t)}
 .tag.lock,.opt .tag.lock{color:var(--warn);text-transform:none;letter-spacing:0;font-weight:500}
-.shlist .tag{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--acc-t);white-space:nowrap}
+.shlist .tag{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--acc-t);white-space:nowrap}
 /* the bracket screen (0.1.26): columns of matches joined by lines; the winner is bold, the loser struck through and muted, your path has a clay edge */
 .bracket{display:flex;gap:16px;margin:4px 0 8px}
 .brcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
@@ -483,11 +485,11 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 #app.fighting #view{flex:1 1 auto}
 .fov{position:absolute;inset:0;z-index:3;color:var(--ink);font-size:13px;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none}
 .fov button,.fov .ctl{pointer-events:auto}
-.fovtop{position:absolute;z-index:2;inset:0 0 auto 0;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#090B0Dcc,#090B0D00)}
+.fovtop{position:absolute;z-index:2;inset:0 0 auto 0;display:flex;align-items:center;gap:8px;padding:6px 10px 10px;background:linear-gradient(#090B0De6,#090B0Dbf 65%,#090B0D00)}
 .fclock{font:700 20px var(--mono);font-variant-numeric:tabular-nums;color:var(--read);min-width:3.2em}
 .fnote{flex:1;font-size:13px;color:var(--warn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:379px){.fnote{white-space:normal;line-height:1.15}}   /* beside a replay's three buttons it takes two lines (0.1.80) */
-.fbtn{min-height:40px;min-width:48px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:#1D2226d9;color:var(--ink);font-size:14px;font-weight:600}
+.fbtn{min-height:44px;min-width:48px;padding:0 12px;border-radius:10px;border:1px solid var(--rule);background:#1D2226d9;color:var(--ink);font-size:14px;font-weight:600}
 .fbtn[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--acc)}
 @media (max-width:520px){   /* 0.1.51: while the clock is held (the intro, the first-fight tip) the note gets a line of its own, so it is never cut off */
   .fov.hold:not(.pitting) .fovtop{flex-wrap:wrap}.fov.hold:not(.pitting) .fclock{margin-right:auto}
@@ -519,10 +521,10 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 .lvsw button.on{box-shadow:inset 0 0 0 2px #0008,0 0 0 2px var(--base),0 0 0 4px var(--acc-line)}
 .lvpk{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
 .lvpk button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:6px 2px;border-radius:10px;background:var(--card2);border:1px solid var(--rule);color:var(--muted)}
-.lvpk button small{font-size:11px}
+.lvpk button small{font-size:12px}
 .lvpk button.on{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc-line)}
-.fbl{font-size:11px;line-height:1;color:var(--muted)}
-.fbinfo small{grid-column:1/-1;font-size:11.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbl{font-size:12px;line-height:1;color:var(--muted)}
+.fbinfo small{grid-column:1/-1;font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fbots:not(.many) .fbinfo small[data-b=worst]{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}   /* 0.1.51: a long damage line wraps to a second line instead of being cut off */
 .fbinfo small.none{color:var(--muted)}
 .fbinfo small.worn{color:var(--warn)}
@@ -532,7 +534,7 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 .fbar i{display:block;height:100%;width:0;background:var(--good);transition:width .15s linear}
 .fbar i.worn{background:var(--warn)}
 .fbar i.broke{background:var(--crit)}
-.fbl[data-nil],.fnil{color:var(--dim)}.fnil{font-size:11px;line-height:1}
+.fbl[data-nil],.fnil{color:var(--dim)}.fnil{font-size:12px;line-height:1}
 /* three or four bots: smaller cards, two to a row */
 .fbots.many .fmap{width:48px;height:48px}
 .fbots.many .fbot{padding:4px 8px 4px 4px;gap:6px}
@@ -552,6 +554,7 @@ html.reduce *,html.reduce *::before,html.reduce *::after{transition-duration:0s!
 .fsup{display:flex;align-items:center;justify-content:center;min-height:44px;margin:8px 0 -10px;font-size:13px;color:#B48CE8;text-decoration:underline}
 /* the first-fight tip (0.1.49, app/fight.js ftTipHtml): a card in the middle that holds the clock, or docked small under the top bar when only the map is news */
 .ftip{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,calc(100% - 32px));padding:16px;border-radius:14px;background:#1D2226f2;border:1px solid var(--rule);color:#ECEFF1;text-align:left;pointer-events:auto}
+.fov:has(.fpause:not([hidden])) .ftip{visibility:hidden}   /* paused before the tip was read (0.1.83): one card at a time */
 .ftip>b{display:block;margin:0 0 8px;font-size:17px}
 .ftip p{margin:0 0 10px;font-size:15px;line-height:1.4}
 .ftip .btn{width:100%;margin-top:2px}
@@ -649,7 +652,7 @@ html.reduce .fcap{animation:none}
 .ctlknob{width:52px;height:52px;margin:-26px 0 0 -26px;background:var(--acc)}
 .ctlpad .ctlbase,.ctlpad .ctlknob{left:80px;top:calc(100% - 90px)}
 .ctl.lefty .ctlpad .ctlbase,.ctl.lefty .ctlpad .ctlknob{left:calc(100% - 80px)}
-.ctlhint{position:absolute;left:52px;bottom:24px;font-size:12px;color:var(--muted)}
+.ctlhint{position:absolute;left:52px;bottom:24px;font-size:13px;color:var(--muted)}
 .ctl.lefty .ctlhint{left:auto;right:52px}
 .ctlbtn{position:absolute;right:22px;bottom:30px;width:92px;height:92px;border-radius:50%;border:2px solid var(--acc);background:#FFC21A4d;color:var(--ink);font-weight:700;font-size:14px;touch-action:none;pointer-events:auto}
 .ctlbtn.down{background:var(--acc);color:var(--on-acc)}
@@ -686,7 +689,7 @@ html.reduce #coachSpot,html.reduce #coachBox{transition:none}
 /* the trophy shelf (Career tab) */
 .tpshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .tp{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:10px 6px;border-radius:10px;background:var(--card2);border:1px solid var(--rule);color:var(--ink);font-size:13px;font-weight:600;text-align:center;line-height:1.25}
-.tp small{font:11px var(--mono);color:var(--muted);font-weight:400}
+.tp small{font:12px var(--mono);color:var(--muted);font-weight:400}
 .tp.gold{border-color:#C9A040}
 .tpcup{width:30px;height:30px;fill:none;stroke:#AEB3BA;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tpcup.gold{stroke:#D9B24C}
@@ -696,7 +699,7 @@ html.reduce #coachSpot,html.reduce #coachBox{transition:none}
 /* release A (0.1.58): mass bands under the weight bar, the Sheet / Parts switch, the sheet table, the Next bout banner */
 .bbands{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin:-6px 0 10px}
 .bbands button{min-height:44px;padding:2px 0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;border-radius:8px;text-align:left}
-.bbands small{font-size:11px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bbands small{font-size:12px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .bbands b{font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .bbands button:active{background:var(--card2)}
 .bpage{display:flex;align-items:center;gap:10px;margin:0 0 12px}
@@ -782,7 +785,7 @@ html.reduce #coachSpot,html.reduce #coachBox{transition:none}
 .mtape td,.mtape tbody th{padding:7px 0;vertical-align:middle}
 .mtape td{width:29%;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
 .mtape td:last-child{text-align:right}
-.mtape td small{display:block;font-family:var(--font);font-size:11px;color:var(--read)}
+.mtape td small{display:block;font-family:var(--font);font-size:12px;color:var(--read)}
 .mtape tbody th{font-weight:500;font-size:13px;color:var(--muted);text-align:center;padding-left:6px;padding-right:6px}
 .mbar{display:flex;height:5px;margin-top:4px;border-radius:3px;background:var(--card2);position:relative}
 .mbar i{display:block;height:100%;position:absolute;top:0;min-width:0}
@@ -800,7 +803,7 @@ html.reduce #coachSpot,html.reduce #coachBox{transition:none}
 
 /* release E (0.1.62): the plan view on Build. A drawing from above laid over the 3D canvas (dark in both themes, like
    the rest of #view) and the 3D / Plan switch in the view's bottom corner */
-#bView{position:absolute;right:10px;bottom:8px;z-index:1;width:64px;grid-auto-flow:row;background:#1D2226d9}
+#bView{position:absolute;right:10px;bottom:8px;z-index:1;width:64px;grid-auto-flow:row;background:#1D2226}
 #bPlan{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:50px 12px 10px;background:var(--view-bg);animation:planIn .18s ease-out}
 #bPlan[hidden],#bView[hidden]{display:none}
 @keyframes planIn{from{opacity:0}to{opacity:1}}
@@ -815,7 +818,7 @@ html.reduce #coachSpot,html.reduce #coachBox{transition:none}
 #bPlan .pf:focus-visible line{stroke-width:9}
 #bPlan .pcom circle{fill:#0C0F11;stroke:var(--read);stroke-width:1.6}
 #bPlan .pcom .d{fill:var(--read);stroke:none}
-#bPlan .pkey{position:absolute;left:12px;bottom:10px;margin:0;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;pointer-events:none}
+#bPlan .pkey{position:absolute;left:12px;bottom:10px;margin:0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;pointer-events:none}
 #bPlan .pkey i{width:9px;height:9px;border-radius:50%;border:2px solid var(--read);background:#0C0F11}
 #app.fighting #bView,#app.fighting #bPlan,html.home #bView,html.home #bPlan{display:none}
 html.bplan #tag{display:none}

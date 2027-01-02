@@ -60,15 +60,15 @@ const RP_FAILAT={esc:"electronics",shock:"electronics",smoke:"battery",cell:"bat
 const rpAt=key=>key.indexOf("armour_")===0?{face:key.slice(7)}:key==="chassis"?{face:"top"}:{part:key};
 function rpCauses(F){const me=F.bots[0],out=[],seen={};
   for(const e of F.log){if(e.v!==0)continue;
-    if(e.pb&&!seen["armour_"+e.f]){seen["armour_"+e.f]=1;out.push({t:e.t,at:{face:e.f},html:`<b>${ftCap(RP_FACE[e.f])} plate</b> gives at ${rpT(e.t)}: ${rpHow(F,e)}.`});}
+    if(e.pb&&!seen["armour_"+e.f]){seen["armour_"+e.f]=1;out.push({t:e.t,at:{face:e.f},html:`<b>${ftCap(RP_FACE[e.f])} plate</b> gives after ${rpT(e.t)}: ${rpHow(F,e)}.`});}
     for(const p of e.x||[]){if(!p[2]||seen[p[0]])continue;seen[p[0]]=1;
-      const nm=SIM.benchPartName(me.b,p[0]),f=e.f||(e.k==="land"?(e.inv?"top":null):null);let s=`<b>${esc(ftCap(nm))}</b> lost at ${rpT(e.t)}: ${rpHow(F,e)}`;
+      const nm=SIM.benchPartName(me.b,p[0]),f=e.f||(e.k==="land"?(e.inv?"top":null):null);let s=`<b>${esc(ftCap(nm))}</b> lost after ${rpT(e.t)}: ${rpHow(F,e)}`;
       if(f&&f!=="top"&&e.k!=="land"){const gone=rpPlateGone(F,0,f,e.t),a=me.b.armourMapJ[f];
-        if(!a||a.id==="none")s+=`; no armour on that side`;else if(gone&&gone!==e)s+=`; the ${RP_FACE[f]} plate had given at ${rpT(gone.t)}`;}
+        if(!a||a.id==="none")s+=`; no armour on that side`;else if(gone&&gone!==e)s+=`; the ${RP_FACE[f]} plate had given after ${rpT(gone.t)}`;}
       out.push({t:e.t,at:rpAt(p[0]),html:s+"."});}
     if(e.k==="fail"&&["esc","shock","smoke","cell","dead","motor","righter","flex","flat","bend","crumple"].indexOf(e.what)>=0||e.k==="self"&&e.what!=="flip"||e.k==="heat"){
       const s=ftLine(F,e);if(s)out.push({t:e.t,at:e.k!=="fail"?null:RP_FAILAT[e.what]?{part:RP_FAILAT[e.what]}:e.side&&e.what==="bend"?{face:e.side}:e.what==="crumple"?{face:e.f}:null,html:`${s} <small>(${rpT(e.t)})</small>.`});}}
-  if(me.out)out.push({t:F.endT||F.t,html:me.out==="pit"?`<b>Into the pit</b> at ${rpT(F.endT||F.t)}.`:`<b>Counted out</b> at ${rpT(F.endT||F.t)}${me.inverted&&!me.b.height.drivesInverted?": stuck upside down":me.fx.dead?`: ${me.fx.dead==="battery"?"no battery":me.fx.dead==="electronics"?"no speed controllers":"chassis broken"}`:""}.`});
+  if(me.out)out.push({t:F.endT||F.t,html:me.out==="pit"?`<b>Into the pit</b> after ${rpT(F.endT||F.t)}.`:`<b>Counted out</b> after ${rpT(F.endT||F.t)}${me.inverted&&!me.b.height.drivesInverted?": stuck upside down":me.fx.dead?`: ${me.fx.dead==="battery"?"no battery":me.fx.dead==="electronics"?"no speed controllers":"chassis broken"}`:""}.`});
   return out.sort((a,b)=>a.t-b.t);}
 
 /* ---- the redesign hint ---- */

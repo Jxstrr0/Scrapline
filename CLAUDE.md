@@ -24,7 +24,7 @@ Run all three before every commit, plus `node tools/app-test.js` (0.1.82.2: the 
 
 ## Source and build
 
-- **Edit `src/`, never `index.html` or `sw.js`.** Both are generated: `node build.js` concatenates the files listed in `src/manifest.txt`, byte for byte, then writes `sw.js`.
+- **Edit `src/`, never `index.html` or `sw.js`.** Both are generated: `node build.js` concatenates the files listed in `src/manifest.txt`, byte for byte, checks that plain build, takes the comments out of it (`tools/shrink.js`, 0.1.83: about a quarter less to download; every newline stays, so line numbers match) and writes `index.html` and `sw.js`. Comment freely: no player downloads it. A line the shrink step can't read safely stops the build.
 - Commit `src/`, `index.html` and `sw.js` together.
 - `src/README.md` has the file map. Read it before moving code or adding a file.
 - `src/` files are slices of one page, so a file may open or close mid-IIFE. `node --check` on one file means nothing; test the built page.
@@ -84,7 +84,7 @@ From PR 1, `tools/sim-test.js` does this. When physics or parts change, put the 
 - Real design decisions get asked, not guessed: stop and ask with a recommended default and two alternatives, then add the answer to the plan's section 1. Pitch fixes and ask these as question popups in the chat (Kelbo, 11 November), not as a list at the end of a message.
 - The site and the game use the name Kelbo only, never a real name. Studio name: Longlight Interactive. Credit line: "© year Kelbo / Longlight Interactive".
 
-## Current status (0.1.82.5)
+## Current status (0.1.83.0)
 
 The full log from PR 0 to 0.1.68.5 (what each version added, the tables and
 save fields it brought) is `docs/HISTORY.md`. Read the matching entry before
@@ -138,6 +138,7 @@ section.
 - Then 0.1.82.3 (Kelbo, 26 December 2026): a career spar is fought under the season's disc energy cap, both sides, as an event is (`ftSparRules`, `src/app/fight.js`). Only the cap: not the season's shorter count or its extra hazards. The Sandbox, the daily, the school and the test dummy have no season. The cap goes into the fight's log, so old replays, codes and highlights play as recorded.
 - Then 0.1.82.4 (Kelbo, 26 December 2026: two phones can't replace each other's cloud copy): every copy sent says which one it replaces (`over`, from the last look or answer, `clOver`); on a 409 `clSend` looks once more and the old rule decides (`src/app/cloud.js`). `tryFp` in `scr-cloud` is now a list: copies sent and never answered, so one of them up there is this phone's own. Never send without `over` just to get a copy through.
 - Then 0.1.82.5 (security round, 2 January 2027): cloud backup never replaces a copy made by a newer version of the game (`buRead` says "newer" for one, `clLook` passes that on and the send waits), and a long damaged paste no longer holds the page up (`buPick` checks every ending in one walk).
+- Then 0.1.83.0 (Kelbo, 2 January 2027: easier to play, and faster; looks, words and speed only, the sim untouched). Nothing a player reads is under 12 px but the names on the tiny layout blocks; words over the 3D view have a dark backing; buttons in a fight are 44 px; a toast sits above a pinned bar (`.fitbar`). A time in a result is time fought, so it reads "after 1:11" (the clock runs down). Worn parts on the damage map have one stroke and broken ones a cross, and a plate's line breaks up as it goes: no state rests on colour alone. The workshop view rests (`benchStill`, `REST_AT`, `src/vis/workshop.js`): it is drawn twice a second when no weapon turns, a sheet is open (`setRun({covered})`) or nobody has touched the screen for 20 s, and the weapon doesn't turn with Motion Reduced. Something new that moves in the workshop by itself needs its line in `benchStill`.
 - Next: Kelbo's polish list (Kelbo picked it by popup, 12 November): Kelbo plays the live game and sends the list; build only what is on it. UI round two is done (`docs/SCRAPLINE-UI-PLAN.md`); Kelbo to run its section 9 phone test. Also (Kelbo, plan section 1): Kelbo to try the medal scores on a phone (`medals` in `DRILLS`), and to try the tooth counts (`DISC_PROFILES.teeth`).
   Merged branches delete themselves on GitHub.
 - What to test on a phone after any change: two spinners that meet throw each other apart with a big shower of sparks and both weapon bars drop, a bot with a bent wheel shows it leaning and says Pulls left or right, a battered plate is creased (Lite too), and a mended bot is straight again; a flipped bot turns over in the air and lands the way up it stays, a disc hit throws streaks one way, a torn-off plate is still on the floor at the bell (none with Effects Reduced), a replay opens low beside the bots and Ringside switches it, a knockout sweeps down to ringside (not with Motion Reduced) and the next fight starts from above; the loading bar finishes and the
