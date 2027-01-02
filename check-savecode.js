@@ -428,11 +428,12 @@ function loadAnalytics(host, st) {
     screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844,
     fetch: (u, o) => { sent.push({ url: u, body: o.body, opts: o }); return Promise.resolve({ ok: true }); },
     setTimeout: fn => { timers.push(fn); return timers.length; }, clearTimeout() {},
-    VERSION: "test", ON_ITCH: /(^|\.)(itch\.zone|itch\.io|hwcdn\.net)$/.test(host)
+    VERSION: "test", ON_ITCH: /(^|\.)(itch\.zone|itch\.io|hwcdn\.net)$/.test(host),
+    tier: "lite", gfxTier: () => ctx.tier
   };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, "src", "app", "analytics.js"), "utf8") +
-    "\nthis.api={anTrack,anClean,anOn,anSet,anPref,anSend,AN_KEY,AN_Q};", ctx, { filename: "analytics.js" });
+    "\nthis.api={anTrack,anClean,anOn,anSet,anPref,anSend,AN_KEY,AN_Q,anFps,anFpsWord,anRan,AN_FPS};", ctx, { filename: "analytics.js" });
   return Object.assign(ctx.api, { ctx, sent, flush: () => { while (timers.length) timers.shift()(); } });
 }
 check("play counts: only plain facts pass the filter, never a code, a name with odd characters or a typed text", () => {
@@ -471,6 +472,36 @@ check("play counts: sent only from scrapline.longlight.games, never on itch, a l
   const st = fakeStorage(); st.setItem("scr-analytics", "off");
   const b = loadAnalytics("scrapline.longlight.games", st); b.flush(); b.anSend(true);
   assert.strictEqual(b.sent.length, 0, "a phone switched off sent its page view");
+});
+check("play counts: how smoothly it ran is one word against what the tier was trying to draw, and only after five seconds of play", () => {
+  const a = loadAnalytics("scrapline.longlight.games"), w = a.anFpsWord;
+  assert.strictEqual(w([1, 1, 1, 1]), "", "four seconds say nothing"); assert.strictEqual(w([]), ""); assert.strictEqual(w(null), "");
+  assert.strictEqual(w([1, 1, 1, 1, 1]), "smooth"); assert.strictEqual(w([0.85, 0.85, 0.85, 0.85, 0.85]), "smooth");
+  assert.strictEqual(w([0.84, 0.84, 0.84, 0.84, 0.84]), "okay"); assert.strictEqual(w([0.55, 0.55, 0.55, 0.55, 0.55, 0.55]), "okay");
+  assert.strictEqual(w([0.54, 0.54, 0.54, 0.54, 0.54]), "slow");
+  assert.strictEqual(w([0.1, 0.1, 1, 1, 1]), "smooth", "the middle second, not the mean"); assert.strictEqual(w([0.5, 0.5, 0.6, 0.9, 0.9, 0.9]), "okay");
+  /* one reading a second from the 3D view; at is when it was made. Lite is judged against its own cap of 30 */
+  let at = 5000; const sec = (fps, gap) => { at += gap || 1000; const f = { fps, at }; a.anFps(f); a.anFps(f); };   // the same reading twice counts once
+  assert.deepStrictEqual(plain(a.anRan(false)), { tier: "lite" }, "no play yet: the tier alone");
+  sec(30); assert.strictEqual(a.AN_FPS.length, 0, "the first reading may hold time before the fight");
+  for (let i = 0; i < 4; i++) sec(30);
+  assert.strictEqual(plain(a.anRan(true)).fps, undefined, "four seconds");
+  sec(29); assert.deepStrictEqual(plain(a.anRan(true)), { fps: "smooth", tier: "lite" }, "30 a second on Lite is smooth, not slow");
+  sec(2, 9000); assert.strictEqual(a.AN_FPS.length, 5, "a reading that spans a pause or a hidden page is left out");
+  assert.deepStrictEqual(plain(a.anRan(false)), { fps: "smooth", tier: "lite" });
+  assert.deepStrictEqual(plain(a.anRan(false)), { tier: "lite" }, "a fight's word covers only the fights since the last note");
+  a.ctx.tier = "full"; for (let i = 0; i < 6; i++) sec(30);
+  assert.deepStrictEqual(plain(a.anRan(false)), { fps: "slow", tier: "full" }, "30 a second on Full is half of what it tries for");
+  for (let i = 0; i < 5; i++) sec(45); assert.strictEqual(plain(a.anRan(false)).fps, "okay");
+  for (let i = 0; i < 5; i++) sec(120); assert.strictEqual(plain(a.anRan(false)).fps, "smooth");
+  assert.deepStrictEqual(Object.keys(a.anClean(a.anRan(true))).sort(), ["fps", "tier"], "both facts pass the filter, and nothing else is added");
+  a.AN_Q.length = 0; a.anTrack("fight_finished", Object.assign({ won: true }, a.anRan(true))); a.flush();
+  const p = JSON.parse(a.sent[0].body).batch[0].properties;
+  assert(["smooth", "okay", "slow"].includes(p.fps)); assert.strictEqual(p.tier, "full"); assert.strictEqual(p.won, true);
+  /* switched off, on itch or on another address nothing is even counted */
+  a.anSet(false); const n = a.AN_FPS.length; for (let i = 0; i < 6; i++) sec(60); assert.strictEqual(a.AN_FPS.length, n, "counted while switched off");
+  const b = loadAnalytics("localhost"); let t = 0; for (let i = 0; i < 8; i++) b.anFps({ fps: 60, at: t += 1000 });
+  assert.strictEqual(b.AN_FPS.length, 0, "counted on a local copy"); assert.strictEqual(plain(b.anRan(true)).fps, undefined);
 });
 check("a backup code never carries this phone's Play counts choice", () => {
   const ctx = load(); ctx.live = game(); ctx.S = ctx.live;

@@ -218,7 +218,8 @@ function ftFrame(now){FT.raf=0;const F=FT.F;if(!F)return;
       if(FT.rp&&F.n>=FT.rp.steps&&!F.over){F.over=true;F.endT=F.t;if(!F.reason)F.reason="stopped";}}   // a stopped fight's replay ends where it was stopped
     if(k===5)FT.acc=Math.min(FT.acc,1/60);   // clamped: a slow frame loses time instead of catching up
     if(k&&!F.over)SCRAP_VOICE.tick(F,sp*slow);   // the pace on the screen, slow-motion included, so the calls keep real time
-    ftFeedback(now);}
+    ftFeedback(now);
+    if(!FT.rp&&FT.on&&ftGL())anFps(SCRAP_VIS.fps());}   // how smoothly the fight is drawing, for the play counts (app/analytics.js): a reading the 3D view makes anyway
   FT.flashes=FT.flashes.filter(f=>now-f.t0<500);
   if(FT.on&&FT.view2d&&(gfxTier()!=="lite"||now-FT.lastDraw>=31||F.over)){DEBUGVIEW.draw($("fCv"),F,FT.flashes,now);FT.lastDraw=now;}
   if(now-FT.hudT>120||F.over){FT.hudT=now;ftOverlay();}
@@ -507,7 +508,7 @@ function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reas
   /* a fight or a whole bout you win (not a replay, a drill or a round mid-bout): the why-support line, once a visit (app/supporter.js) */
   const wl=!FT.rp&&!F.drill&&F.reason!=="stopped"&&r.cls==="ok"&&(!B||B.over)&&!TUT_ON&&typeof whyWinTake==="function"&&whyWinTake();
   /* a fight or a whole bout played to its end (not a replay, a drill or a round mid-bout): one anonymous note (app/analytics.js) */
-  if(!FT.rp&&!F.drill&&F.reason!=="stopped"&&(!B||B.over))anTrack("fight_finished",{won:r.cls==="ok",how:String(F.reason||""),kind:TUT_ON?"tutorial":FT.ext?String(FT.ext.kind):B&&B.ev?"event":"spar"});
+  if(!FT.rp&&!F.drill&&F.reason!=="stopped"&&(!B||B.over))anTrack("fight_finished",Object.assign({won:r.cls==="ok",how:String(F.reason||""),kind:TUT_ON?"tutorial":FT.ext?String(FT.ext.kind):B&&B.ev?"event":"spar"},anRan(false)));
   const show=(r,btns,win)=>{flClear();$("fEndT").textContent=r.t;$("fEndT").className=r.cls;$("fEndS").textContent=r.s;$("fEndBtns").innerHTML=btns;e.hidden=false;
     const a=e.querySelector(".fsup");if(a&&typeof whyOne==="function"){a.dataset.why=win?"win":"";whyOne(a);}
     const btn=e.querySelector(".btn.pri");if(btn)btn.focus({preventScroll:true});};

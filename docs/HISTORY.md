@@ -587,3 +587,16 @@ For players: small print is bigger, words over the 3D view have a dark backing, 
 - `tools/shrink.js` (adapted from Prairie Engine Works) takes the comments out of `index.html` as the last step of the build: 507 KB to 367 KB gzipped. `check-savecode.js` looks for `savecode.js` with its comments out too.
 - The workshop view rests: `benchStill` and `REST_AT` (`src/vis/workshop.js`). With a sheet open, no spinner, Motion Reduced, or 20 s without a touch it draws twice a second in place of 30 times. The idle spin used to ignore Motion Reduced.
 - No change to the sim, balance, saves or `SAVE_V`. Measured in Chrome on a computer, never on a phone.
+
+## 0.1.84.0: how smoothly it ran, in the play counts (2 January 2027)
+
+For players: nothing to see. Kelbo wants to know whether fights run well on real phones, so the anonymous play counts now say it in one word.
+
+- `fight_finished` and `$pageleave` carry two more facts: `fps`, which is "smooth", "okay" or "slow", and `tier` (lite, full or ultra). Nothing else: no number of frames, nothing about the device, no id.
+- The word comes from the frame rate the 3D view already works out once a second (`SCRAP_VIS.fps()`). The fight's own frame (`ftFrame`, `src/app/fight.js`) hands it to `anFps` (`src/app/analytics.js`) while a fight is in play: not on the bench, in a pause, during the intro or in a replay. No new loop or timer, so a resting workshop stays at rest.
+- Each second is a share of what the tier was trying to draw: 30 a second on Lite (its own cap), 60 on Full and Ultra. The word is the middle second: smooth from 85%, okay from 55%, slow under that (`anFpsWord`). Under five seconds of play there is no word. A second that spans a pause or a hidden page is left out.
+- `fight_finished` speaks for the fights since the last such note, `$pageleave` for the whole visit (`anRan`).
+- Nothing is counted while play counts are off (itch, any other address, the Settings switch). Settings › Help and about › Play counts says fights are counted as smooth, okay or slow.
+- `?fps=1` was already there (`src/app/perf.js`: the frame rate and tier in the corner of the view) and is unchanged.
+- One new check in `check-savecode.js` (32 in all). No change to the sim, saves or `SAVE_V`.
+- Known limit: Full and Ultra are judged against 60 a second. A phone that holds its browser to 30 (an iPhone in Low Power Mode) reads "slow" there.
