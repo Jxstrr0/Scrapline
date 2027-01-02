@@ -7506,7 +7506,7 @@ window.SCRAP_VIS=SCRAP_VIS;
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.83.0";
+const VERSION="0.1.84.0";
 
 
 
@@ -8542,6 +8542,9 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 
 
 
+
+
+
 const AN_TOKEN="phc_pu8YscfDveLzvjrL9YFFZUVsnMKpKj5unJZwBQKvpbAP",
   AN_URL="https://us.i.posthog.com/i/v0/e/",AN_HOST="scrapline.longlight.games",AN_KEY="scr-analytics",
   AN_WAIT=1500,AN_MAX=400;
@@ -8581,11 +8584,31 @@ function anTrack(name,props){try{if(!anOn()||AN_N>=AN_MAX||typeof name!=="string
     if(!AN_TIMER)AN_TIMER=setTimeout(anSend,AN_WAIT);}catch(e){}}
 
 
+
+
+
+
+const AN_FPS=[],AN_FPS_MAX=3600;let AN_F=null,AN_FPS_I=0;
+function anFps(f){if(!f||f===AN_F)return;const p=AN_F;AN_F=f;
+  if(!p||f.at-p.at>1500||AN_FPS.length>=AN_FPS_MAX||!anOn())return;
+  if(f.fps>0)AN_FPS.push(f.fps/(anTier()==="lite"?30:60));}
+
+
+function anTier(){const t=gfxTier();return t==="full"||t==="ultra"?t:"lite";}
+
+
+function anFpsWord(a){if(!a||a.length<5)return"";const s=a.slice().sort((x,y)=>x-y),m=s.length>>1,mid=s.length%2?s[m]:(s[m-1]+s[m])/2;
+  return mid>=0.85?"smooth":mid>=0.55?"okay":"slow";}
+
+function anRan(all){const o={},w=anFpsWord(all?AN_FPS:AN_FPS.slice(AN_FPS_I));if(w)o.fps=w;if(!all)AN_FPS_I=AN_FPS.length;
+  o.tier=anTier();return o;}
+
+
 function anSet(on){if(ON_ITCH)return;try{if(on)localStorage.removeItem(AN_KEY);else{AN_Q.length=0;clearTimeout(AN_TIMER);AN_TIMER=0;localStorage.setItem(AN_KEY,"off");}}catch(e){}}
 (()=>{document.addEventListener("click",e=>{const a=e.target&&e.target.closest&&e.target.closest('a[href^="https://longlight.games/support"]');
     if(a)anTrack("support_tapped",{from:a.dataset.why||"link"});},true);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")anSend(true);});
-  window.addEventListener("pagehide",()=>{anTrack("$pageleave");anSend(true);});
+  window.addEventListener("pagehide",()=>{anTrack("$pageleave",anRan(true));anSend(true);});
   anTrack("$pageview",{});})();
 
 
@@ -8782,7 +8805,7 @@ ${mFold("game","Game",`<div class="field"><span class="lbl">Mode</span>${segHtml
 ${mFold("help","Help and about",`<div class="field"><span class="lbl">Tutorial</span><div class="row"><button class="btn" id="tutAgain"${TUT_ON?" disabled":""}>Run the tutorial</button></div><p class="hint">A coached first fight on a loaner bot. Your workshop is put back as it was at the end.</p></div>
 ${ap||tip?`<div class="field"><span class="lbl">App</span>${ap?`<div class="row"><button class="btn" id="pwaInstall">Install app</button></div><p class="hint">Adds Scrapline to your home screen. It works offline once installed.</p>`:`<p class="hint" style="margin-top:0">On iPhone or iPad: tap Share, then <b>Add to Home Screen</b>. It works offline once installed.</p>`}</div>`:""}
 ${ON_ITCH?"":`<div class="field" id="anBlock"><span class="lbl">Play counts</span>${segHtml("anSeg","an",[["1","On","anonymous, no cookies"],["0","Off"]],anPref()==="off"?"0":"1")}
-<p class="hint">Counts which parts of the game get played, so the next update fixes the right thing. No cookies, nothing that says who you are, and never your save, your codes or anything you type. <a href="https://longlight.games/privacy.html" target="_blank" rel="noopener">Privacy</a></p></div>`}
+<p class="hint">Counts which parts of the game get played, and whether fights ran smooth, okay or slow, so the next update fixes the right thing. No cookies, nothing that says who you are, and never your save, your codes or anything you type. <a href="https://longlight.games/privacy.html" target="_blank" rel="noopener">Privacy</a></p></div>`}
 ${ppSupported()?`<div class="field"><span class="lbl">Longlight Passport</span><div class="row"><button class="btn" id="ppAdd" style="border-color:#D97757">Add to Longlight Passport</button></div><p class="hint">Puts your best numbers (events won, Open titles, school golds) on the Longlight Passport with the studio's other games. Opens longlight.games in a new tab.</p></div>`:""}`)}</div>
 ${mFoot()}`);
   MENU.view="settings";
@@ -10228,7 +10251,8 @@ function ftFrame(now){FT.raf=0;const F=FT.F;if(!F)return;
       if(FT.rp&&F.n>=FT.rp.steps&&!F.over){F.over=true;F.endT=F.t;if(!F.reason)F.reason="stopped";}}
     if(k===5)FT.acc=Math.min(FT.acc,1/60);
     if(k&&!F.over)SCRAP_VOICE.tick(F,sp*slow);
-    ftFeedback(now);}
+    ftFeedback(now);
+    if(!FT.rp&&FT.on&&ftGL())anFps(SCRAP_VIS.fps());}
   FT.flashes=FT.flashes.filter(f=>now-f.t0<500);
   if(FT.on&&FT.view2d&&(gfxTier()!=="lite"||now-FT.lastDraw>=31||F.over)){DEBUGVIEW.draw($("fCv"),F,FT.flashes,now);FT.lastDraw=now;}
   if(now-FT.hudT>120||F.over){FT.hudT=now;ftOverlay();}
@@ -10517,7 +10541,7 @@ function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reas
   
   const wl=!FT.rp&&!F.drill&&F.reason!=="stopped"&&r.cls==="ok"&&(!B||B.over)&&!TUT_ON&&typeof whyWinTake==="function"&&whyWinTake();
   
-  if(!FT.rp&&!F.drill&&F.reason!=="stopped"&&(!B||B.over))anTrack("fight_finished",{won:r.cls==="ok",how:String(F.reason||""),kind:TUT_ON?"tutorial":FT.ext?String(FT.ext.kind):B&&B.ev?"event":"spar"});
+  if(!FT.rp&&!F.drill&&F.reason!=="stopped"&&(!B||B.over))anTrack("fight_finished",Object.assign({won:r.cls==="ok",how:String(F.reason||""),kind:TUT_ON?"tutorial":FT.ext?String(FT.ext.kind):B&&B.ev?"event":"spar"},anRan(false)));
   const show=(r,btns,win)=>{flClear();$("fEndT").textContent=r.t;$("fEndT").className=r.cls;$("fEndS").textContent=r.s;$("fEndBtns").innerHTML=btns;e.hidden=false;
     const a=e.querySelector(".fsup");if(a&&typeof whyOne==="function"){a.dataset.why=win?"win":"";whyOne(a);}
     const btn=e.querySelector(".btn.pri");if(btn)btn.focus({preventScroll:true});};
