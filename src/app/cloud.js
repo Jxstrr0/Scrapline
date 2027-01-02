@@ -57,13 +57,13 @@ function clFp(str){let h1=1779033703,h2=3144134277,h3=1013904242,h4=2773480762;
   h1^=h2^h3^h4;h2^=h1;h3^=h1;h4^=h1;return[h1,h2,h3,h4].map(h=>(h>>>0).toString(16).padStart(8,"0")).join("");}
 /* the fingerprint of a backup, the same before it goes up and after it is read back (buRead tidies the text in one) */
 const clFpOf=d=>clFp(JSON.stringify(Object.assign(cleanText(JSON.parse(JSON.stringify(d))),{at:0})));
-/* is the copy up there the one this phone sent last? True too when there is none, or it can't be read (nothing to lose). A
+/* is the copy up there the one this phone sent last? True too when there is none, or it is damaged (nothing to lose). A
    phone that restored before 0.1.82.2 kept no fingerprint, only when that copy was made */
 async function clLook(c){const to=c.code,r=await fetch(CL_URL+to,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
   if(r.status!==404&&!r.ok)throw new Error("cloud "+r.status);
   const a=r.status===404?null:await r.json();
   if(!c.on||c.code!==to)return true;   // switched off, or another code restored, while it looked: clSend stops there
-  let d=null;if(a)try{d=buRead(a.code).data;}catch(e){}
+  let d=null;if(a)try{d=buRead(a.code).data;}catch(e){if(e&&e.bu==="newer")throw e;}   // made by a newer version of the game: never replaced, the send waits (0.1.82.5)
   if(d){const f=clFpOf(d),tried=!!c.tryFp&&c.tryFp.includes(f);
     if(f!==c.fp&&!tried&&!(!c.fp&&clNum(a.savedAt)&&a.savedAt<=c.last)){clThere=d;return false;}
     if(tried){c.fp=f;delete c.tryFp;}}   // it did arrive, so it is the last one sent

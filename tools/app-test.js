@@ -112,6 +112,14 @@ check("a save the game couldn't read never sends an empty game to the cloud (1.1
   const r = load(Object.assign({}, a.ls, { "scr-save": a.ls["scr-save"].slice(0, -40) }), w).start(); r("showTab('shop');clForce=clDirty=true;clSend(false)"); await wait();
   assert.strictEqual(online(a, w), 5);
 });
+check("a copy made by a newer version of the game is never replaced (0.1.82.5)", async () => {
+  const w = worker(), a = career(null, w); a("S.career.week=3;save();clState().on=true;clDirty=true;clSend(false)"); await wait();
+  const own = w.copy.code;
+  for (const code of [own.replace("SCR1:", "SCR2:"), a("(()=>{const d=buMake();d.save.v=99;return buCode(d)})()")]) {
+    w.copy = Object.assign({}, w.copy, { code }); const puts = w.puts;
+    a("S.career.week++;save();clSend(false)"); await wait(); assert.strictEqual(w.puts, puts); assert.strictEqual(w.copy.code, code); assert.strictEqual(a("clErr"), "failed"); }
+  w.copy = Object.assign({}, w.copy, { code: own }); a("clSend(false)"); await wait(); assert.strictEqual(a("clErr"), ""); assert.strictEqual(online(a, w), 5);
+});
 /* two phones on one code, both up to date: a at week 3, b restored from it */
 const pair = async w => { const a = career(null, w); a("S.career.week=3;save();clState().on=true;clDirty=true;clSend(false)"); await wait();
   const b = career(null, w); b(`clFind(${JSON.stringify(a("clState().code"))},document.getElementById("clErr"))`); await wait(); return [a, b]; };
