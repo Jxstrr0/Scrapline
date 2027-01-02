@@ -39,7 +39,7 @@ function rlPick(F,ctx){ctx=ctx||{};const p=ctx.p||0,me=F.bots[p].team,mm=Math.ma
   for(const c of out){if(won)c.sc+=C.won;if(ctx.rival&&ctx.rival[c.v])c.sc+=C.rival;if(ctx.final)c.sc+=C.final;if(ctx.champ)c.sc+=C.champ;}
   const m=out.reduce((a,c)=>c.sc>a.sc?c:a);   // the first of the best
   const end=F.endT!=null?F.endT:F.t;m.t0=Math.max(0,m.t0);m.t1=Math.min(end,m.t1);
-  const o=F.bots[m.v],on=o?o.name:"them",T="at "+ftT(m.tf);m.vs=on;
+  const o=F.bots[m.v],on=o?o.name:"them",T="after "+ftT(m.tf);m.vs=on;
   m.title=m.what==="pit"?`${on} into the pit`:m.what==="ko"?`${on} counted out`:m.what==="part"?`Tore off ${on}'s ${m.part==="weapon"?"weapon":SIM.benchPartName(o.b,m.part)}`
     :m.what==="flip"?`Flipped ${on}`:`Big hit on ${on}: ${Math.round(m.E)} J`;
   m.sub=[ctx.ev?ctx.ev+(ctx.label&&ctx.label!=="fight"?", "+ctx.label:""):"Sparring",ctx.y?String(ctx.y):"",T].filter(Boolean).join(" · ");

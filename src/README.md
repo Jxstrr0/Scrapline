@@ -2,7 +2,7 @@
 
 **Edit `src/`, run `node build.js`, commit `src/`, `index.html` and `sw.js` together. Never hand-edit `index.html` or `sw.js`.**
 
-`index.html` is the shipped artifact: one self-contained page, served by GitHub Pages from `main` and saved for offline use. `build.js` (repo root, node, no dependencies, PEW's with only the cache prefix changed) concatenates the files listed in `src/manifest.txt`, in that order, byte for byte. It adds no wrappers and does no reformatting.
+`index.html` is the shipped artifact: one self-contained page, served by GitHub Pages from `main` and saved for offline use. `build.js` (repo root, node, no dependencies, PEW's with only the cache prefix changed) concatenates the files listed in `src/manifest.txt`, in that order, byte for byte. It adds no wrappers and does no reformatting. Every check runs on that plain build; the last step takes the comments out of the page a browser downloads (`tools/shrink.js`, 0.1.83) and keeps every newline, so line N of `index.html` is line N of the plain build.
 
 ```
 node build.js            # write index.html and sw.js from src/

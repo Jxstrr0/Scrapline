@@ -575,3 +575,15 @@ For players: a phone still on an older version of the game no longer replaces a 
 - `buRead` (`src/app/savecode.js`) says "newer" for a code whose game or slot has a higher `SAVE_V`, as it already did for a newer code format. `clLook` (`src/app/cloud.js`) treats only a damaged copy as nothing to lose.
 - `buPick` works out the checksum for every possible ending in one walk through the text. Before, a long damaged paste with many line breaks held the page up.
 - `SAVE_V` is still 21. New checks in `check-savecode.js` and `tools/app-test.js`.
+
+## 0.1.83.0: easier to play, and faster (2 January 2027)
+
+For players: small print is bigger, words over the 3D view have a dark backing, and the buttons in a fight are easier to hit. Results say how long the fight lasted ("after 1:11"). Worn and broken parts are marked with lines as well as colour. The game downloads about a quarter less, and the workshop stops drawing when nothing in it moves, which is easier on a battery.
+
+- Checked every screen at 360 by 740, both themes, and a fight on a phone held sideways. Text that was 10 to 11.5 px is 12 or 12.5 (`small` has a floor of 12 px); only the names on the layout blocks stay at 11. The names on the 2D map are 12.
+- `#hud` and the fight's top bar have a darker backing, `#tag` a plate of its own. The 3D / Plan switch is solid, so its words pass 4.5:1 in the light theme.
+- 2D, Pause, Ringside, the opponent chips and "Start a new career" are 44 px high. The toast sits above the pinned bar. The Paused card hides the first-fight tip behind it.
+- Under red-weak and green-weak sight the three damage colours stay apart but get closer (`FT_MC`), so the map no longer leans on them: `ftSil` draws a stroke on a worn part, a cross on a broken one, and breaks a plate's line up (`src/app/fight.js`).
+- `tools/shrink.js` (adapted from Prairie Engine Works) takes the comments out of `index.html` as the last step of the build: 507 KB to 367 KB gzipped. `check-savecode.js` looks for `savecode.js` with its comments out too.
+- The workshop view rests: `benchStill` and `REST_AT` (`src/vis/workshop.js`). With a sheet open, no spinner, Motion Reduced, or 20 s without a touch it draws twice a second in place of 30 times. The idle spin used to ignore Motion Reduced.
+- No change to the sim, balance, saves or `SAVE_V`. Measured in Chrome on a computer, never on a phone.

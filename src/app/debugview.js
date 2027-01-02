@@ -62,7 +62,7 @@ const DEBUGVIEW={
       g.globalAlpha=1;
       /* markers */
       const tags=[];if(o.out)tags.push(o.out==="ko"?"OUT":"PIT");else{if(o.inverted)tags.push("INV");if(o.under)tags.push("UNDER");if(o.held!=null)tags.push("LIFTED");if(o.righting>0)tags.push("RIGHTING");}
-      g.font=font(10);g.textAlign="center";g.fillStyle=DV_COL.text;const lbl=o.name+(tags.length?" · "+tags.join(" "):""),tw=g.measureText(lbl).width/2+3*dpr;
+      g.font=font(12);g.textAlign="center";g.fillStyle=DV_COL.text;const lbl=o.name+(tags.length?" · "+tags.join(" "):""),tw=g.measureText(lbl).width/2+3*dpr;
       /* above the bot, else under it (near the top wall, or where another bot's label already is) */
       const lx=Math.max(tw,Math.min(W-tw,c0[0])),up=c0[1]-o.rad*s*grow-6*dpr,dn=c0[1]+o.rad*s*grow+14*dpr,lh=12*dpr,
         clash=y=>y<24*dpr||y>W-4*dpr||placed.some(q=>Math.abs(q[1]-y)<lh&&Math.abs(q[0]-lx)<q[2]+tw);

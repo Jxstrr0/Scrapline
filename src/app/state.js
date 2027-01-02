@@ -9,7 +9,7 @@
    "scr-slot1" .. "scr-slot3" (the save slots). A new key must also go into buMake / buWrite in app/savecode.js and KEYS in
    check-savecode.js; stop and ask before adding one. New fields inside scr-save are fine: bump SAVE_V and migrate (a new
    top-level one also goes into freshState(), or saveTrim drops it). */
-const VERSION="0.1.82.5";
+const VERSION="0.1.83.0";
 /* the itch.io copy (0.1.76.2, Kelbo, 9 December 2026): itch plays the uploaded game from its own address (html-classic.itch.zone)
    inside a frame. There the studio sign-in cannot reach (no cookies in another site's frame), the service worker would cache an
    upload that itch replaces, and the studio's own support links sit beside itch's Support button, so those step aside
@@ -492,6 +492,6 @@ let sheetBack=null;
    not an answer (0.1.82.2: it ended careers). askNow() when the question goes up, askSoon() before taking the yes */
 let askT=0;const askNow=()=>{askT=performance.now();},askSoon=()=>performance.now()-askT<500;
 function openSheet(title,html){if(!sheetOn()||!sheetBack)sheetBack=document.activeElement;if(typeof MENU!=="undefined"){MENU.view=null;mBack(false);}if(typeof buRemindHide==="function")buRemindHide();/* the backup reminder never sits over a sheet */$("sheetTitle").textContent=title;$("sheetBody").innerHTML=html;
-  $("sheet").classList.add("on");$("scrim").classList.add("on");$("sheetBody").scrollTop=0;$("sheetClose").focus({preventScroll:true});}
-function closeSheet(){if(typeof MENU!=="undefined")MENU.view=null;$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(typeof introOn==="function"&&introOn())introPaint();   /* back on the start screen: a restore or a mode switch shows */if(sheetBack&&sheetBack.focus)sheetBack.focus({preventScroll:true});sheetBack=null;}
+  $("sheet").classList.add("on");$("scrim").classList.add("on");if(window.SCRAP_VIS)SCRAP_VIS.setRun({covered:true});$("sheetBody").scrollTop=0;$("sheetClose").focus({preventScroll:true});}
+function closeSheet(){if(typeof MENU!=="undefined")MENU.view=null;$("sheet").classList.remove("on");$("scrim").classList.remove("on");if(window.SCRAP_VIS)SCRAP_VIS.setRun({covered:false});if(typeof introOn==="function"&&introOn())introPaint();   /* back on the start screen: a restore or a mode switch shows */if(sheetBack&&sheetBack.focus)sheetBack.focus({preventScroll:true});sheetBack=null;}
 const sheetOn=()=>$("sheet").classList.contains("on");

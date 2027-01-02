@@ -34,7 +34,7 @@ function dlScore(F){const me=F.bots[0],end=F.endT!=null?F.endT:F.t,won=F.winner!
   for(const e of F.log)if(e.a===0&&(e.k==="hit"||e.k==="grind"||e.k==="ram"&&(e.x||e.pb)))by+=e.E||0;
   const ko=F.reason==="ko"||F.reason==="pit",fast=won&&ko?Math.max(0,Math.round((F.rules.roundS-end)*10)):0,
     score=(won?2000:lost?0:1000)+fast+Math.min(999,Math.round(by));
-  const txt=won?(ko?`Won ${F.reason==="pit"?"into the pit":"by knockout"} at ${ftT(end)}`:"Won on the judges"):lost?(ko?`Lost: ${me.out==="pit"?"into the pit":"counted out"} at ${ftT(end)}`:"Lost on the judges"):"A draw";
+  const txt=won?(ko?`Won ${F.reason==="pit"?"into the pit":"by knockout"} after ${ftT(end)}`:"Won on the judges"):lost?(ko?`Lost: ${me.out==="pit"?"into the pit":"counted out"} after ${ftT(end)}`:"Lost on the judges"):"A draw";
   return{score,txt,won};}
 function dlRecord(F){if(F.reason==="stopped")return;const D=dlState(),day=FT.ext.day,r=dlScore(F);
   if(D.last!==day){D.streak=D.last===dlPrev(day)?(D.streak|0)+1:1;D.last=day;D.best=null;D.tries=0;}

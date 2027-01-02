@@ -469,13 +469,14 @@ function ftMap(cv,o,states){if(!cv)return;const W=cv.width,g=cv.getContext("2d")
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     for(const q of p.cells){const a=X(cx(q[0])-cell/2)+gap,bb=Y(cy(q[1])+cell/2)+gap,sz=cell*s-2*gap;g.fillRect(a,bb,sz,sz);x0=Math.min(x0,a);y0=Math.min(y0,bb);x1=Math.max(x1,a+sz);y1=Math.max(y1,bb+sz);}
     g.globalAlpha=1;
-    if(st==="destroyed"){g.strokeStyle="#121518";g.lineWidth=Math.max(1.5,W/40);g.beginPath();g.moveTo(x0+2,y0+2);g.lineTo(x1-2,y1-2);g.moveTo(x1-2,y0+2);g.lineTo(x0+2,y1-2);g.stroke();}
+    if(st!=="intact"){g.strokeStyle="#121518";g.lineWidth=Math.max(1.5,W/40);g.beginPath();g.moveTo(x0+2,y1-2);g.lineTo(x1-2,y0+2);if(st==="destroyed"){g.moveTo(x0+2,y0+2);g.lineTo(x1-2,y1-2);}g.stroke();}   // worn: one stroke, gone: a cross
     const lab={weapon:"W",battery:"B",electronics:"E"}[p.slot];if(lab&&Math.min(x1-x0,y1-y0)>=W/9){g.fillStyle="#121518";g.font=`700 ${Math.round(Math.min(x1-x0,y1-y0)*0.6)}px ${FT.font||(FT.font=getComputedStyle(document.documentElement).getPropertyValue("--font")||"sans-serif")}`;g.textAlign="center";g.textBaseline="middle";g.fillText(lab,(x0+x1)/2,(y0+y1)/2+1);}}
   /* the armour, one stroke per edge of the outline, coloured by the face it belongs to */
   g.lineCap="round";g.lineWidth=lw;
   /* each edge's outward normal (away from the middle, whichever way the outline winds) picks its face */
   poly.forEach((p,i)=>{const q=poly[(i+1)%poly.length],dx=q[0]-p[0],dy=q[1]-p[1],out=dy*(p[0]+q[0])-dx*(p[1]+q[1])>=0,nx=out?dy:-dy,ny=out?-dx:dx,f=Math.abs(nx)>Math.abs(ny)?nx>0?"right":"left":ny>0?"front":"back";
-    const A=b.armourMapJ[f],has=A&&A.id!=="none";g.strokeStyle=has?FT_MC[states["armour_"+f]||"intact"]:"#6B665D";g.globalAlpha=has?1:0.6;g.setLineDash(has?[]:[lw,lw*1.2]);
+    const A=b.armourMapJ[f],has=A&&A.id!=="none",st=states["armour_"+f]||"intact";g.strokeStyle=has?FT_MC[st]:"#6B665D";g.globalAlpha=has?1:0.6;
+    g.setLineDash(!has?[lw,lw*1.2]:st==="damaged"?[lw*3,lw*2]:st==="destroyed"?[lw*0.2,lw*2.4]:[]);   // the line breaks up as the plate does, so the state never rests on colour alone (0.1.83)
     g.beginPath();g.moveTo(X(p[0]),Y(p[1]));g.lineTo(X(q[0]),Y(q[1]));g.stroke();});
   g.setLineDash([]);g.globalAlpha=1;
   /* the wheels */
@@ -520,8 +521,8 @@ function ftEnd(){const F=FT.F;SCRAP_SOUND.stop();if(FT.rp&&FT.rp.reel){if(F.reas
 function ftResult(F){if(F.reason==="stopped")return{t:F.drill?"Drill stopped":"Fight stopped",s:"",cls:""};
   if(F.drill)return scResult(F);
   const win=F.winner==null?null:F.bots.find(o=>o.team===F.winner);
-  if(!win)return{t:"Draw",s:`At ${ftT(F.endT)}, too close for the judges to split`,cls:""};
-  return{t:win.i===0?"You win":`${win.name} wins`,s:`${F.reason==="ko"?"By knockout":F.reason==="pit"?"Into the pit":"On the judges' decision"} at ${ftT(F.endT)}`,cls:win.i===0?"ok":"broke"};}
+  if(!win)return{t:"Draw",s:`After ${ftT(F.endT)}, too close for the judges to split`,cls:""};
+  return{t:win.i===0?"You win":`${win.name} wins`,s:`${F.reason==="ko"?"By knockout":F.reason==="pit"?"Into the pit":"On the judges' decision"} after ${ftT(F.endT)}`,cls:win.i===0?"ok":"broke"};}
 document.addEventListener("keydown",e=>{if(!FT.on||e.key!=="Escape"||sheetOn())return;const F=FT.F;if(F&&!F.over){ftPause(!FT.paused);e.preventDefault();}});
 
 /* ---- the results card under the setup: what happened, each bot's state, the judges ---- */
