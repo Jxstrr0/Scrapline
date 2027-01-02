@@ -567,3 +567,11 @@ For players: if two phones on one cloud code save at the same moment, the second
 - No false alarms: `scr-cloud` keeps the prints of copies that were sent and never answered (`tryFp`, now a list of up to eight; the older single one still loads), so any of them up there is known as this phone's own. A second tab takes on what the first wrote to that key.
 - Backup switched off, or another code restored, while it looks: the copy isn't sent.
 - An answer with no `receivedAt` (a very old copy) is replaced as before. No extra requests in normal play, no new storage key, no change to a save, a code or the itch.io copy, and `SAVE_V` is still 21. New checks in `tools/app-test.js`.
+
+## 0.1.82.5: newer cloud copies are left alone (security round, 2 January 2027)
+
+For players: a phone still on an older version of the game no longer replaces a cloud backup made by a newer one. It waits until it has updated.
+
+- `buRead` (`src/app/savecode.js`) says "newer" for a code whose game or slot has a higher `SAVE_V`, as it already did for a newer code format. `clLook` (`src/app/cloud.js`) treats only a damaged copy as nothing to lose.
+- `buPick` works out the checksum for every possible ending in one walk through the text. Before, a long damaged paste with many line breaks held the page up.
+- `SAVE_V` is still 21. New checks in `check-savecode.js` and `tools/app-test.js`.

@@ -339,6 +339,17 @@ check("a code reads with text around it, broken over lines, or with a mail foote
   for (const t of [code.slice(0, -1) + "\nSent from my phone", code.slice(0, -3)]) assert.throws(() => ctx.buRead(t), e => e.bu === "damaged");
 });
 
+check("a long damaged paste in many lines is refused quickly (0.1.82.5)", () => {
+  const ctx = load(), t = "SCR1:" + ("a".repeat(200) + "\n").repeat(2000); ctx.n = 0;
+  vm.runInContext("const h0=buHash;buHash=(s,a,b,h)=>{n+=b-a;return h0(s,a,b,h);}", ctx);
+  assert.throws(() => ctx.buRead(t), e => e.bu === "damaged"); assert(ctx.n > 0 && ctx.n <= t.length, "walked " + ctx.n + " characters of " + t.length);
+});
+check("a game from a newer version inside a code says so (0.1.82.5)", () => {
+  const ctx = load(); ctx.live = game(); ctx.S = ctx.live;
+  assert.strictEqual(msg(ctx, ctx.buCode({ v: 1, save: game({ v: 99 }), slots: [null, null, null] })), "newer");
+  assert.strictEqual(msg(ctx, ctx.buCode({ v: 1, save: game(), slots: [game({ v: 99 }), null, null] })), "newer");
+});
+
 /* ---- cloud backup (src/app/cloud.js): the code, this phone's key, and what a backup holds ---- */
 function loadCloud(store, itch) {
   const ctx = { localStorage: store || fakeStorage(), crypto: require("crypto").webcrypto, S: null, navigator: {}, setTimeout, clearTimeout, toast() {} };

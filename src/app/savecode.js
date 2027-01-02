@@ -71,8 +71,9 @@ function buUnzip(str){
     if(out.length>BU_UNZIP_MAX)throw buFail("damaged");}   // see BU_UNZIP_MAX: not a real backup
   return out;}
 /* FNV-1a of the body, as 6 base64url characters: a missing, extra or changed character almost surely won't match */
-function buSum(body){let h=2166136261;for(let i=0;i<body.length;i++){h^=body.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
-  let s="";for(let i=0;i<6;i++){s+=BU_B64[h&63];h=Math.floor(h/64);}return s;}
+function buHash(s,a,b,h=2166136261){for(let i=a;i<b;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h;}
+function buSumTxt(h){let s="";for(let i=0;i<6;i++){s+=BU_B64[h&63];h=Math.floor(h/64);}return s;}
+function buSum(body){return buSumTxt(buHash(body,0,body.length));}
 
 /* ---- making a code ---- */
 function buStored(k){try{const j=localStorage.getItem(k);if(!j)return null;const o=JSON.parse(j);return o&&typeof o==="object"&&!Array.isArray(o)?o:null;}catch(e){return null;}}
@@ -111,10 +112,12 @@ function buFullOk(d){return buObj(d)&&d.v===BU_V&&buSaveOk(d.save)&&Array.isArra
    the pieces are joined first; text on a line under it (a mail's footer) is then glued to its end. So when the whole doesn't
    check out, the breaks after the code are tried as its end, the last 200 of them, from the end back (0.1.82.2). */
 function buPick(text,re){const parts=String(text==null?"":text).split(/[\s\u200B-\u200D\u2060\uFEFF]+/),s=parts.join(""),m=re.exec(s);if(!m)return{s,m:null,body:null};
-  const from=m.index+m[0].length,ends=[];let n=0;for(const p of parts){n+=p.length;if(n>from)ends.push(n);}
-  for(const e of ends.slice(-200).reverse()){const c=s.slice(from,e).replace(/[^A-Za-z0-9_-].*$/,"");   // drop quotes or punctuation pasted after it
-    if(c.length>=7&&buSum(c.slice(0,-6))===c.slice(-6))return{s,m,body:c.slice(0,-6)};}
-  return{s,m,body:null};}
+  const from=m.index+m[0].length,run=from+s.slice(from).search(/[^A-Za-z0-9_-]|$/),ends=new Set();   // run: drop quotes or punctuation pasted after it
+  let n=0;for(const p of parts){n+=p.length;if(n>from)ends.add(Math.min(n,run));}
+  const tries=[...ends].slice(-200).filter(e=>e-from>=7);let h,at=from,body=null;
+  for(const e of tries){h=buHash(s,at,e-6,h);at=e-6;   // one walk through the text for all of them, or a long damaged paste stops the page (0.1.82.5)
+    if(buSumTxt(h)===s.slice(e-6,e))body=s.slice(from,e-6);}   // the last that fits
+  return{s,m,body};}
 /* ---- reading a code: {kind:"full",data}. Spaces, line breaks and text around the code are fine.
    Throws buFail(...) with a message for the player. ---- */
 function buRead(text){
@@ -128,6 +131,7 @@ function buRead(text){
   if(n!==BU_V)throw buFail(n>BU_V?"newer":"notcode");
   if(body==null)throw buFail("damaged");
   let d;try{d=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(new Uint8Array(buUnzip(body))));}catch(e){throw buFail("damaged");}
+  if(buObj(d)&&[d.save].concat(d.slots).some(o=>buObj(o)&&o.v>SAVE_V))throw buFail("newer");   // a good game, only too new for this version
   if(!buFullOk(d))throw buFail("bad");
   cleanText(d);   // nothing in a restored game or its slots can open a tag (state.js)
   saveTrim(d.save);for(const o of d.slots)if(o)saveTrim(o);   // and each keeps only the fields the game has (state.js), so a stray one isn't written to storage
