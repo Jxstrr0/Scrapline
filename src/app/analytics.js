@@ -66,15 +66,17 @@ function anTrack(name,props){try{if(!anOn()||AN_N>=AN_MAX||typeof name!=="string
 const AN_FPS=[],AN_FPS_MAX=3600;let AN_F=null,AN_FPS_I=0;   // at most an hour of seconds a visit; AN_FPS_I: where the fights since the last fight_finished begin
 function anFps(f){if(!f||f===AN_F)return;const p=AN_F;AN_F=f;   // the same reading as last frame: nothing new this second
   if(!p||f.at-p.at>1500||AN_FPS.length>=AN_FPS_MAX||!anOn())return;
-  let t=60;try{if(gfxTier()==="lite")t=30;}catch(e){}
-  if(f.fps>0)AN_FPS.push(f.fps/t);}
+  if(f.fps>0)AN_FPS.push(f.fps/(anTier()==="lite"?30:60));}
+/* the graphics tier as one of our own three words. The setting comes from the save, and a save can hold anything (a hand-made backup
+   code), so it is never passed on as it is; an unknown tier is drawn as Lite (setQuality, vis/api.js) and says so here */
+function anTier(){const t=gfxTier();return t==="full"||t==="ultra"?t:"lite";}
 /* smooth: the middle second drew at least 85% of what the game was trying for; okay: 55 to 85%; slow: less. Under five
    seconds of play says nothing, so there is no word */
 function anFpsWord(a){if(!a||a.length<5)return"";const s=a.slice().sort((x,y)=>x-y),m=s.length>>1,mid=s.length%2?s[m]:(s[m-1]+s[m])/2;
   return mid>=0.85?"smooth":mid>=0.55?"okay":"slow";}
 /* the two facts for a note: all=false for the fights since the last fight_finished, true for the whole visit ($pageleave) */
 function anRan(all){const o={},w=anFpsWord(all?AN_FPS:AN_FPS.slice(AN_FPS_I));if(w)o.fps=w;if(!all)AN_FPS_I=AN_FPS.length;
-  try{o.tier=gfxTier();}catch(e){}return o;}
+  o.tier=anTier();return o;}
 /* the Settings switch (Help and about, app/boot.js): On is the default and stores nothing; Off is remembered on this phone,
    what is waiting is dropped and nothing more is sent */
 function anSet(on){if(ON_ITCH)return;try{if(on)localStorage.removeItem(AN_KEY);else{AN_Q.length=0;clearTimeout(AN_TIMER);AN_TIMER=0;localStorage.setItem(AN_KEY,"off");}}catch(e){}}

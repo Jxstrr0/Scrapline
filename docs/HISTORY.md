@@ -596,6 +596,7 @@ For players: nothing to see. Kelbo wants to know whether fights run well on real
 - The word comes from the frame rate the 3D view already works out once a second (`SCRAP_VIS.fps()`). The fight's own frame (`ftFrame`, `src/app/fight.js`) hands it to `anFps` (`src/app/analytics.js`) while a fight is in play: not on the bench, in a pause, during the intro or in a replay. No new loop or timer, so a resting workshop stays at rest.
 - Each second is a share of what the tier was trying to draw: 30 a second on Lite (its own cap), 60 on Full and Ultra. The word is the middle second: smooth from 85%, okay from 55%, slow under that (`anFpsWord`). Under five seconds of play there is no word. A second that spans a pause or a hidden page is left out.
 - `fight_finished` speaks for the fights since the last such note, `$pageleave` for the whole visit (`anRan`).
+- `tier` is always one of our own three words (`anTier`). The setting comes from the save, and a hand-made backup code can put any text there, so it is never passed on as it is.
 - Nothing is counted while play counts are off (itch, any other address, the Settings switch). Settings › Help and about › Play counts says fights are counted as smooth, okay or slow.
 - `?fps=1` was already there (`src/app/perf.js`: the frame rate and tier in the corner of the view) and is unchanged.
 - One new check in `check-savecode.js` (32 in all). No change to the sim, saves or `SAVE_V`.

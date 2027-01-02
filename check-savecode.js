@@ -495,6 +495,8 @@ check("play counts: how smoothly it ran is one word against what the tier was tr
   for (let i = 0; i < 5; i++) sec(45); assert.strictEqual(plain(a.anRan(false)).fps, "okay");
   for (let i = 0; i < 5; i++) sec(120); assert.strictEqual(plain(a.anRan(false)).fps, "smooth");
   assert.deepStrictEqual(Object.keys(a.anClean(a.anRan(true))).sort(), ["fps", "tier"], "both facts pass the filter, and nothing else is added");
+  for (const bent of ["my own words", "constructor", { a: 1 }, 7]) { a.ctx.tier = bent; assert.strictEqual(plain(a.anRan(true)).tier, "lite", "a tier from a bent save went out"); }
+  a.ctx.tier = "full";
   a.AN_Q.length = 0; a.anTrack("fight_finished", Object.assign({ won: true }, a.anRan(true))); a.flush();
   const p = JSON.parse(a.sent[0].body).batch[0].properties;
   assert(["smooth", "okay", "slow"].includes(p.fps)); assert.strictEqual(p.tier, "full"); assert.strictEqual(p.won, true);
